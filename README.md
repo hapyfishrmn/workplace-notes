@@ -23,6 +23,17 @@ an open note, continue to drop them onto the editor or use **Add picture**.
 
 The home page shows up to eight notes, ordered by when their files were last changed. The sidebar groups notes by section; select the folder-plus icon to add a section, select a section heading to expand or collapse it, and select a note to open it. Select the **Home** icon to return to the home page. Sections are folders, including existing nested folders. When creating a note, choose its section; **Home** is the notes folder itself and the default when starting from the home page. Select the search icon to open or close search and section filters. Filters remain active when closed; the icon is highlighted while open or filtering. Search checks file names, section names, and note contents. To move a note, open it, choose a destination under **Move to**, and select **Move**. The note stays open in its new section. Notes are edited as Markdown text. The app displays pictures added through its editor, but does not otherwise render Markdown.
 
+On Home, drag a section's grip onto another section, or use its arrow buttons,
+to reorder Favorites, Follow-ups, and Recent notes. The first two appear below
+the new-note button and the last appears to the right when there is room.
+Select **Single column** to stack all three; select it again to return to two
+columns. Drag
+the handle at the bottom of a section to change its height; on wider screens,
+drag the divider between the columns to change their widths. The resize handles
+also support arrow keys; Home resets the selected size. The column setting,
+order, and sizes are saved in this browser on this computer; clearing site data
+may reset them.
+
 Use the sidebar button beside the title to collapse or expand the sidebar. On
 wider screens, drag its right edge to resize it, or focus the edge and use the
 arrow keys, Home, or End. Its width and expanded state are saved in this browser

@@ -129,18 +129,36 @@
     button.primary { color: white; background: var(--accent); border-color: var(--accent); font-weight: 600; }
     button.primary:hover:enabled { background: var(--accent-hover); }
     input, select, textarea { border: 1px solid var(--input-border); border-radius: 8px; padding: 8px; background: var(--surface); color: var(--text); }
-    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, .sidebar-resizer:focus-visible, #preview:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, .sidebar-resizer:focus-visible, .home-column-resizer:focus-visible, .home-height-resizer:focus-visible, #preview:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     header button:focus-visible { outline-color: white; }
     label { display: block; font-size: .88rem; font-weight: 600; margin-bottom: 5px; }
     .actions, .move { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
     .location { margin: 0 0 16px; overflow-wrap: anywhere; }
     [hidden] { display: none !important; }
-    .home-layout { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(300px, 1.4fr); gap: 16px; }
+    .home-layout { --home-left-width: 41%; display: grid; grid-template-columns: minmax(240px, min(var(--home-left-width), calc(100% - 326px))) 10px minmax(300px, 1fr); gap: 8px; }
+    .home-layout.single-column { grid-template-columns: minmax(0, 1fr); grid-template-rows: max-content max-content; align-content: start; gap: 16px; }
+    .home-layout.single-column .home-column-resizer { display: none; }
     .home-primary { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+    .home-column-resizer { cursor: col-resize; touch-action: none; position: relative; }
+    .home-column-resizer::after { content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 2px; background: var(--border); }
+    .home-column-resizer:hover::after, .home-column-resizer:focus-visible::after { background: var(--accent); }
+    [data-home-panel] { display: flex; flex-direction: column; min-height: 0; }
+    .home-height-resizer { flex: none; height: 16px; margin: auto -8px -8px; cursor: row-resize; touch-action: none; position: relative; }
+    .home-height-resizer::after { content: ""; position: absolute; width: 42px; height: 3px; border-radius: 2px; background: var(--border); left: calc(50% - 21px); bottom: 5px; }
+    .home-height-resizer:hover::after, .home-height-resizer:focus-visible::after { background: var(--accent); }
     .panel.welcome { background: var(--welcome); border-color: var(--welcome-border); }
     .recent h2, .favorites h2, .followups h2 { margin-top: 0; font-size: 1.2rem; }
+    .home-panel-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .home-panel-heading h2 { flex: 1; min-width: 0; margin: 0; }
+    .home-panel-controls { display: flex; gap: 2px; }
+    .home-panel-controls button { width: 28px; min-height: 28px; padding: 0; border-color: transparent; background: transparent; color: var(--muted); }
+    .home-panel-controls button:hover:enabled, .home-panel-controls button:focus-visible { color: var(--text); }
+    .home-panel-controls .home-drag { cursor: grab; }
+    .home-panel-controls .home-drag:active { cursor: grabbing; }
+    .home-drop-target { outline: 2px dashed var(--accent); outline-offset: -4px; }
     .recent p, .favorites p, .followups p { color: var(--muted); line-height: 1.5; }
     .home-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    #home-single-column[aria-pressed="true"] { background: var(--selected); }
     #recent-list { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
     #recent-list button { width: 100%; text-align: left; margin-top: 8px; overflow-wrap: anywhere; }
     #recent-list small { display: block; color: var(--muted); margin-top: 4px; }
@@ -203,7 +221,7 @@
     #preview mark, #list mark { background: #ffe684; color: #17243b; }
     .search-snippet { display: block; margin-top: 3px; color: var(--muted); font-size: .82rem; font-weight: normal; }
     .favorites, .followups { display: flex; flex-direction: column; min-height: 0; }
-    #favorites-list, #follow-up-list { list-style: none; padding: 0; margin: 0; min-height: 0; overflow-y: auto; }
+    #favorites-list, #follow-up-list { list-style: none; padding: 0; margin: 0; min-height: 0; overflow-y: auto; flex: 1 1 auto; }
     #favorites-list { max-height: 20vh; }
     #favorites-list button { display: flex; align-items: baseline; gap: 12px; width: 100%; text-align: left; margin-top: 6px; overflow-wrap: anywhere; }
     #favorites-list .favorite-name { flex: 1; min-width: 0; }
@@ -212,6 +230,7 @@
     #follow-up-list li { display: flex; gap: 6px; height: 4rem; margin-top: .375rem; }
     #follow-up-list .follow-up-open { flex: 1; min-width: 0; text-align: left; }
     #follow-up-list .complete-follow-up { flex: none; }
+    .home-height-set > #favorites-list, .home-height-set > #follow-up-list, .home-height-set > #recent-list { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; }
     #follow-up-list small, .follow-up-status { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #follow-up-list small { color: var(--muted); margin-top: 4px; }
     .follow-up-status { font-weight: 700; color: var(--accent); }
@@ -254,7 +273,7 @@
     .tooltip { display: none; position: absolute; z-index: 1; bottom: 26px; left: 0; width: min(260px, 100%); padding: 10px; border-radius: 5px; background: var(--header); color: white; font-size: .85rem; line-height: 1.4; }
     .settings-row .tooltip { width: min(260px, calc(100vw - 80px)); }
     .tooltip-trigger:hover + .tooltip, .tooltip-trigger:focus + .tooltip { display: block; }
-    @media (max-width: 1100px) { .home-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 1100px) { .home-layout { grid-template-columns: 1fr; gap: 16px; } .home-column-resizer { display: none; } }
     @container (max-width: 520px) {
       .editor-heading { grid-template-columns: minmax(0, 1fr) auto; }
       #favorite { grid-column: 2; grid-row: 1; }
@@ -270,8 +289,9 @@
       .home-primary { min-height: max-content; }
       #browser { height: 100%; overflow-y: auto; }
       #list, #recent-list { flex: 1; min-height: 0; max-height: none; overflow-y: auto; }
-      .editor-layout { flex: 1; min-height: 8rem; }
-      #content, #preview { flex: 1; min-height: 8rem; height: 100%; }
+      .editor-layout { flex: 1 0 10rem; min-height: 10rem; grid-template-rows: minmax(0, 1fr); }
+      .editor-pane, .preview-pane { min-height: 0; }
+      #content, #preview { flex: 1; min-height: 0; height: 0; }
     }
     @media (min-width: 701px) and (max-width: 1100px) and (min-height: 740px) {
       .home-layout { grid-template-rows: max-content minmax(12rem, 1fr); }
@@ -326,23 +346,49 @@
               <div class="home-actions">
                 <button id="start-note" class="primary" disabled>Start a new note</button>
                 <button id="reconnect" type="button" class="primary" hidden>Reconnect notes folder</button>
+                <button id="home-single-column" type="button" aria-pressed="false" title="Stack Home sections in one column">Single column</button>
               </div>
             </section>
-            <section class="panel favorites">
-              <h2>Favorites</h2>
+            <section id="home-favorites" class="panel favorites" data-home-panel="favorites">
+              <div class="home-panel-heading">
+                <h2>Favorites</h2>
+                <div class="home-panel-controls">
+                  <button type="button" class="home-drag" draggable="true" aria-label="Drag Favorites to reorder" title="Drag to reorder">⠿</button>
+                  <button type="button" data-home-move="-1" aria-label="Move Favorites earlier" title="Move earlier">↑</button>
+                  <button type="button" data-home-move="1" aria-label="Move Favorites later" title="Move later">↓</button>
+                </div>
+              </div>
               <p id="favorites-empty" class="hint">Favorite a note to keep it here.</p>
               <ul id="favorites-list"></ul>
+              <div class="home-height-resizer" role="separator" aria-label="Resize Favorites height" aria-controls="home-favorites" aria-orientation="horizontal" aria-valuemin="140" aria-valuemax="1600" tabindex="0" title="Drag or use arrow keys to resize; Home resets"></div>
             </section>
-            <section class="panel followups">
-              <h2 id="follow-up-heading" tabindex="-1">Follow-ups</h2>
+            <section id="home-followups" class="panel followups" data-home-panel="followups">
+              <div class="home-panel-heading">
+                <h2 id="follow-up-heading" tabindex="-1">Follow-ups</h2>
+                <div class="home-panel-controls">
+                  <button type="button" class="home-drag" draggable="true" aria-label="Drag Follow-ups to reorder" title="Drag to reorder">⠿</button>
+                  <button type="button" data-home-move="-1" aria-label="Move Follow-ups earlier" title="Move earlier">↑</button>
+                  <button type="button" data-home-move="1" aria-label="Move Follow-ups later" title="Move later">↓</button>
+                </div>
+              </div>
               <p id="follow-up-empty" class="hint">No follow-ups scheduled.</p>
               <ul id="follow-up-list"></ul>
+              <div class="home-height-resizer" role="separator" aria-label="Resize Follow-ups height" aria-controls="home-followups" aria-orientation="horizontal" aria-valuemin="140" aria-valuemax="1600" tabindex="0" title="Drag or use arrow keys to resize; Home resets"></div>
             </section>
           </div>
-          <section class="panel recent">
-            <h2>Recent notes</h2>
+          <div class="home-column-resizer" role="separator" aria-label="Resize Home columns" aria-orientation="vertical" aria-valuemin="240" tabindex="0" title="Drag or use arrow keys to resize Home columns; Home resets"></div>
+          <section id="home-recent" class="panel recent" data-home-panel="recent">
+            <div class="home-panel-heading">
+              <h2>Recent notes</h2>
+              <div class="home-panel-controls">
+                <button type="button" class="home-drag" draggable="true" aria-label="Drag Recent notes to reorder" title="Drag to reorder">⠿</button>
+                <button type="button" data-home-move="-1" aria-label="Move Recent notes earlier" title="Move earlier">↑</button>
+                <button type="button" data-home-move="1" aria-label="Move Recent notes later" title="Move later">↓</button>
+              </div>
+            </div>
             <p id="recent-empty">Choose a notes folder to see recently changed notes.</p>
             <ul id="recent-list"></ul>
+            <div class="home-height-resizer" role="separator" aria-label="Resize Recent notes height" aria-controls="home-recent" aria-orientation="horizontal" aria-valuemin="140" aria-valuemax="1600" tabindex="0" title="Drag or use arrow keys to resize; Home resets"></div>
           </section>
         </div>
         <section id="browser" class="panel" aria-label="Note editor" hidden>
@@ -741,6 +787,250 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       saveSidebarPreference("workplace-notes-sidebar-width", String(sidebarWidth));
     });
     window.addEventListener("resize", applySidebarWidth);
+
+    const homePanels = new Map([...ui.home.querySelectorAll("[data-home-panel]")].map(panel => [panel.dataset.homePanel, panel]));
+    let homeOrder = [...homePanels.keys()];
+    let draggedHomePanel = null;
+
+    function applyHomeOrder() {
+      const primary = ui.home.querySelector(".home-primary");
+      homeOrder.forEach((key, index) => {
+        const panel = homePanels.get(key);
+        (index < 2 ? primary : ui.home).append(panel);
+        panel.querySelector('[data-home-move="-1"]').disabled = index === 0;
+        panel.querySelector('[data-home-move="1"]').disabled = index === homeOrder.length - 1;
+      });
+    }
+
+    function moveHomePanel(key, destination) {
+      const index = homeOrder.indexOf(key);
+      if (index === destination || destination < 0 || destination >= homeOrder.length) return;
+      homeOrder.splice(index, 1);
+      homeOrder.splice(destination, 0, key);
+      applyHomeOrder();
+      try {
+        localStorage.setItem("workplace-notes-home-order", JSON.stringify(homeOrder));
+      } catch (error) {
+        message("The Home section order changed for this session but could not be saved: " + errorText(error), true);
+        return;
+      }
+      const title = homePanels.get(key).querySelector("h2").textContent;
+      message(title + " moved to position " + (destination + 1) + " of " + homeOrder.length + ".");
+    }
+
+    try {
+      const saved = localStorage.getItem("workplace-notes-home-order");
+      if (saved !== null) {
+        const order = JSON.parse(saved);
+        if (Array.isArray(order) && order.length === homePanels.size &&
+            new Set(order).size === homePanels.size && order.every(key => homePanels.has(key))) {
+          homeOrder = order;
+        } else {
+          message("The saved Home section order is not recognized. Reorder the sections to choose it again.", true);
+        }
+      }
+    } catch (error) {
+      message("The saved Home section order could not be loaded: " + errorText(error), true);
+    }
+    applyHomeOrder();
+    for (const [key, panel] of homePanels) {
+      for (const button of panel.querySelectorAll("[data-home-move]")) {
+        button.addEventListener("click", () => {
+          moveHomePanel(key, homeOrder.indexOf(key) + Number(button.dataset.homeMove));
+          const nextFocus = button.disabled ? panel.querySelector('[data-home-move="' + (-Number(button.dataset.homeMove)) + '"]') : button;
+          nextFocus.focus();
+        });
+      }
+      panel.querySelector(".home-drag").addEventListener("dragstart", event => {
+        draggedHomePanel = key;
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", key);
+      });
+      panel.addEventListener("dragover", event => {
+        if (draggedHomePanel === null || draggedHomePanel === key) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+        for (const item of homePanels.values()) item.classList.toggle("home-drop-target", item === panel);
+      });
+      panel.addEventListener("drop", event => {
+        if (draggedHomePanel === null) return;
+        event.preventDefault();
+        const dragged = draggedHomePanel;
+        draggedHomePanel = null;
+        for (const item of homePanels.values()) item.classList.remove("home-drop-target");
+        moveHomePanel(dragged, homeOrder.indexOf(key));
+      });
+      panel.querySelector(".home-drag").addEventListener("dragend", () => {
+        draggedHomePanel = null;
+        for (const item of homePanels.values()) item.classList.remove("home-drop-target");
+      });
+    }
+
+    const homeHeightMin = 140;
+    const homeHeightMax = 1600;
+    let homeHeights = {};
+    let homeColumnWidth = null;
+    const homeColumnResizer = ui.home.querySelector(".home-column-resizer");
+
+    function saveHomeSize(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (error) {
+        message("The Home size changed for this session but could not be saved: " + errorText(error), true);
+      }
+    }
+
+    function setHomeHeight(panel, height) {
+      panel.style.height = height === null ? "" : Math.round(Math.max(homeHeightMin, Math.min(homeHeightMax, height))) + "px";
+      panel.classList.toggle("home-height-set", height !== null);
+      panel.querySelector(".home-height-resizer").setAttribute("aria-valuenow", String(Math.round(panel.getBoundingClientRect().height)));
+    }
+
+    function applyHomeColumnWidth() {
+      if (homeColumnWidth === null) ui.home.style.removeProperty("--home-left-width");
+      else ui.home.style.setProperty("--home-left-width", homeColumnWidth + "px");
+      const width = ui.home.querySelector(".home-primary").getBoundingClientRect().width;
+      if (width) {
+        homeColumnResizer.setAttribute("aria-valuenow", String(Math.round(width)));
+        homeColumnResizer.setAttribute("aria-valuemax", String(Math.max(240, Math.round(ui.home.clientWidth - 326))));
+      }
+    }
+
+    try {
+      const saved = localStorage.getItem("workplace-notes-home-heights");
+      if (saved !== null) {
+        const heights = JSON.parse(saved);
+        if (!heights || typeof heights !== "object" || Array.isArray(heights) ||
+            Object.entries(heights).some(([key, height]) => !homePanels.has(key) || !Number.isInteger(height) || height < homeHeightMin || height > homeHeightMax)) {
+          message("The saved Home section sizes are not recognized. Resize the sections to choose them again.", true);
+        } else {
+          homeHeights = heights;
+          for (const [key, height] of Object.entries(homeHeights)) setHomeHeight(homePanels.get(key), height);
+        }
+      }
+    } catch (error) {
+      message("The saved Home section sizes could not be loaded: " + errorText(error), true);
+    }
+    try {
+      const savedWidth = localStorage.getItem("workplace-notes-home-column-width");
+      if (savedWidth !== null) {
+        const width = Number(savedWidth);
+        if (Number.isInteger(width) && width >= 240 && width <= 2000) homeColumnWidth = width;
+        else message("The saved Home column width is not recognized. Resize the columns to choose it again.", true);
+      }
+    } catch (error) {
+      message("The saved Home column width could not be loaded: " + errorText(error), true);
+    }
+    applyHomeColumnWidth();
+
+    for (const [key, panel] of homePanels) {
+      const resizer = panel.querySelector(".home-height-resizer");
+      let drag = null;
+      resizer.addEventListener("focus", () => resizer.setAttribute("aria-valuenow", String(Math.round(panel.getBoundingClientRect().height))));
+      resizer.addEventListener("pointerdown", event => {
+        if (event.button !== 0 || !event.isPrimary) return;
+        event.preventDefault();
+        drag = { id: event.pointerId, y: event.clientY, start: panel.getBoundingClientRect().height, original: panel.style.height };
+        resizer.setPointerCapture(event.pointerId);
+      });
+      resizer.addEventListener("pointermove", event => {
+        if (drag && drag.id === event.pointerId) setHomeHeight(panel, drag.start + event.clientY - drag.y);
+      });
+      resizer.addEventListener("pointerup", event => {
+        if (!drag || drag.id !== event.pointerId) return;
+        drag = null;
+        homeHeights[key] = Math.round(parseFloat(panel.style.height) || panel.getBoundingClientRect().height);
+        setHomeHeight(panel, homeHeights[key]);
+        saveHomeSize("workplace-notes-home-heights", JSON.stringify(homeHeights));
+      });
+      resizer.addEventListener("lostpointercapture", event => {
+        if (!drag || drag.id !== event.pointerId) return;
+        const original = drag.original;
+        drag = null;
+        setHomeHeight(panel, original ? parseFloat(original) : null);
+      });
+      resizer.addEventListener("keydown", event => {
+        let height = panel.getBoundingClientRect().height;
+        if (event.key === "ArrowUp") height -= 24;
+        else if (event.key === "ArrowDown") height += 24;
+        else if (event.key === "Home") height = null;
+        else return;
+        event.preventDefault();
+        setHomeHeight(panel, height);
+        if (height === null) delete homeHeights[key];
+        else homeHeights[key] = parseFloat(panel.style.height);
+        saveHomeSize("workplace-notes-home-heights", JSON.stringify(homeHeights));
+      });
+    }
+
+    let homeColumnDrag = null;
+    homeColumnResizer.addEventListener("focus", applyHomeColumnWidth);
+    homeColumnResizer.addEventListener("pointerdown", event => {
+      if (event.button !== 0 || !event.isPrimary) return;
+      event.preventDefault();
+      homeColumnDrag = { id: event.pointerId, x: event.clientX, start: ui.home.querySelector(".home-primary").getBoundingClientRect().width, original: homeColumnWidth };
+      homeColumnResizer.setPointerCapture(event.pointerId);
+    });
+    homeColumnResizer.addEventListener("pointermove", event => {
+      if (!homeColumnDrag || homeColumnDrag.id !== event.pointerId) return;
+      homeColumnWidth = Math.round(Math.max(240, Math.min(ui.home.clientWidth - 326, homeColumnDrag.start + event.clientX - homeColumnDrag.x)));
+      applyHomeColumnWidth();
+    });
+    homeColumnResizer.addEventListener("pointerup", event => {
+      if (!homeColumnDrag || homeColumnDrag.id !== event.pointerId) return;
+      if (homeColumnWidth === null) homeColumnWidth = Math.round(homeColumnDrag.start);
+      homeColumnDrag = null;
+      applyHomeColumnWidth();
+      saveHomeSize("workplace-notes-home-column-width", String(homeColumnWidth));
+    });
+    homeColumnResizer.addEventListener("lostpointercapture", event => {
+      if (!homeColumnDrag || homeColumnDrag.id !== event.pointerId) return;
+      homeColumnWidth = homeColumnDrag.original;
+      homeColumnDrag = null;
+      applyHomeColumnWidth();
+    });
+    homeColumnResizer.addEventListener("keydown", event => {
+      const width = ui.home.querySelector(".home-primary").getBoundingClientRect().width;
+      if (event.key === "ArrowLeft") homeColumnWidth = Math.round(Math.max(240, width - 24));
+      else if (event.key === "ArrowRight") homeColumnWidth = Math.round(Math.min(Math.max(240, ui.home.clientWidth - 326), width + 24));
+      else if (event.key === "Home") homeColumnWidth = null;
+      else return;
+      event.preventDefault();
+      applyHomeColumnWidth();
+      if (homeColumnWidth === null) {
+        try {
+          localStorage.removeItem("workplace-notes-home-column-width");
+        } catch (error) {
+          message("The Home size changed for this session but could not be saved: " + errorText(error), true);
+        }
+      } else {
+        saveHomeSize("workplace-notes-home-column-width", String(homeColumnWidth));
+      }
+    });
+    window.addEventListener("resize", applyHomeColumnWidth);
+
+    const homeSingleColumn = $("home-single-column");
+    function setHomeSingleColumn(enabled) {
+      ui.home.classList.toggle("single-column", enabled);
+      homeSingleColumn.setAttribute("aria-pressed", String(enabled));
+      applyHomeColumnWidth();
+    }
+    try {
+      const saved = localStorage.getItem("workplace-notes-home-single-column");
+      if (saved === "true" || saved === "false") setHomeSingleColumn(saved === "true");
+      else if (saved !== null) message("The saved Home column setting is not recognized. Choose it again on Home.", true);
+    } catch (error) {
+      message("The saved Home column setting could not be loaded: " + errorText(error), true);
+    }
+    homeSingleColumn.addEventListener("click", () => {
+      const enabled = homeSingleColumn.getAttribute("aria-pressed") !== "true";
+      setHomeSingleColumn(enabled);
+      try {
+        localStorage.setItem("workplace-notes-home-single-column", String(enabled));
+      } catch (error) {
+        message("The Home column setting changed for this session but could not be saved: " + errorText(error), true);
+      }
+    });
 
     function currentTags() {
       const tags = [];
