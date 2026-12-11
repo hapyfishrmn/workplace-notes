@@ -33,16 +33,31 @@ Source fields are stored in the note's metadata; older versions of the app may
 show that metadata as text rather than recognizing the fields.
 
 On Home, drag a section's grip onto another section to reorder Favorites,
-Follow-ups, and Recent notes. To reorder with the keyboard, focus a grip and
-press Enter or Space to move it later, wrapping back to the start. The first two appear below
-the new-note button and the last appears to the right when there is room.
-In Settings under **Appearance**, choose one, two, or three columns for
-**Home layout**. Narrow windows stack the sections. Drag
+Follow-ups, Recent notes, and your groups. Drop a section into a column to move
+it there, including an empty column. To use the keyboard, focus a grip and
+press the left or right arrow to change columns, or Enter or Space to move it
+later within its column. In Settings under **Appearance**, choose 1, 2, or 3
+under **Home layout columns**. Narrow windows stack the columns. Drag
 the handle at the bottom of a section to change its height; on wider screens,
 drag the divider between the columns in the two-column layout to change their widths. The resize handles
 also support arrow keys; Home resets the selected size. The column setting,
-order, and sizes are saved in this browser on this computer; clearing site data
-may reset them.
+column positions, order, and sizes are saved in this browser on this computer;
+clearing site data may reset them.
+
+Select **Add Group** on Home, enter a name, and choose the notes to show in the
+group. Use the pencil button on a group to rename it, change its notes, or delete the
+group. Deleting a group does not delete its notes, and a note can appear in
+more than one group. Group membership is saved in
+`.workplace-notes-home.json` in the selected notes folder; include it in your
+approved notes-folder backup. The file contains group names and note paths, not
+note contents, and needs the same privacy protections as your notes. Moving a
+note within the app updates its group entries. If a note is moved or renamed
+outside the app, its old group entry is shown as unavailable; edit the group
+to remove that entry and choose the note in its new location. Trashed notes
+remain in their groups as unavailable until restored or removed from the group.
+If group information changes outside the app, refresh before saving group
+changes. The check cannot prevent another program changing the file at exactly
+the same time.
 
 Use the sidebar button beside the title to collapse or expand the sidebar. On
 wider screens, drag its right edge to resize it, or focus the edge and use the

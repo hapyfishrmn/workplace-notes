@@ -138,11 +138,12 @@
     .home-layout { --home-left-width: 41%; display: grid; grid-template-columns: minmax(240px, min(var(--home-left-width), calc(100% - 326px))) 10px minmax(300px, 1fr); gap: 8px; }
     .home-layout.single-column { grid-template-columns: minmax(0, 1fr); grid-template-rows: max-content max-content; align-content: start; gap: 16px; }
     .home-layout.single-column .home-column-resizer { display: none; }
-    .home-layout.three-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: max-content minmax(0, 1fr); gap: 16px; }
-    .home-layout.three-columns .home-primary { display: contents; }
+    .home-layout.three-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: max-content minmax(0, 1fr); gap: 16px; align-content: start; }
     .home-layout.three-columns .welcome { grid-column: 1 / -1; }
     .home-layout.three-columns .home-column-resizer { display: none; }
-    .home-primary { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+    .home-primary, .home-secondary, .home-tertiary { display: flex; flex-direction: column; gap: 16px; min-height: 0; min-width: 0; }
+    .home-dragging .home-column { min-height: 90px; outline: 2px dashed var(--border); outline-offset: -2px; border-radius: 14px; }
+    .home-dragging .home-column.home-column-target { outline-color: var(--accent); }
     .home-column-resizer { cursor: col-resize; touch-action: none; position: relative; }
     .home-column-resizer::after { content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 2px; background: var(--border); }
     .home-column-resizer:hover::after, .home-column-resizer:focus-visible::after { background: var(--accent); }
@@ -151,7 +152,7 @@
     .home-height-resizer::after { content: ""; position: absolute; width: 42px; height: 3px; border-radius: 2px; background: var(--border); left: calc(50% - 21px); bottom: 5px; }
     .home-height-resizer:hover::after, .home-height-resizer:focus-visible::after { background: var(--accent); }
     .panel.welcome { background: var(--welcome); border-color: var(--welcome-border); }
-    .recent h2, .favorites h2, .followups h2 { margin-top: 0; font-size: 1.2rem; }
+    .recent h2, .favorites h2, .followups h2, .home-group h2 { margin-top: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
     .home-panel-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
     .home-panel-heading h2 { flex: 1; min-width: 0; margin: 0; }
     .home-panel-controls { display: flex; gap: 2px; }
@@ -160,7 +161,7 @@
     .home-panel-controls .home-drag { cursor: grab; }
     .home-panel-controls .home-drag:active { cursor: grabbing; }
     .home-drop-target { outline: 2px dashed var(--accent); outline-offset: -4px; }
-    .recent p, .favorites p, .followups p { color: var(--muted); line-height: 1.5; }
+    .recent p, .favorites p, .followups p, .home-group p { color: var(--muted); line-height: 1.5; }
     .home-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     #recent-list { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
     #recent-list button { width: 100%; text-align: left; margin-top: 8px; overflow-wrap: anywhere; }
@@ -241,16 +242,20 @@
     #preview mark, #list mark { background: #ffe684; color: #17243b; }
     .search-snippet { display: block; margin-top: 3px; color: var(--muted); font-size: .82rem; font-weight: normal; }
     .favorites, .followups { display: flex; flex-direction: column; min-height: 0; }
-    #favorites-list, #follow-up-list { list-style: none; padding: 0; margin: 0; min-height: 0; overflow-y: auto; flex: 1 1 auto; }
+    #favorites-list, #follow-up-list, .home-group-list { list-style: none; padding: 0; margin: 0; min-height: 0; overflow-y: auto; flex: 1 1 auto; }
     #favorites-list { max-height: 20vh; }
-    #favorites-list button { display: flex; align-items: baseline; gap: 12px; width: 100%; text-align: left; margin-top: 6px; overflow-wrap: anywhere; }
-    #favorites-list .favorite-name { flex: 1; min-width: 0; }
-    #favorites-list .favorite-section { flex: 0 1 auto; min-width: 0; max-width: 45%; color: var(--muted); font-weight: normal; text-align: right; }
+    #favorites-list button, .home-group-list button { display: flex; align-items: baseline; gap: 12px; width: 100%; text-align: left; margin-top: 6px; overflow-wrap: anywhere; }
+    .favorite-name { flex: 1; min-width: 0; }
+    .favorite-section { flex: 0 1 auto; min-width: 0; max-width: 45%; color: var(--muted); font-weight: normal; text-align: right; }
+    .home-group-list { max-height: 20vh; }
+    .group-note-options { max-height: 45vh; overflow-y: auto; }
+    .group-note-option { display: flex; align-items: center; gap: 8px; margin: 6px 0; overflow-wrap: anywhere; }
+    .group-note-option input { min-height: 0; flex: none; }
     #follow-up-list { max-height: 17.5rem; }
     #follow-up-list li { display: flex; gap: 6px; height: 4rem; margin-top: .375rem; }
     #follow-up-list .follow-up-open { flex: 1; min-width: 0; text-align: left; }
     #follow-up-list .complete-follow-up { flex: none; }
-    .home-height-set > #favorites-list, .home-height-set > #follow-up-list, .home-height-set > #recent-list { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; }
+    .home-height-set > #favorites-list, .home-height-set > #follow-up-list, .home-height-set > #recent-list, .home-height-set > .home-group-list { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; }
     #follow-up-list small, .follow-up-status { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #follow-up-list small { color: var(--muted); margin-top: 4px; }
     .follow-up-status { font-weight: 700; color: var(--accent); }
@@ -284,6 +289,9 @@
     dialog h2 { margin: 0 0 8px; font-size: 1.2rem; }
     dialog p { color: var(--muted); line-height: 1.5; margin: 0 0 20px; }
     dialog input, dialog select { width: 100%; }
+    dialog .group-note-option input { width: auto; }
+    #home-group-dialog .group-note-description { margin: 12px 0; }
+    #home-group-dialog .dialog-actions { flex-wrap: wrap; }
     .dialog-section { margin-top: 16px; }
     .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
     .folder-setting { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -297,7 +305,7 @@
     .tooltip-trigger:hover + .tooltip, .tooltip-trigger:focus + .tooltip { display: block; }
     @media (max-width: 1100px) {
       .home-layout { grid-template-columns: 1fr; gap: 16px; }
-      .home-layout.three-columns { grid-template-columns: 1fr; grid-template-rows: repeat(4, max-content); }
+      .home-layout.three-columns { grid-template-columns: 1fr; grid-template-rows: none; }
       .home-column-resizer { display: none; }
     }
     @container (max-width: 520px) {
@@ -367,18 +375,20 @@
       <div id="message-toast" class="message-toast" hidden><p id="message" role="status" aria-live="polite"></p><button id="dismiss-message" type="button" aria-label="Dismiss message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
       <div class="content-column">
         <div id="home" class="home-layout">
-          <div class="home-primary">
+          <div class="home-primary home-column" data-home-column="0">
             <section class="panel welcome">
               <div class="home-actions">
                 <button id="start-note" class="primary" disabled>Start a new note</button>
+                <button id="add-home-group" type="button" disabled>Add Group</button>
                 <button id="reconnect" type="button" class="primary" hidden>Reconnect notes folder</button>
               </div>
+              <p id="home-group-error" class="hint" role="status" hidden></p>
             </section>
             <section id="home-favorites" class="panel favorites" data-home-panel="favorites">
               <div class="home-panel-heading">
                 <h2>Favorites</h2>
                 <div class="home-panel-controls">
-                  <button type="button" class="home-drag" draggable="true" aria-label="Drag Favorites to reorder, or activate with the keyboard to move it later" title="Drag to reorder; activate with the keyboard to move later">⠿</button>
+                  <button type="button" class="home-drag" draggable="true" aria-label="Drag Favorites to reorder; use arrow keys to change columns or activate to move later" title="Drag to reorder; use arrow keys to change columns">⠿</button>
                 </div>
               </div>
               <p id="favorites-empty" class="hint">Favorite a note to keep it here.</p>
@@ -389,7 +399,7 @@
               <div class="home-panel-heading">
                 <h2 id="follow-up-heading" tabindex="-1">Follow-ups</h2>
                 <div class="home-panel-controls">
-                  <button type="button" class="home-drag" draggable="true" aria-label="Drag Follow-ups to reorder, or activate with the keyboard to move it later" title="Drag to reorder; activate with the keyboard to move later">⠿</button>
+                  <button type="button" class="home-drag" draggable="true" aria-label="Drag Follow-ups to reorder; use arrow keys to change columns or activate to move later" title="Drag to reorder; use arrow keys to change columns">⠿</button>
                 </div>
               </div>
               <p id="follow-up-empty" class="hint">No follow-ups scheduled.</p>
@@ -398,17 +408,20 @@
             </section>
           </div>
           <div class="home-column-resizer" role="separator" aria-label="Resize Home columns" aria-orientation="vertical" aria-valuemin="240" tabindex="0" title="Drag or use arrow keys to resize Home columns; Home resets"></div>
+          <div class="home-secondary home-column" data-home-column="1">
           <section id="home-recent" class="panel recent" data-home-panel="recent">
             <div class="home-panel-heading">
               <h2>Recent notes</h2>
               <div class="home-panel-controls">
-                <button type="button" class="home-drag" draggable="true" aria-label="Drag Recent notes to reorder, or activate with the keyboard to move it later" title="Drag to reorder; activate with the keyboard to move later">⠿</button>
+                <button type="button" class="home-drag" draggable="true" aria-label="Drag Recent notes to reorder; use arrow keys to change columns or activate to move later" title="Drag to reorder; use arrow keys to change columns">⠿</button>
               </div>
             </div>
             <p id="recent-empty">Choose a notes folder to see recently changed notes.</p>
             <ul id="recent-list"></ul>
             <div class="home-height-resizer" role="separator" aria-label="Resize Recent notes height" aria-controls="home-recent" aria-orientation="horizontal" aria-valuemin="140" aria-valuemax="1600" tabindex="0" title="Drag or use arrow keys to resize; Home resets"></div>
           </section>
+          </div>
+          <div class="home-tertiary home-column" data-home-column="2" hidden></div>
         </div>
         <section id="browser" class="panel" aria-label="Note editor" hidden>
           <div class="editor-heading">
@@ -510,11 +523,11 @@
             </select>
           </div>
           <div class="settings-row">
-            <label for="home-single-column">Home layout</label>
+            <label for="home-single-column">Home layout columns</label>
             <select id="home-single-column">
-              <option value="two">Two columns</option>
-              <option value="single">Single column</option>
-              <option value="three">Three columns</option>
+              <option value="single">1</option>
+              <option value="two" selected>2</option>
+              <option value="three">3</option>
             </select>
           </div>
         </section>
@@ -578,6 +591,31 @@
       <div class="dialog-actions">
         <button type="submit" value="cancel" autofocus>Keep editing</button>
         <button class="primary" type="submit" value="confirm">Discard changes</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="home-group-dialog" aria-labelledby="home-group-title">
+    <form method="dialog">
+      <h2 id="home-group-title"></h2>
+      <label for="home-group-name">Group name</label>
+      <input id="home-group-name" type="text" maxlength="120" autocomplete="off" aria-describedby="home-group-name-error">
+      <p id="home-group-name-error" role="alert" hidden></p>
+      <p class="group-note-description">Choose notes. They stay in their sections.</p>
+      <div id="home-group-options" class="group-note-options"></div>
+      <div class="dialog-actions">
+        <button type="button" value="delete">Delete group</button>
+        <button type="button" value="cancel" autofocus>Cancel</button>
+        <button class="primary" type="submit" value="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="delete-home-group-dialog" aria-labelledby="delete-home-group-title">
+    <form method="dialog">
+      <h2 id="delete-home-group-title">Delete Home group?</h2>
+      <p>This removes the group only. Your notes will not be deleted.</p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" autofocus>Cancel</button>
+        <button class="primary" type="submit" value="confirm">Delete group</button>
       </div>
     </form>
   </dialog>
@@ -705,6 +743,9 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     let settingsHomeLayout = "two";
     let settingsDays = 30;
     let settingsTrashProblem = "";
+    let homeGroups = [];
+    let homeGroupText = null;
+    let homeGroupProblem = "";
     const collapsedSections = new Set();
     let current = null;
     let savedText = "";
@@ -860,39 +901,81 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
 
     const homePanels = new Map([...ui.home.querySelectorAll("[data-home-panel]")].map(panel => [panel.dataset.homePanel, panel]));
     let homeOrder = [...homePanels.keys()];
+    let preferredHomeOrder = homeOrder.slice();
     let draggedHomePanel = null;
+    let activeHomeLayout = "two";
+    let homeColumnPositions = { two: {}, three: {} };
+    const homeColumns = [...ui.home.querySelectorAll(".home-column")];
 
-    function applyHomeOrder() {
-      const primary = ui.home.querySelector(".home-primary");
+    try {
+      const saved = localStorage.getItem("workplace-notes-home-columns");
+      if (saved !== null) {
+        const positions = JSON.parse(saved);
+        if (!positions || typeof positions !== "object" || Array.isArray(positions) ||
+            !["two", "three"].every(layout => positions[layout] && typeof positions[layout] === "object" &&
+              !Array.isArray(positions[layout]) && Object.entries(positions[layout]).every(([key, column]) =>
+                (homePanels.has(key) || /^group-[a-f0-9-]+$/.test(key)) &&
+                Number.isInteger(column) && column >= 0 && column < (layout === "two" ? 2 : 3)))) {
+          message("The saved Home column positions are not recognized. Move the sections to choose them again.", true);
+        } else homeColumnPositions = positions;
+      }
+    } catch (error) {
+      message("The saved Home column positions could not be loaded: " + errorText(error), true);
+    }
+
+    function homePanelColumn(key, index, layout = activeHomeLayout) {
+      if (layout === "single") return 0;
+      const positions = homeColumnPositions[layout];
+      return Object.hasOwn(positions, key) ? positions[key] : layout === "two" ? (index < 2 ? 0 : 1) : index % 3;
+    }
+
+    function rememberHomeColumns() {
+      if (activeHomeLayout === "single") return;
       homeOrder.forEach((key, index) => {
-        const panel = homePanels.get(key);
-        (index < 2 ? primary : ui.home).append(panel);
+        if (!Object.hasOwn(homeColumnPositions[activeHomeLayout], key)) {
+          homeColumnPositions[activeHomeLayout][key] = homePanelColumn(key, index);
+        }
       });
     }
 
-    function moveHomePanel(key, destination) {
+    function applyHomeOrder() {
+      homeOrder.forEach((key, index) => {
+        const panel = homePanels.get(key);
+        homeColumns[homePanelColumn(key, index)].append(panel);
+      });
+    }
+
+    function moveHomePanel(key, destination, column = null) {
       const index = homeOrder.indexOf(key);
-      if (index === destination || destination < 0 || destination >= homeOrder.length) return;
+      if (destination < 0 || destination >= homeOrder.length) return;
+      const oldColumn = homePanelColumn(key, index);
+      if (index === destination && (column === null || column === oldColumn)) return;
+      rememberHomeColumns();
       homeOrder.splice(index, 1);
       homeOrder.splice(destination, 0, key);
+      if (column !== null && activeHomeLayout !== "single") homeColumnPositions[activeHomeLayout][key] = column;
+      preferredHomeOrder = homeOrder.slice();
       applyHomeOrder();
       try {
         localStorage.setItem("workplace-notes-home-order", JSON.stringify(homeOrder));
+        localStorage.setItem("workplace-notes-home-columns", JSON.stringify(homeColumnPositions));
       } catch (error) {
-        message("The Home section order changed for this session but could not be saved: " + errorText(error), true);
+        message("The Home section position changed for this session but could not be saved: " + errorText(error), true);
         return;
       }
       const title = homePanels.get(key).querySelector("h2").textContent;
-      message(title + " moved to position " + (destination + 1) + " of " + homeOrder.length + ".");
+      message(title + " moved" + (activeHomeLayout === "single" ? "" : " to column " + (homePanelColumn(key, destination) + 1)) + ".");
     }
 
     try {
       const saved = localStorage.getItem("workplace-notes-home-order");
       if (saved !== null) {
         const order = JSON.parse(saved);
-        if (Array.isArray(order) && order.length === homePanels.size &&
-            new Set(order).size === homePanels.size && order.every(key => homePanels.has(key))) {
-          homeOrder = order;
+        if (Array.isArray(order) && new Set(order).size === order.length &&
+            order.every(key => typeof key === "string" && (homePanels.has(key) || /^group-[a-f0-9-]+$/.test(key))) &&
+            [...homePanels.keys()].every(key => order.includes(key))) {
+          preferredHomeOrder = order;
+          homeOrder = order.filter(key => homePanels.has(key));
         } else {
           message("The saved Home section order is not recognized. Reorder the sections to choose it again.", true);
         }
@@ -901,35 +984,73 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       message("The saved Home section order could not be loaded: " + errorText(error), true);
     }
     applyHomeOrder();
-    for (const [key, panel] of homePanels) {
+    function setupHomePanelOrder(key, panel) {
       const grip = panel.querySelector(".home-drag");
       grip.addEventListener("click", event => {
         if (event.detail !== 0) return;
-        moveHomePanel(key, (homeOrder.indexOf(key) + 1) % homeOrder.length);
+        const column = homePanelColumn(key, homeOrder.indexOf(key));
+        const peers = homeOrder.filter((item, index) => homePanelColumn(item, index) === column);
+        if (peers.length > 1) moveHomePanel(key, homeOrder.indexOf(peers[(peers.indexOf(key) + 1) % peers.length]));
+        grip.focus();
+      });
+      grip.addEventListener("keydown", event => {
+        if (activeHomeLayout === "single" || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+        const currentColumn = homePanelColumn(key, homeOrder.indexOf(key));
+        const column = currentColumn + (event.key === "ArrowLeft" ? -1 : 1);
+        const count = activeHomeLayout === "three" ? 3 : 2;
+        if (column < 0 || column >= count) return;
+        event.preventDefault();
+        moveHomePanel(key, homeOrder.length - 1, column);
         grip.focus();
       });
       grip.addEventListener("dragstart", event => {
         draggedHomePanel = key;
+        ui.home.classList.add("home-dragging");
         event.dataTransfer.effectAllowed = "move";
         event.dataTransfer.setData("text/plain", key);
       });
       panel.addEventListener("dragover", event => {
         if (draggedHomePanel === null || draggedHomePanel === key) return;
         event.preventDefault();
+        event.stopPropagation();
         event.dataTransfer.dropEffect = "move";
         for (const item of homePanels.values()) item.classList.toggle("home-drop-target", item === panel);
       });
       panel.addEventListener("drop", event => {
         if (draggedHomePanel === null) return;
         event.preventDefault();
+        event.stopPropagation();
         const dragged = draggedHomePanel;
         draggedHomePanel = null;
+        ui.home.classList.remove("home-dragging");
         for (const item of homePanels.values()) item.classList.remove("home-drop-target");
-        moveHomePanel(dragged, homeOrder.indexOf(key));
+        for (const item of homeColumns) item.classList.remove("home-column-target");
+        moveHomePanel(dragged, homeOrder.indexOf(key), homePanelColumn(key, homeOrder.indexOf(key)));
       });
       grip.addEventListener("dragend", () => {
         draggedHomePanel = null;
+        ui.home.classList.remove("home-dragging");
         for (const item of homePanels.values()) item.classList.remove("home-drop-target");
+        for (const item of homeColumns) item.classList.remove("home-column-target");
+      });
+    }
+    for (const [key, panel] of homePanels) setupHomePanelOrder(key, panel);
+    for (const column of homeColumns) {
+      column.addEventListener("dragover", event => {
+        if (draggedHomePanel === null) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+        for (const item of homePanels.values()) item.classList.remove("home-drop-target");
+        for (const item of homeColumns) item.classList.toggle("home-column-target", item === column);
+      });
+      column.addEventListener("drop", event => {
+        if (draggedHomePanel === null) return;
+        event.preventDefault();
+        const dragged = draggedHomePanel;
+        draggedHomePanel = null;
+        ui.home.classList.remove("home-dragging");
+        for (const item of homeColumns) item.classList.remove("home-column-target");
+        moveHomePanel(dragged, homeOrder.length - 1, Number(column.dataset.homeColumn));
       });
     }
 
@@ -968,11 +1089,13 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       if (saved !== null) {
         const heights = JSON.parse(saved);
         if (!heights || typeof heights !== "object" || Array.isArray(heights) ||
-            Object.entries(heights).some(([key, height]) => !homePanels.has(key) || !Number.isInteger(height) || height < homeHeightMin || height > homeHeightMax)) {
+            Object.entries(heights).some(([key, height]) => (!homePanels.has(key) && !/^group-[a-f0-9-]+$/.test(key)) || !Number.isInteger(height) || height < homeHeightMin || height > homeHeightMax)) {
           message("The saved Home section sizes are not recognized. Resize the sections to choose them again.", true);
         } else {
           homeHeights = heights;
-          for (const [key, height] of Object.entries(homeHeights)) setHomeHeight(homePanels.get(key), height);
+          for (const [key, height] of Object.entries(homeHeights)) {
+            if (homePanels.has(key)) setHomeHeight(homePanels.get(key), height);
+          }
         }
       }
     } catch (error) {
@@ -990,7 +1113,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     }
     applyHomeColumnWidth();
 
-    for (const [key, panel] of homePanels) {
+    function setupHomePanelHeight(key, panel) {
       const resizer = panel.querySelector(".home-height-resizer");
       let drag = null;
       resizer.addEventListener("focus", () => resizer.setAttribute("aria-valuenow", String(Math.round(panel.getBoundingClientRect().height))));
@@ -1029,6 +1152,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         saveHomeSize("workplace-notes-home-heights", JSON.stringify(homeHeights));
       });
     }
+    for (const [key, panel] of homePanels) setupHomePanelHeight(key, panel);
 
     let homeColumnDrag = null;
     homeColumnResizer.addEventListener("focus", applyHomeColumnWidth);
@@ -1078,8 +1202,15 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
 
     const homeLayoutSelect = $("home-single-column");
     function setHomeLayout(layout) {
+      activeHomeLayout = layout;
       ui.home.classList.toggle("single-column", layout === "single");
       ui.home.classList.toggle("three-columns", layout === "three");
+      homeColumns[1].hidden = layout === "single";
+      homeColumns[2].hidden = layout !== "three";
+      const welcome = ui.home.querySelector(".welcome");
+      if (layout === "three") ui.home.prepend(welcome);
+      else homeColumns[0].prepend(welcome);
+      applyHomeOrder();
       homeLayoutSelect.value = layout;
       applyHomeColumnWidth();
     }
@@ -1186,7 +1317,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     }
 
     ui["name-cancel"].addEventListener("click", () => ui["name-dialog"].close("cancel"));
-    for (const dialog of [ui["name-dialog"], ui["import-dialog"], ui["discard-dialog"], ui["trash-dialog"], $("format-link-dialog")]) {
+    for (const dialog of [ui["name-dialog"], ui["import-dialog"], ui["discard-dialog"], ui["trash-dialog"], $("format-link-dialog"), $("home-group-dialog"), $("delete-home-group-dialog")]) {
       dialog.addEventListener("keydown", event => {
         if (event.key === "Escape") {
           event.preventDefault();
@@ -1198,6 +1329,8 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     function updateControls() {
       const selected = current !== null;
       for (const id of ["refresh", "new-section", "start-note", "search", "section", "tag-filter", "sort-notes"]) ui[id].disabled = !root || busy;
+      $("add-home-group").disabled = !root || busy || Boolean(homeGroupProblem);
+      for (const button of ui.home.querySelectorAll(".manage-home-group")) button.disabled = !root || busy || Boolean(homeGroupProblem);
       ui.choose.disabled = busy || !("showDirectoryPicker" in window);
       ui.reconnect.disabled = busy;
       ui["home-nav"].disabled = busy;
@@ -1536,6 +1669,239 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       return item;
     }
 
+    const homeGroupFile = ".workplace-notes-home.json";
+    const homeGroupFormat = "workplace-notes-home-v1";
+
+    function noteReference(note) {
+      return JSON.stringify([note.path, note.name]);
+    }
+
+    function hasOnlyKeys(value, keys) {
+      return value && typeof value === "object" && !Array.isArray(value) &&
+        Object.keys(value).every(key => keys.includes(key));
+    }
+
+    async function readHomeGroups() {
+      let handle;
+      try {
+        handle = await root.getFileHandle(homeGroupFile);
+      } catch (error) {
+        if (error.name === "NotFoundError") return { text: null, groups: [] };
+        throw error;
+      }
+      const text = await (await handle.getFile()).text();
+      const data = JSON.parse(text);
+      if (!hasOnlyKeys(data, ["format", "groups"]) || data.format !== homeGroupFormat || !Array.isArray(data.groups) ||
+          data.groups.some(group => !hasOnlyKeys(group, ["id", "name", "notes"]) || typeof group.id !== "string" ||
+            !/^group-[a-f0-9-]+$/.test(group.id) ||
+            typeof group.name !== "string" || !group.name.trim() || group.name.length > 120 ||
+            !Array.isArray(group.notes) || group.notes.some(note => !hasOnlyKeys(note, ["path", "name"]) ||
+              typeof note.path !== "string" || typeof note.name !== "string" || !note.name) ||
+            new Set(group.notes.map(noteReference)).size !== group.notes.length) ||
+          new Set(data.groups.map(group => group.id)).size !== data.groups.length) {
+        throw new Error("The Home group file has an unrecognized format. It was not changed.");
+      }
+      return { text, groups: data.groups };
+    }
+
+    async function saveHomeGroups(groups) {
+      const latest = await readHomeGroups();
+      if (latest.text !== homeGroupText) throw new Error("Home groups changed outside the app. Refresh before trying again.");
+      const text = JSON.stringify({ format: homeGroupFormat, groups }, null, 2);
+      const handle = await root.getFileHandle(homeGroupFile, { create: true });
+      await writeFile(handle, text);
+      if (await (await handle.getFile()).text() !== text) throw new Error("The Home group file could not be verified. Refresh and check your groups.");
+      homeGroups = groups;
+      homeGroupText = text;
+    }
+
+    function renderHomeGroups() {
+      hideNoteTooltip();
+      for (const [key, panel] of homePanels) {
+        if (key.startsWith("group-")) {
+          panel.remove();
+          homePanels.delete(key);
+        }
+      }
+      for (const group of homeGroups) {
+        const panel = document.createElement("section");
+        panel.className = "panel home-group";
+        panel.id = "home-" + group.id;
+        panel.dataset.homePanel = group.id;
+        const heading = document.createElement("div");
+        heading.className = "home-panel-heading";
+        const title = document.createElement("h2");
+        title.textContent = group.name;
+        const controls = document.createElement("div");
+        controls.className = "home-panel-controls";
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "manage-home-group";
+        edit.textContent = "✎";
+        edit.setAttribute("aria-label", "Edit group " + group.name);
+        edit.title = "Edit group";
+        edit.addEventListener("click", () => run(() => editHomeGroup(group.id)));
+        const grip = document.createElement("button");
+        grip.type = "button";
+        grip.className = "home-drag";
+        grip.draggable = true;
+        grip.textContent = "⠿";
+        grip.setAttribute("aria-label", "Drag " + group.name + " to reorder; use arrow keys to change columns or activate to move later");
+        grip.title = "Drag to reorder; use arrow keys to change columns";
+        controls.append(edit, grip);
+        heading.append(title, controls);
+        const list = document.createElement("ul");
+        list.className = "home-group-list";
+        const missing = [];
+        for (const reference of group.notes) {
+          const note = notes.find(item => item.path === reference.path && item.name === reference.name);
+          if (!note) {
+            missing.push(reference);
+            continue;
+          }
+          const item = document.createElement("li");
+          const button = document.createElement("button");
+          button.type = "button";
+          button.setAttribute("aria-label", note.name + " in " + sectionName(note.path));
+          const name = document.createElement("span");
+          name.className = "favorite-name";
+          name.textContent = note.name;
+          const section = document.createElement("span");
+          section.className = "favorite-section";
+          section.textContent = sectionName(note.path);
+          button.append(name, section);
+          attachNoteTooltip(button, note);
+          button.addEventListener("click", () => run(async () => {
+            if (await canDiscard()) await openNote(note);
+          }));
+          item.append(button);
+          list.append(item);
+        }
+        const hint = document.createElement("p");
+        hint.className = "hint";
+        hint.textContent = missing.length ? missing.length + " note(s) unavailable. Edit the group to review them." :
+          group.notes.length ? "" : "Edit this group to add notes.";
+        hint.hidden = !hint.textContent;
+        const resizer = document.createElement("div");
+        resizer.className = "home-height-resizer";
+        resizer.setAttribute("role", "separator");
+        resizer.setAttribute("aria-label", "Resize " + group.name + " height");
+        resizer.setAttribute("aria-controls", panel.id);
+        resizer.setAttribute("aria-orientation", "horizontal");
+        resizer.setAttribute("aria-valuemin", String(homeHeightMin));
+        resizer.setAttribute("aria-valuemax", String(homeHeightMax));
+        resizer.tabIndex = 0;
+        resizer.title = "Drag or use arrow keys to resize; Home resets";
+        panel.append(heading, hint, list, resizer);
+        homePanels.set(group.id, panel);
+        setupHomePanelOrder(group.id, panel);
+        setupHomePanelHeight(group.id, panel);
+      }
+      homeOrder = preferredHomeOrder.filter(key => homePanels.has(key));
+      for (const key of homePanels.keys()) if (!homeOrder.includes(key)) homeOrder.push(key);
+      applyHomeOrder();
+      for (const group of homeGroups) {
+        if (Object.hasOwn(homeHeights, group.id)) setHomeHeight(homePanels.get(group.id), homeHeights[group.id]);
+      }
+    }
+
+    async function editHomeGroup(id) {
+      const group = homeGroups.find(item => item.id === id);
+      if (!group) throw new Error("This group is no longer available. Refresh and try again.");
+      const selected = new Set(group.notes.map(noteReference));
+      const available = new Set(notes.map(noteReference));
+      const references = [...notes.map(note => ({ path: note.path, name: note.name })),
+        ...group.notes.filter(note => !available.has(noteReference(note)))];
+      $("home-group-title").textContent = "Edit " + group.name;
+      $("home-group-dialog").dataset.groupId = id;
+      $("home-group-name").value = group.name;
+      $("home-group-name-error").hidden = true;
+      $("home-group-name-error").textContent = "";
+      const options = $("home-group-options");
+      options.replaceChildren();
+      for (const reference of references) {
+        const label = document.createElement("label");
+        label.className = "group-note-option";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = noteReference(reference);
+        checkbox.checked = selected.has(checkbox.value);
+        const text = document.createElement("span");
+        text.textContent = reference.name + " — " + sectionName(reference.path) +
+          (available.has(checkbox.value) ? "" : " (unavailable)");
+        label.append(checkbox, text);
+        options.append(label);
+      }
+      if (!references.length) options.textContent = "No notes available yet.";
+      const result = await showDialog($("home-group-dialog"));
+      if (result === "delete") {
+        if (await showDialog($("delete-home-group-dialog")) !== "confirm") return;
+        await saveHomeGroups(homeGroups.filter(item => item.id !== id));
+        preferredHomeOrder = preferredHomeOrder.filter(key => key !== id);
+        delete homeHeights[id];
+        delete homeColumnPositions.two[id];
+        delete homeColumnPositions.three[id];
+        let warning = "";
+        try {
+          localStorage.setItem("workplace-notes-home-order", JSON.stringify(preferredHomeOrder));
+          localStorage.setItem("workplace-notes-home-heights", JSON.stringify(homeHeights));
+          localStorage.setItem("workplace-notes-home-columns", JSON.stringify(homeColumnPositions));
+        } catch (error) {
+          warning = " The Home layout preferences could not be updated: " + errorText(error);
+        }
+        renderHomeGroups();
+        message("Home group deleted. Notes were not deleted." + warning, Boolean(warning));
+      } else if (result === "save") {
+        const chosen = [...options.querySelectorAll("input:checked")].map(input => {
+          const [path, name] = JSON.parse(input.value);
+          return { path, name };
+        });
+        const name = $("home-group-name").value.trim();
+        await saveHomeGroups(homeGroups.map(item => item.id === id ? { ...item, name, notes: chosen } : item));
+        renderHomeGroups();
+        message("Home group saved.");
+      }
+    }
+
+    $("home-group-dialog").querySelector("form").addEventListener("submit", event => {
+      if (!event.submitter || event.submitter.value !== "save") return;
+      const name = $("home-group-name").value.trim();
+      const id = $("home-group-dialog").dataset.groupId;
+      let error = "";
+      if (!name || name.length > 120) error = "Enter a group name of up to 120 characters.";
+      else if (homeGroups.some(group => group.id !== id && group.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+        error = "A Home group with that name already exists.";
+      }
+      if (error) {
+        event.preventDefault();
+        $("home-group-name-error").textContent = error;
+        $("home-group-name-error").hidden = false;
+        $("home-group-name").focus();
+      }
+    });
+    for (const button of $("home-group-dialog").querySelectorAll('button[type="button"]')) {
+      button.addEventListener("click", () => $("home-group-dialog").close(button.value));
+    }
+    $("home-group-name").addEventListener("input", () => {
+      $("home-group-name-error").hidden = true;
+      $("home-group-name-error").textContent = "";
+    });
+
+    $("add-home-group").addEventListener("click", () => run(async () => {
+      if (homeGroupProblem) throw new Error(homeGroupProblem);
+      const input = await askName("New Home group", "Group name", "Give this group a name.");
+      if (input === null) return;
+      const name = input.trim();
+      if (!name || name.length > 120) throw new Error("Enter a group name of up to 120 characters.");
+      if (homeGroups.some(group => group.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+        throw new Error("A Home group with that name already exists.");
+      }
+      const id = "group-" + crypto.randomUUID();
+      await saveHomeGroups([...homeGroups, { id, name, notes: [] }]);
+      renderHomeGroups();
+      await editHomeGroup(id);
+    }));
+
     async function refresh() {
       const oldSection = ui.section.value;
       const foundFolders = new Map();
@@ -1553,6 +1919,19 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       }
       folders = foundFolders;
       notes = foundNotes.sort((a, b) => (a.path + "/" + a.name).localeCompare(b.path + "/" + b.name));
+      try {
+        const savedGroups = await readHomeGroups();
+        homeGroups = savedGroups.groups;
+        homeGroupText = savedGroups.text;
+        homeGroupProblem = "";
+      } catch (error) {
+        homeGroups = [];
+        homeGroupText = null;
+        homeGroupProblem = "Home groups could not be loaded: " + errorText(error);
+      }
+      $("home-group-error").textContent = homeGroupProblem;
+      $("home-group-error").hidden = !homeGroupProblem;
+      renderHomeGroups();
       if (current) current = notes.find(note => note.path === current.path && note.name === current.name) || current;
       const paths = [...folders.keys()].sort((a, b) => a.localeCompare(b));
       ui.section.replaceChildren(option("*", "All sections"), ...paths.map(path => option(path, sectionName(path))));
@@ -1563,6 +1942,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       renderNoteLinks();
       renderList();
       renderRecent();
+      updateControls();
     }
 
     async function openNote(note) {
@@ -2676,6 +3056,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         throw new Error("The file changed outside the app. Refresh before moving it.");
       }
       const name = current.name;
+      const sourcePath = current.path;
       const destination = folders.get(destinationPath);
       await ensureAbsent(destination, current.name, "file");
       const copy = await destination.getFileHandle(current.name, { create: true });
@@ -2687,6 +3068,28 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       } catch (error) {
         throw new Error(errorText(error) + " The original was not intentionally removed; a copy may exist in the destination. Check both sections before retrying.");
       }
+      let groupWarning = "";
+      if (homeGroupProblem) {
+        groupWarning = "Home groups could not be updated because their file could not be loaded.";
+      } else if (homeGroups.some(group => group.notes.some(note => note.path === sourcePath && note.name === name))) {
+        const updated = homeGroups.map(group => {
+          const seen = new Set();
+          const references = group.notes
+            .map(note => note.path === sourcePath && note.name === name ? { path: destinationPath, name } : note)
+            .filter(note => {
+              const reference = noteReference(note);
+              if (seen.has(reference)) return false;
+              seen.add(reference);
+              return true;
+            });
+          return { ...group, notes: references };
+        });
+        try {
+          await saveHomeGroups(updated);
+        } catch (error) {
+          groupWarning = "Home groups could not be updated: " + errorText(error) + ". Edit affected groups to select the moved note.";
+        }
+      }
       clearEditor();
       try {
         await refresh();
@@ -2696,7 +3099,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       } catch (error) {
         throw new Error("The note was moved, but could not be reopened: " + errorText(error));
       }
-      message("Note moved to " + sectionName(destinationPath) + ".");
+      message("Note moved to " + sectionName(destinationPath) + "." + (groupWarning ? " " + groupWarning : ""), Boolean(groupWarning));
     }));
 
     try {
