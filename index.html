@@ -93,11 +93,16 @@
     }
     * { box-sizing: border-box; }
     body { margin: 0; }
-    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--header); color: white; padding: 18px 24px; }
-    h1 { font-size: 1.4rem; margin: 0; }
-    .workspace { display: grid; grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); }
-    .sidebar { min-width: 0; padding: 20px 16px; background: var(--surface); border-right: 1px solid var(--border); }
-    .sidebar-actions { display: flex; gap: 4px; margin-bottom: 18px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: linear-gradient(110deg, var(--header), var(--accent-hover)); color: white; padding: 14px 24px; box-shadow: 0 3px 14px #17243b24; }
+    .header-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    h1 { font-size: 1.25rem; letter-spacing: -.02em; margin: 0; }
+    .workspace { --sidebar-width: 300px; display: grid; grid-template-columns: var(--sidebar-width) 10px minmax(0, 1fr); }
+    .workspace.sidebar-collapsed { grid-template-columns: minmax(0, 1fr); }
+    .sidebar { min-width: 0; padding: 20px 16px; background: var(--surface); }
+    .sidebar-resizer { position: relative; cursor: col-resize; touch-action: none; background: var(--surface); }
+    .sidebar-resizer::after { content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 2px; background: var(--border); }
+    .sidebar-resizer:hover::after, .sidebar-resizer:focus-visible::after { background: var(--accent); }
+    .sidebar-actions { display: flex; gap: 4px; margin-bottom: 18px; padding: 5px; border: 1px solid var(--border); border-radius: 10px; background: var(--background); }
     #new-section { margin-left: auto; }
     .filter-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .2s ease; }
     .filter-panel.open { grid-template-rows: 1fr; }
@@ -107,17 +112,20 @@
     .icon-button { width: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
     .icon-button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .icon-button svg text { fill: currentColor; stroke: none; font-size: 8px; font-weight: 700; }
-    #settings { background: transparent; border-color: transparent; color: white; }
-    #settings:hover:enabled { color: #dce8f8; }
+    #settings, #sidebar-toggle { background: transparent; border-color: #ffffff55; color: white; }
+    #settings:hover:enabled, #sidebar-toggle:hover:enabled { background: #ffffff24; color: white; }
+    #sidebar-toggle[aria-expanded="false"] svg { transform: scaleX(-1); }
     main { min-width: 0; width: 100%; padding: 20px 24px; max-width: 1500px; margin: 0 auto; }
     button, input, select, textarea { font: inherit; }
     button, select, input { min-height: 38px; }
-    button { cursor: pointer; border: 1px solid var(--button-border); border-radius: 5px; background: var(--surface); color: var(--text); padding: 7px 12px; }
+    button { cursor: pointer; border: 1px solid var(--button-border); border-radius: 8px; background: var(--surface); color: var(--text); padding: 7px 12px; }
     button:hover:enabled { background: var(--hover); }
     button:disabled { cursor: not-allowed; opacity: .5; }
-    button.primary { color: white; background: var(--accent); border-color: var(--accent); }
+    button.primary { color: white; background: var(--accent); border-color: var(--accent); font-weight: 600; }
     button.primary:hover:enabled { background: var(--accent-hover); }
-    input, select, textarea { border: 1px solid var(--input-border); border-radius: 5px; padding: 8px; background: var(--surface); color: var(--text); }
+    input, select, textarea { border: 1px solid var(--input-border); border-radius: 8px; padding: 8px; background: var(--surface); color: var(--text); }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, .sidebar-resizer:focus-visible, #preview:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    header button:focus-visible { outline-color: white; }
     label { display: block; font-size: .88rem; font-weight: 600; margin-bottom: 5px; }
     .actions, .move { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
     .location { margin: 0 0 16px; overflow-wrap: anywhere; }
@@ -125,14 +133,14 @@
     .home-layout { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(300px, 1.4fr); gap: 16px; }
     .home-primary { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
     .panel.welcome { background: var(--welcome); border-color: var(--welcome-border); }
-    .welcome h2, .recent h2, .favorites h2 { margin-top: 0; font-size: 1.2rem; }
-    .welcome p, .recent p, .favorites p { color: var(--muted); line-height: 1.5; }
-    .home-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+    .recent h2, .favorites h2, .followups h2 { margin-top: 0; font-size: 1.2rem; }
+    .recent p, .favorites p, .followups p { color: var(--muted); line-height: 1.5; }
+    .home-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     #recent-list { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
     #recent-list button { width: 100%; text-align: left; margin-top: 8px; overflow-wrap: anywhere; }
     #recent-list small { display: block; color: var(--muted); margin-top: 4px; }
     .content-column { min-width: 0; }
-    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; min-width: 0; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; min-width: 0; box-shadow: 0 6px 20px #17243b0d; }
     .field { margin-bottom: 14px; }
     .field input, .field select { width: 100%; }
     h2 { font-size: 1rem; margin: 18px 0 10px; }
@@ -140,7 +148,7 @@
     #list details { border-top: 1px solid var(--divider); }
     #list summary { cursor: pointer; padding: 10px 4px; font-size: .92rem; font-weight: 600; overflow-wrap: anywhere; }
     #list ul { list-style: none; padding: 0 0 6px 12px; margin: 0; }
-    #list button { display: block; text-align: left; width: 100%; border: 0; border-radius: 4px; margin-bottom: 3px; overflow-wrap: anywhere; }
+    #list button { display: block; text-align: left; width: 100%; border: 0; border-radius: 8px; margin-bottom: 3px; overflow-wrap: anywhere; }
     #list button[aria-current="true"] { background: var(--selected); font-weight: 600; }
     #list .empty-section { color: var(--muted); padding: 4px 8px; font-size: .87rem; }
     #list .section-group { position: relative; }
@@ -170,7 +178,7 @@
     .editor-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
     .editor-pane, .preview-pane { min-width: 0; display: flex; flex-direction: column; }
     .preview-label { font-size: .88rem; font-weight: 600; margin-bottom: 5px; }
-    #preview { min-height: 12rem; height: min(40vh, 32rem); overflow: auto; padding: 8px 12px; border: 1px solid var(--input-border); border-radius: 5px; overflow-wrap: anywhere; }
+    #preview { min-height: 12rem; height: min(40vh, 32rem); overflow: auto; padding: 12px; border: 1px solid var(--input-border); border-radius: 8px; overflow-wrap: anywhere; }
     #preview > :first-child { margin-top: 0; }
     #preview pre { overflow-x: auto; padding: 10px; background: var(--hover); border-radius: 5px; }
     #preview code { font-family: Consolas, monospace; }
@@ -182,15 +190,27 @@
     #preview a:not([href]) { color: inherit; cursor: default; }
     #preview mark, #list mark { background: #ffe684; color: #17243b; }
     .search-snippet { display: block; margin-top: 3px; color: var(--muted); font-size: .82rem; font-weight: normal; }
-    .favorites { display: flex; flex-direction: column; min-height: 0; }
-    #favorites-list { list-style: none; padding: 0; margin: 0; min-height: 0; max-height: 20vh; overflow-y: auto; }
-    #favorites-list button { width: 100%; text-align: left; margin-top: 6px; overflow-wrap: anywhere; }
+    .favorites, .followups { display: flex; flex-direction: column; min-height: 0; }
+    #favorites-list, #follow-up-list { list-style: none; padding: 0; margin: 0; min-height: 0; max-height: 20vh; overflow-y: auto; }
+    #favorites-list button, #follow-up-list button { width: 100%; text-align: left; margin-top: 6px; overflow-wrap: anywhere; }
+    #follow-up-list small { display: block; color: var(--muted); margin-top: 4px; }
+    .follow-up-status { font-weight: 700; color: var(--accent); }
+    .follow-up-status.overdue { color: var(--error-text); }
+    .follow-up-status.upcoming { color: var(--muted); }
+    #note-tooltip { position: fixed; z-index: 20; width: min(300px, calc(100vw - 24px)); max-height: min(180px, calc(100vh - 24px)); overflow: hidden; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); box-shadow: 0 8px 24px #17243b35; font-size: .85rem; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; pointer-events: none; }
     .move { margin-top: 20px; border-top: 1px solid var(--divider); padding-top: 14px; }
     .move select { min-width: 200px; max-width: 100%; }
     #message, #settings-message { padding: 10px 12px; background: var(--notice); border-radius: 5px; margin-bottom: 16px; overflow-wrap: anywhere; }
     #message.error, #settings-message.error { background: var(--error-bg); color: var(--error-text); }
-    dialog { width: min(440px, calc(100% - 32px)); border: 1px solid var(--border); border-radius: 10px; padding: 0; color: var(--text); background: var(--surface); box-shadow: 0 18px 55px #17243b40; }
-    #settings-dialog { width: min(560px, calc(100% - 32px)); }
+    dialog { width: min(440px, calc(100% - 32px)); border: 1px solid var(--border); border-radius: 14px; padding: 0; color: var(--text); background: var(--surface); box-shadow: 0 18px 55px #17243b40; }
+    #settings-dialog { width: min(560px, calc(100% - 32px)); max-height: calc(100vh - 32px); }
+    #settings-dialog form { display: flex; flex-direction: column; max-height: calc(100vh - 34px); padding: 16px; }
+    .settings-content { min-height: 0; overflow-y: auto; padding-right: 4px; }
+    .settings-section { border-top: 1px solid var(--divider); margin-top: 8px; padding-top: 8px; }
+    .settings-section h3 { margin: 0 0 6px; font-size: .95rem; }
+    #settings-dialog h2 { margin-bottom: 4px; }
+    #settings-message { margin-bottom: 8px; }
+    #settings-dialog .dialog-actions { margin-top: 12px; }
     dialog::backdrop { background: #14243bb3; }
     dialog form { padding: 24px; }
     dialog h2 { margin: 0 0 8px; font-size: 1.2rem; }
@@ -225,6 +245,7 @@
     }
     @media (max-width: 700px) {
       .workspace { grid-template-columns: 1fr; }
+      .sidebar-resizer { display: none; }
       .sidebar { border-right: 0; border-bottom: 1px solid var(--border); }
       main { padding: 14px; }
       #list { max-height: 30vh; }
@@ -235,11 +256,14 @@
 </head>
 <body>
   <header>
-    <h1>Workplace Notes</h1>
+    <div class="header-brand">
+      <button id="sidebar-toggle" class="icon-button" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true" aria-controls="notes-sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 9l-3 3 3 3"/></svg></button>
+      <h1>Workplace Notes</h1>
+    </div>
     <button id="settings" class="icon-button" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.7 3.5 10 2h4l.3 1.5a8.6 8.6 0 0 1 1.7.7l1.3-.8 2.8 2.8-.8 1.3c.3.5.5 1.1.7 1.7l1.5.3v4l-1.5.3a8.6 8.6 0 0 1-.7 1.7l.8 1.3-2.8 2.8-1.3-.8c-.5.3-1.1.5-1.7.7L14 21h-4l-.3-1.5a8.6 8.6 0 0 1-1.7-.7l-1.3.8-2.8-2.8.8-1.3a8.6 8.6 0 0 1-.7-1.7l-1.5-.3v-4L4 9.2c.2-.6.4-1.2.7-1.7l-.8-1.3 2.8-2.8 1.3.8c.5-.3 1.1-.5 1.7-.7Z"/><circle cx="12" cy="11.5" r="3"/></svg></button>
   </header>
   <div class="workspace">
-    <aside class="sidebar" aria-label="Notes menu">
+    <aside id="notes-sidebar" class="sidebar" aria-label="Notes menu">
       <div class="sidebar-actions">
         <button id="home-nav" class="icon-button" type="button" aria-label="Home" title="Home" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5M9 21v-7h6v7"/></svg></button>
         <button id="refresh" class="icon-button" type="button" aria-label="Refresh" title="Refresh" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg></button>
@@ -256,6 +280,7 @@
       </div>
       <ul id="list"></ul>
     </aside>
+    <div id="sidebar-resizer" class="sidebar-resizer" role="separator" aria-label="Resize sidebar" aria-controls="notes-sidebar" aria-orientation="vertical" aria-valuemin="240" aria-valuemax="480" aria-valuenow="300" tabindex="0" title="Drag or use arrow keys to resize the sidebar"></div>
     <main>
       <p class="location" id="location">Temporary setup: open Settings and choose C:\work\_temp as your notes folder. Your browser will ask for access.</p>
       <div id="message" role="status" aria-live="polite" hidden></div>
@@ -263,19 +288,20 @@
         <div id="home" class="home-layout">
           <div class="home-primary">
             <section class="panel welcome">
-              <h2>Welcome to your notes</h2>
-              <p id="welcome-text">Keep your notes together and pick up where you left off. Choose a notes folder to get started.</p>
               <div class="home-actions">
                 <button id="start-note" class="primary" disabled>Start a new note</button>
                 <button id="reconnect" type="button" class="primary" hidden>Reconnect notes folder</button>
-                <button id="check-updates" type="button" hidden>Check for app updates</button>
               </div>
-              <p class="hint">Choose a section when you create a note.</p>
             </section>
             <section class="panel favorites">
               <h2>Favorites</h2>
               <p id="favorites-empty" class="hint">Favorite a note to keep it here.</p>
               <ul id="favorites-list"></ul>
+            </section>
+            <section class="panel followups">
+              <h2>Follow-ups</h2>
+              <p id="follow-up-empty" class="hint">No follow-ups scheduled.</p>
+              <ul id="follow-up-list"></ul>
             </section>
           </div>
           <section class="panel recent">
@@ -291,6 +317,8 @@
           <div class="note-tools">
             <div class="tags-field"><label for="tags">Tags (separate with commas)</label><input id="tags" type="text" disabled></div>
             <button id="favorite" type="button" aria-pressed="false" disabled>☆ Favorite</button>
+            <div><label for="follow-up-date">Follow-up date</label><input id="follow-up-date" type="date" min="0001-01-01" max="9999-12-31" disabled></div>
+            <button id="follow-up-complete" type="button" aria-pressed="false" disabled>Mark complete</button>
             <div><label for="link-note">Link to a note</label><select id="link-note" disabled></select></div>
             <button id="insert-link" type="button" disabled>Insert link</button>
           </div>
@@ -307,38 +335,50 @@
       </div>
     </main>
   </div>
+  <div id="note-tooltip" role="tooltip" hidden></div>
   <dialog id="settings-dialog" aria-labelledby="settings-title">
     <form method="dialog">
       <h2 id="settings-title">Settings</h2>
       <div id="settings-message" role="status" aria-live="polite" hidden></div>
-      <div class="folder-setting">
-        <p id="current-folder"></p>
-        <button id="choose" type="button" class="primary">Choose notes folder</button>
-      </div>
-      <div class="dialog-section">
-        <label for="theme">Color theme</label>
-        <select id="theme">
-          <option value="light">Light blue</option>
-          <option value="dark">Dark</option>
-          <option value="green">Green</option>
-          <option value="purple">Purple</option>
-          <option value="rose">Rose</option>
-          <option value="amber">Amber</option>
-          <option value="teal">Teal</option>
-          <option value="red">Red</option>
-          <option value="slate">Slate</option>
-          <option value="indigo">Indigo</option>
-        </select>
-      </div>
-      <div class="dialog-section">
-        <div class="label-row">
-          <label for="retention">Keep trashed notes (days)</label>
-          <span class="tooltip-anchor">
-            <button type="button" class="tooltip-trigger" aria-label="Trash retention information" aria-describedby="retention-help">?</button>
-            <span id="retention-help" class="tooltip" role="tooltip">Expired notes are permanently deleted while the app is open. Changes apply to notes already in Trash.</span>
-          </span>
-        </div>
-        <input id="retention" type="number" min="1" max="36500" step="1" value="30">
+      <div class="settings-content">
+        <section class="settings-section">
+          <h3>Notes folder</h3>
+          <div class="folder-setting">
+            <p id="current-folder"></p>
+            <button id="choose" type="button" class="primary">Choose notes folder</button>
+          </div>
+        </section>
+        <section class="settings-section">
+          <h3>Appearance</h3>
+          <label for="theme">Color theme</label>
+          <select id="theme">
+            <option value="light">Light blue</option>
+            <option value="dark">Dark</option>
+            <option value="green">Green</option>
+            <option value="purple">Purple</option>
+            <option value="rose">Rose</option>
+            <option value="amber">Amber</option>
+            <option value="teal">Teal</option>
+            <option value="red">Red</option>
+            <option value="slate">Slate</option>
+            <option value="indigo">Indigo</option>
+          </select>
+        </section>
+        <section class="settings-section">
+          <h3>Trash</h3>
+          <div class="label-row">
+            <label for="retention">Keep trashed notes (days)</label>
+            <span class="tooltip-anchor">
+              <button type="button" class="tooltip-trigger" aria-label="Trash retention information" aria-describedby="retention-help">?</button>
+              <span id="retention-help" class="tooltip" role="tooltip">Expired notes are permanently deleted while the app is open. Changes apply to notes already in Trash.</span>
+            </span>
+          </div>
+          <input id="retention" type="number" min="1" max="36500" step="1" value="30">
+        </section>
+        <section id="app-settings" class="settings-section" hidden>
+          <h3>App</h3>
+          <button id="check-updates" type="button">Check for app updates</button>
+        </section>
       </div>
       <div class="dialog-actions"><button id="settings-close" type="button">Save and close</button></div>
     </form>
@@ -467,8 +507,8 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
   <script>
     "use strict";
     const $ = id => document.getElementById(id);
-    const ui = Object.fromEntries(["choose", "home-nav", "refresh", "settings", "settings-dialog", "settings-message", "settings-close", "current-folder", "theme", "retention", "new-section", "location", "message", "home", "browser", "welcome-text", "start-note", "reconnect", "recent-empty", "recent-list", "filter-toggle", "filter-panel", "search", "section", "list", "editor-title", "path", "file-dates", "modified-date", "content", "pictures", "picture-files", "add-picture", "save", "dirty", "destination", "move", "name-dialog", "name-title", "name-description", "name-label", "name-input", "name-section-field", "name-section-label", "name-section", "name-cancel", "discard-dialog", "trash-dialog", "trash-description"].map(id => [id, $(id)]));
-    Object.assign(ui, Object.fromEntries(["tag-filter", "sort-notes", "favorites-empty", "favorites-list", "tags", "favorite", "link-note", "insert-link", "preview", "template-field", "template", "check-updates"].map(id => [id, $(id)])));
+    const ui = Object.fromEntries(["choose", "home-nav", "refresh", "settings", "settings-dialog", "settings-message", "settings-close", "current-folder", "theme", "retention", "new-section", "location", "message", "home", "browser", "start-note", "reconnect", "recent-empty", "recent-list", "filter-toggle", "filter-panel", "search", "section", "list", "editor-title", "path", "file-dates", "modified-date", "content", "pictures", "picture-files", "add-picture", "save", "dirty", "destination", "move", "name-dialog", "name-title", "name-description", "name-label", "name-input", "name-section-field", "name-section-label", "name-section", "name-cancel", "discard-dialog", "trash-dialog", "trash-description"].map(id => [id, $(id)]));
+    Object.assign(ui, Object.fromEntries(["sidebar-toggle", "notes-sidebar", "sidebar-resizer", "note-tooltip", "tag-filter", "sort-notes", "favorites-empty", "favorites-list", "follow-up-empty", "follow-up-list", "follow-up-date", "follow-up-complete", "tags", "favorite", "link-note", "insert-link", "preview", "template-field", "template", "app-settings", "check-updates"].map(id => [id, $(id)])));
     const sortOptions = [
       { value: "name", label: "Name A–Z", symbol: "AZ" },
       { value: "name-desc", label: "Name Z–A", symbol: "ZA" },
@@ -504,6 +544,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     let picturesChanged = false;
     let savedTags = [];
     let savedFavorite = false;
+    let savedFollowUp = null;
     let metadataFooter = "";
     let previewTimer;
     let busy = false;
@@ -525,6 +566,104 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       return error && error.message ? error.message : String(error);
     }
 
+    const workspace = document.querySelector(".workspace");
+    const sidebarMinWidth = 240;
+    const sidebarMaxWidth = 480;
+    let sidebarWidth = 300;
+    let sidebarDrag = null;
+
+    function sidebarAvailableWidth() {
+      return Math.max(sidebarMinWidth, Math.min(sidebarMaxWidth, window.innerWidth - 360));
+    }
+
+    function applySidebarWidth() {
+      const maximum = sidebarAvailableWidth();
+      const width = Math.min(sidebarWidth, maximum);
+      workspace.style.setProperty("--sidebar-width", width + "px");
+      ui["sidebar-resizer"].setAttribute("aria-valuemax", String(maximum));
+      ui["sidebar-resizer"].setAttribute("aria-valuenow", String(width));
+      ui["sidebar-resizer"].setAttribute("aria-valuetext", width + " pixels");
+    }
+
+    function showSidebar(expanded) {
+      workspace.classList.toggle("sidebar-collapsed", !expanded);
+      ui["notes-sidebar"].hidden = !expanded;
+      ui["sidebar-resizer"].hidden = !expanded;
+      ui["sidebar-toggle"].setAttribute("aria-expanded", String(expanded));
+      const label = expanded ? "Collapse sidebar" : "Expand sidebar";
+      ui["sidebar-toggle"].setAttribute("aria-label", label);
+      ui["sidebar-toggle"].title = label;
+    }
+
+    function saveSidebarPreference(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (error) {
+        message("The sidebar preference changed for this session but could not be saved: " + errorText(error), true);
+      }
+    }
+
+    function resizeSidebar(width) {
+      sidebarWidth = Math.round(Math.max(sidebarMinWidth, Math.min(sidebarAvailableWidth(), width)));
+      applySidebarWidth();
+    }
+
+    try {
+      const expanded = localStorage.getItem("workplace-notes-sidebar-expanded");
+      const width = localStorage.getItem("workplace-notes-sidebar-width");
+      if (expanded !== null && expanded !== "true" && expanded !== "false") {
+        message("The saved sidebar state is not recognized. Use the sidebar button to choose it again.", true);
+      }
+      if (width !== null) {
+        const savedWidth = Number(width);
+        if (Number.isInteger(savedWidth) && savedWidth >= sidebarMinWidth && savedWidth <= sidebarMaxWidth) sidebarWidth = savedWidth;
+        else message("The saved sidebar width is not recognized. Resize the sidebar to choose it again.", true);
+      }
+      showSidebar(expanded !== "false");
+    } catch (error) {
+      showSidebar(true);
+      message("The saved sidebar preferences could not be loaded in this browser: " + errorText(error), true);
+    }
+    applySidebarWidth();
+    ui["sidebar-toggle"].addEventListener("click", () => {
+      const expanded = ui["sidebar-toggle"].getAttribute("aria-expanded") !== "true";
+      showSidebar(expanded);
+      saveSidebarPreference("workplace-notes-sidebar-expanded", String(expanded));
+    });
+    ui["sidebar-resizer"].addEventListener("pointerdown", event => {
+      if (event.button !== 0 || !event.isPrimary) return;
+      event.preventDefault();
+      sidebarDrag = { id: event.pointerId, x: event.clientX, start: Math.min(sidebarWidth, sidebarAvailableWidth()), original: sidebarWidth };
+      ui["sidebar-resizer"].setPointerCapture(event.pointerId);
+    });
+    ui["sidebar-resizer"].addEventListener("pointermove", event => {
+      if (sidebarDrag && sidebarDrag.id === event.pointerId) resizeSidebar(sidebarDrag.start + event.clientX - sidebarDrag.x);
+    });
+    ui["sidebar-resizer"].addEventListener("pointerup", event => {
+      if (!sidebarDrag || sidebarDrag.id !== event.pointerId) return;
+      sidebarDrag = null;
+      saveSidebarPreference("workplace-notes-sidebar-width", String(sidebarWidth));
+    });
+    ui["sidebar-resizer"].addEventListener("lostpointercapture", event => {
+      if (!sidebarDrag || sidebarDrag.id !== event.pointerId) return;
+      sidebarWidth = sidebarDrag.original;
+      sidebarDrag = null;
+      applySidebarWidth();
+    });
+    ui["sidebar-resizer"].addEventListener("keydown", event => {
+      const currentWidth = Math.min(sidebarWidth, sidebarAvailableWidth());
+      let next;
+      if (event.key === "ArrowLeft") next = currentWidth - 16;
+      else if (event.key === "ArrowRight") next = currentWidth + 16;
+      else if (event.key === "Home") next = sidebarMinWidth;
+      else if (event.key === "End") next = sidebarAvailableWidth();
+      else return;
+      event.preventDefault();
+      resizeSidebar(next);
+      saveSidebarPreference("workplace-notes-sidebar-width", String(sidebarWidth));
+    });
+    window.addEventListener("resize", applySidebarWidth);
+
     function currentTags() {
       const tags = [];
       const seen = new Set();
@@ -541,11 +680,29 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
 
     function metadataChanged() {
       return JSON.stringify(currentTags()) !== JSON.stringify(savedTags) ||
-        (ui.favorite.getAttribute("aria-pressed") === "true") !== savedFavorite;
+        (ui.favorite.getAttribute("aria-pressed") === "true") !== savedFavorite ||
+        JSON.stringify(currentFollowUp()) !== JSON.stringify(savedFollowUp);
+    }
+
+    function currentFollowUp() {
+      return ui["follow-up-date"].value
+        ? { date: ui["follow-up-date"].value, completed: ui["follow-up-complete"].getAttribute("aria-pressed") === "true" }
+        : null;
+    }
+
+    function setFollowUpComplete(completed) {
+      ui["follow-up-complete"].setAttribute("aria-pressed", String(completed));
+      ui["follow-up-complete"].textContent = completed ? "Reopen follow-up" : "Mark complete";
+    }
+
+    function validFollowUpDate(value) {
+      if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value) || value.startsWith("0000-")) return false;
+      const time = Date.parse(value + "T00:00:00.000Z");
+      return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value;
     }
 
     function isDirty() {
-      return current !== null && (ui.content.value !== savedEditorText || picturesChanged || metadataChanged());
+      return current !== null && (ui.content.value !== savedEditorText || picturesChanged || metadataChanged() || ui["follow-up-date"].validity.badInput);
     }
 
     function showDialog(dialog) {
@@ -604,6 +761,8 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       ui.content.disabled = !selected || busy;
       ui.tags.disabled = !selected || busy;
       ui.favorite.disabled = !selected || busy;
+      ui["follow-up-date"].disabled = !selected || busy;
+      ui["follow-up-complete"].disabled = !selected || busy || !ui["follow-up-date"].value;
       ui["link-note"].disabled = !selected || busy || !notes.length;
       ui["insert-link"].disabled = !selected || busy || !ui["link-note"].value;
       ui["add-picture"].disabled = !selected || busy;
@@ -648,10 +807,13 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       picturesChanged = false;
       savedTags = [];
       savedFavorite = false;
+      savedFollowUp = null;
       metadataFooter = "";
       ui.tags.value = "";
       ui.favorite.setAttribute("aria-pressed", "false");
       ui.favorite.textContent = "☆ Favorite";
+      ui["follow-up-date"].value = "";
+      setFollowUpComplete(false);
       ui.content.value = "";
       renderPictures();
       renderPreview();
@@ -687,23 +849,29 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     }
 
     function readMetadata(text) {
+      const noMetadata = () => ({ text, tags: [], favorite: false, followUp: null, footer: "" });
       const match = /(\r?\n\r?\n<!-- workplace-notes-metadata:v1\r?\n([^\r\n]*)\r?\n-->)$/.exec(text);
-      if (!match) return { text, tags: [], favorite: false, footer: "" };
+      if (!match) return noMetadata();
       let data;
       try {
         data = JSON.parse(match[2]);
       } catch (error) {
         if (!(error instanceof SyntaxError)) throw error;
-        return { text, tags: [], favorite: false, footer: "" };
+        return noMetadata();
       }
       if (!data || Array.isArray(data) || typeof data !== "object" ||
-          Object.keys(data).some(key => key !== "tags" && key !== "favorite") ||
+          Object.keys(data).some(key => key !== "tags" && key !== "favorite" && key !== "followUp") ||
           !Array.isArray(data.tags) || data.tags.some(tag => typeof tag !== "string" || !tag.trim() || tag !== tag.trim() || /[,\r\n]/.test(tag)) ||
           new Set(data.tags.map(tag => tag.toLocaleLowerCase())).size !== data.tags.length ||
-          typeof data.favorite !== "boolean") {
-        return { text, tags: [], favorite: false, footer: "" };
+          typeof data.favorite !== "boolean" ||
+          ("followUp" in data && (!data.followUp || Array.isArray(data.followUp) || typeof data.followUp !== "object" ||
+            Object.keys(data.followUp).some(key => key !== "date" && key !== "completed") ||
+            typeof data.followUp.date !== "string" || !validFollowUpDate(data.followUp.date) ||
+            typeof data.followUp.completed !== "boolean"))) {
+        return noMetadata();
       }
-      return { text: text.slice(0, match.index), tags: data.tags, favorite: data.favorite, footer: match[1] };
+      return { text: text.slice(0, match.index), tags: data.tags, favorite: data.favorite,
+        followUp: data.followUp ? { date: data.followUp.date, completed: data.followUp.completed } : null, footer: match[1] };
     }
 
     function parseNote(text) {
@@ -714,8 +882,11 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     function noteWithPictures() {
       const tags = currentTags();
       const favorite = ui.favorite.getAttribute("aria-pressed") === "true";
+      const followUp = currentFollowUp();
+      const metadata = { tags, favorite };
+      if (followUp) metadata.followUp = followUp;
       const footer = metadataChanged()
-        ? (tags.length || favorite ? "\n\n<!-- workplace-notes-metadata:v1\n" + JSON.stringify({ tags, favorite }) + "\n-->" : "")
+        ? (tags.length || favorite || followUp ? "\n\n<!-- workplace-notes-metadata:v1\n" + JSON.stringify(metadata) + "\n-->" : "")
         : metadataFooter;
       const text = ui.content.value + footer;
       if (!pictures.size) return text;
@@ -887,7 +1058,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
           const file = await entry.getFile();
           const text = await file.text();
           const parsed = parseNote(text);
-          foundNotes.push({ handle: entry, name: entry.name, path, text, searchText: parsed.text, tags: parsed.tags, favorite: parsed.favorite, modified: file.lastModified });
+          foundNotes.push({ handle: entry, name: entry.name, path, text, searchText: parsed.text, tags: parsed.tags, favorite: parsed.favorite, followUp: parsed.followUp, modified: file.lastModified });
         }
       }
     }
@@ -938,6 +1109,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       note.searchText = parsed.text;
       note.tags = parsed.tags;
       note.favorite = parsed.favorite;
+      note.followUp = parsed.followUp;
       note.modified = file.lastModified;
       ui.content.value = parsed.text;
       savedEditorText = ui.content.value;
@@ -945,10 +1117,13 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       picturesChanged = false;
       savedTags = parsed.tags;
       savedFavorite = parsed.favorite;
+      savedFollowUp = parsed.followUp;
       metadataFooter = parsed.footer;
       ui.tags.value = parsed.tags.join(", ");
       ui.favorite.setAttribute("aria-pressed", String(parsed.favorite));
       ui.favorite.textContent = parsed.favorite ? "★ Favorite" : "☆ Favorite";
+      ui["follow-up-date"].value = parsed.followUp ? parsed.followUp.date : "";
+      setFollowUpComplete(Boolean(parsed.followUp && parsed.followUp.completed));
       renderPictures();
       renderNoteLinks();
       renderTagFilter();
@@ -968,7 +1143,43 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       message("Note opened.", false, 3000);
     }
 
+    let tooltipOwner = null;
+    function hideNoteTooltip(owner = null) {
+      if (owner && owner !== tooltipOwner) return;
+      if (tooltipOwner) tooltipOwner.removeAttribute("aria-describedby");
+      tooltipOwner = null;
+      ui["note-tooltip"].hidden = true;
+    }
+
+    function attachNoteTooltip(button, note) {
+      function show() {
+        hideNoteTooltip();
+        const text = note.searchText.trim().replace(/\s+/g, " ");
+        const excerpt = text.length > 180 ? text.slice(0, 180) + "…" : text;
+        ui["note-tooltip"].textContent = note.name + " — " + sectionName(note.path) + "\n" + (excerpt || "No note text.");
+        ui["note-tooltip"].hidden = false;
+        tooltipOwner = button;
+        button.setAttribute("aria-describedby", "note-tooltip");
+        const anchor = button.getBoundingClientRect();
+        const tip = ui["note-tooltip"].getBoundingClientRect();
+        const right = anchor.right + 8;
+        const left = right + tip.width <= window.innerWidth - 12 ? right : anchor.left - tip.width - 8;
+        ui["note-tooltip"].style.left = Math.max(12, Math.min(left, window.innerWidth - tip.width - 12)) + "px";
+        ui["note-tooltip"].style.top = Math.max(12, Math.min(anchor.top, window.innerHeight - tip.height - 12)) + "px";
+      }
+      button.addEventListener("pointerenter", event => { if (event.pointerType !== "touch") show(); });
+      button.addEventListener("pointerleave", () => { if (document.activeElement !== button) hideNoteTooltip(button); });
+      button.addEventListener("focus", show);
+      button.addEventListener("blur", () => hideNoteTooltip(button));
+      button.addEventListener("click", () => hideNoteTooltip(button));
+      button.addEventListener("keydown", event => { if (event.key === "Escape") hideNoteTooltip(button); });
+    }
+    window.addEventListener("scroll", () => hideNoteTooltip(), true);
+    window.addEventListener("resize", () => hideNoteTooltip());
+
     function renderRecent() {
+      hideNoteTooltip();
+      renderFollowUps();
       ui["recent-list"].replaceChildren();
       ui["favorites-list"].replaceChildren();
       const favorites = notes.filter(note => note.favorite).sort((a, b) => a.name.localeCompare(b.name) || a.path.localeCompare(b.path));
@@ -978,6 +1189,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         const button = document.createElement("button");
         button.type = "button";
         button.textContent = note.name + " — " + sectionName(note.path);
+        attachNoteTooltip(button, note);
         button.addEventListener("click", () => run(async () => {
           if (await canDiscard()) await openNote(note);
         }));
@@ -992,6 +1204,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         const button = document.createElement("button");
         button.type = "button";
         button.textContent = note.name;
+        attachNoteTooltip(button, note);
         const small = document.createElement("small");
         small.textContent = sectionName(note.path) + " | Changed " + new Date(note.modified).toLocaleString();
         button.append(small);
@@ -1002,6 +1215,45 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         li.append(button);
         ui["recent-list"].append(li);
       }
+    }
+
+    function renderFollowUps() {
+      hideNoteTooltip();
+      const now = new Date();
+      const today = String(now.getFullYear()).padStart(4, "0") + "-" +
+        String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+      const followUps = notes.filter(note => note.followUp && !note.followUp.completed)
+        .sort((a, b) => a.followUp.date.localeCompare(b.followUp.date) || a.name.localeCompare(b.name) || a.path.localeCompare(b.path));
+      ui["follow-up-list"].replaceChildren();
+      ui["follow-up-empty"].hidden = followUps.length > 0;
+      ui["follow-up-empty"].textContent = root ? "No follow-ups scheduled." : "Choose a notes folder to see follow-ups.";
+      for (const note of followUps) {
+        const status = note.followUp.date < today ? "Overdue" : note.followUp.date === today ? "Today" : "Upcoming";
+        const li = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        attachNoteTooltip(button, note);
+        const label = document.createElement("span");
+        label.className = "follow-up-status " + status.toLowerCase();
+        label.textContent = status + " · " + note.followUp.date;
+        const details = document.createElement("small");
+        details.textContent = note.name + " — " + sectionName(note.path);
+        button.append(label, details);
+        button.addEventListener("click", () => run(async () => {
+          if (await canDiscard()) await openNote(note);
+        }));
+        li.append(button);
+        ui["follow-up-list"].append(li);
+      }
+    }
+
+    let followUpTimer;
+    function scheduleFollowUpRefresh() {
+      clearTimeout(followUpTimer);
+      renderFollowUps();
+      const tomorrow = new Date();
+      tomorrow.setHours(24, 0, 0, 0);
+      followUpTimer = setTimeout(scheduleFollowUpRefresh, Math.max(1000, tomorrow.getTime() - Date.now()));
     }
 
     function renderTagFilter() {
@@ -1039,6 +1291,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     }
 
     function renderList() {
+      hideNoteTooltip();
       const term = ui.search.value.trim().toLocaleLowerCase();
       const section = ui.section.value;
       const tag = ui["tag-filter"].value;
@@ -1086,6 +1339,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
           const button = document.createElement("button");
           button.type = "button";
           button.className = "note-open";
+          attachNoteTooltip(button, note);
           appendHighlighted(button, note.name, term);
           if (term) {
             const index = note.searchText.toLocaleLowerCase().indexOf(term);
@@ -1379,7 +1633,6 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       renderList();
       ui.location.hidden = true;
       ui.reconnect.hidden = true;
-      ui["welcome-text"].textContent = "Keep your notes together and pick up where you left off.";
     }
 
     function offerReconnect() {
@@ -1501,8 +1754,12 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       }
       showView("home");
     }));
-    ui["check-updates"].hidden = location.protocol !== "https:";
+    ui["app-settings"].hidden = location.protocol !== "https:";
     ui["check-updates"].addEventListener("click", () => run(async () => {
+      if (settingsFolder || ui.theme.value !== settingsTheme ||
+          ((settingsFolder || root) && !settingsTrashProblem && Number(ui.retention.value) !== settingsDays)) {
+        throw new Error("Save or discard your Settings changes before checking for app updates.");
+      }
       if (!await canDiscard()) return;
       const url = new URL(location.href);
       url.searchParams.set("app-update", String(Date.now()));
@@ -1541,6 +1798,14 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     });
     ui.content.addEventListener("input", () => { updateControls(); queuePreview(); });
     ui.tags.addEventListener("input", updateControls);
+    ui["follow-up-date"].addEventListener("input", () => {
+      setFollowUpComplete(false);
+      updateControls();
+    });
+    ui["follow-up-complete"].addEventListener("click", () => {
+      setFollowUpComplete(ui["follow-up-complete"].getAttribute("aria-pressed") !== "true");
+      updateControls();
+    });
     ui.favorite.addEventListener("click", () => {
       const favorite = ui.favorite.getAttribute("aria-pressed") !== "true";
       ui.favorite.setAttribute("aria-pressed", String(favorite));
@@ -1653,6 +1918,9 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     ui["start-note"].addEventListener("click", () => run(() => createNote("")));
 
     ui.save.addEventListener("click", () => run(async () => {
+      if (!ui["follow-up-date"].validity.valid || (ui["follow-up-date"].value && !validFollowUpDate(ui["follow-up-date"].value))) {
+        throw new Error("Enter a valid follow-up date between 0001-01-01 and 9999-12-31, or clear the date.");
+      }
       if (!await unchanged(current)) throw new Error("The file changed outside the app. Your edits have not been saved. Copy them somewhere safe, then refresh.");
       const text = noteWithPictures();
       await writeFile(current.handle, text);
@@ -1662,11 +1930,13 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       const parsed = parseNote(text);
       savedTags = parsed.tags;
       savedFavorite = parsed.favorite;
+      savedFollowUp = parsed.followUp;
       metadataFooter = parsed.footer;
       current.text = savedText;
       current.searchText = savedEditorText;
       current.tags = savedTags;
       current.favorite = savedFavorite;
+      current.followUp = savedFollowUp;
       renderTagFilter();
       try {
         current.modified = (await current.handle.getFile()).lastModified;
@@ -1743,6 +2013,10 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       message("This browser cannot open a notes folder. Open this file in a current version of Microsoft Edge or Google Chrome, or ask IT if folder access is blocked.", true);
     }
     updateControls();
+    scheduleFollowUpRefresh();
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) scheduleFollowUpRefresh();
+    });
     setInterval(() => {
       if (!root || busy || document.querySelector("dialog[open]")) return;
       run(async () => {
