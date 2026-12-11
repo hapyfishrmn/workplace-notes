@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Workplace Notes</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='17'%20fill='%2325496c'/%3E%3Cpath%20d='M15%2015l34%2034M49%2015L15%2049'%20fill='none'%20stroke='%23a2d4e4'%20stroke-width='3'%20stroke-linecap='round'/%3E%3Cg%20fill='%23a2d4e4'%3E%3Crect%20x='11'%20y='11'%20width='8'%20height='8'%20rx='1.5'/%3E%3Crect%20x='45'%20y='11'%20width='8'%20height='8'%20rx='1.5'/%3E%3Crect%20x='11'%20y='45'%20width='8'%20height='8'%20rx='1.5'/%3E%3Crect%20x='45'%20y='45'%20width='8'%20height='8'%20rx='1.5'/%3E%3C/g%3E%3Ccircle%20cx='32'%20cy='32'%20r='9'%20fill='white'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      font-family: "Segoe UI", sans-serif;
+      color: var(--text); background: var(--background);
+      --text: #17243b; --background: #f3f5f9; --surface: #fff; --header: #203657;
+      --border: #d9e0eb; --input-border: #aeb9ca; --button-border: #8a9ab2;
+      --muted: #52637a; --hover: #e9eff8; --accent: #245caa; --accent-hover: #1d4b8c;
+      --welcome: #e9f0fa; --welcome-border: #cbd9ed; --divider: #e2e7ef;
+      --selected: #e4edf9; --notice: #eaf2ff; --error-bg: #ffeded; --error-text: #8b2020;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --text: #edf2fb; --background: #141d2a; --surface: #202c3c; --header: #101927;
+      --border: #43536a; --input-border: #78899e; --button-border: #78899e;
+      --muted: #c0cbda; --hover: #33465e; --accent: #376db4; --accent-hover: #295991;
+      --welcome: #273b55; --welcome-border: #496381; --divider: #43536a;
+      --selected: #354d6c; --notice: #293d59; --error-bg: #582b32; --error-text: #ffe2e2;
+    }
+    :root[data-theme="green"] {
+      --text: #1b3028; --background: #f1f5f0; --surface: #fff; --header: #284a3c;
+      --border: #cdded3; --input-border: #9ab3a4; --button-border: #829e8c;
+      --muted: #4d6758; --hover: #e8f2e9; --accent: #326d4e; --accent-hover: #28583f;
+      --welcome: #e8f3e9; --welcome-border: #c8dfcd; --divider: #dbe8de;
+      --selected: #dbecdf; --notice: #e6f4e9; --error-bg: #ffeded; --error-text: #8b2020;
+    }
+    :root[data-theme="purple"] {
+      --text: #30243c; --background: #f6f3f8; --surface: #fff; --header: #4b365e;
+      --border: #ddd2e5; --input-border: #b7a4c2; --button-border: #a38caf;
+      --muted: #64536f; --hover: #f0e9f5; --accent: #6b4685; --accent-hover: #56386c;
+      --welcome: #f1eaf6; --welcome-border: #dfcfe9; --divider: #e8deee;
+      --selected: #e9dcef; --notice: #f1eaf8; --error-bg: #ffeded; --error-text: #8b2020;
+    }
+    :root[data-theme="rose"] {
+      --text: #3c272c; --background: #faf4f5; --surface: #fff; --header: #663b47;
+      --border: #ead4d9; --input-border: #c8a7ae; --button-border: #b68b95;
+      --muted: #76565e; --hover: #f8eaed; --accent: #94465c; --accent-hover: #78384a;
+      --welcome: #f9ecef; --welcome-border: #efd4db; --divider: #f0dfe3;
+      --selected: #f3dfe4; --notice: #faebef; --error-bg: #ffeded; --error-text: #8b2020;
+    }
+    :root[data-theme="amber"] {
+      --text: #3a2c1c; --background: #faf6ef; --surface: #fff; --header: #62472d;
+      --border: #e8dccb; --input-border: #c6b39a; --button-border: #ad967a;
+      --muted: #705c46; --hover: #f7ede0; --accent: #875522; --accent-hover: #6d441b;
+      --welcome: #faf0e2; --welcome-border: #ebdac1; --divider: #eee2d3;
+      --selected: #f3e6d3; --notice: #fbf0df; --error-bg: #ffeded; --error-text: #8b2020;
+    }
+    :root[data-theme="teal"] {
+      --text: #183432; --background: #f0f7f6; --surface: #fff; --header: #24514e;
+      --border: #cce0de; --input-border: #96b9b6; --button-border: #7da5a2;
+      --muted: #496963; --hover: #e4f2f0; --accent: #246c66; --accent-hover: #1d5752;
+      --welcome: #e5f3f1; --welcome-border: #c7e1de; --divider: #d7e9e7;
+      --selected: #d8ece9; --notice: #e5f4f2; --error-bg: #ffeded; --error-text: #8b2020;
+    }
+    :root[data-theme="red"] {
+      --text: #3e2525; --background: #faf3f2; --surface: #fff; --header: #693837;
+      --border: #ead4d2; --input-border: #c8a7a4; --button-border: #b68b87;
+      --muted: #765652; --hover: #f8eae8; --accent: #974842; --accent-hover: #7a3934;
+      --welcome: #f9ecea; --welcome-border: #efd4d0; --divider: #f0dfdc;
+      --selected: #f3dfdc; --notice: #faecea; --error-bg: #ffeded; --error-text: #8b2020;
+    }
+    :root[data-theme="slate"] {
+      --text: #282e34; --background: #f3f5f6; --surface: #fff; --header: #414c56;
+      --border: #d6dde1; --input-border: #a7b3bb; --button-border: #8e9da8;
+      --muted: #58656e; --hover: #e9eef1; --accent: #4a626f; --accent-hover: #394d58;
+      --welcome: #ebf0f2; --welcome-border: #d1dce0; --divider: #e0e6e9;
+      --selected: #dfe8eb; --notice: #eaf1f3; --error-bg: #ffeded; --error-text: #8b2020;
+    }
+    :root[data-theme="indigo"] {
+      --text: #272a43; --background: #f3f4fa; --surface: #fff; --header: #3a416e;
+      --border: #d6d9eb; --input-border: #a6acca; --button-border: #8b94b5;
+      --muted: #555d79; --hover: #e9ecf8; --accent: #4d5996; --accent-hover: #3c467c;
+      --welcome: #eceefa; --welcome-border: #d1d6ef; --divider: #e0e3f2;
+      --selected: #dfe3f6; --notice: #eceefa; --error-bg: #ffeded; --error-text: #8b2020;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--header); color: white; padding: 18px 24px; }
+    h1 { font-size: 1.4rem; margin: 0; }
+    .workspace { display: grid; grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); }
+    .sidebar { min-width: 0; padding: 20px 16px; background: var(--surface); border-right: 1px solid var(--border); }
+    .sidebar-actions { display: flex; gap: 4px; margin-bottom: 18px; }
+    #new-section { margin-left: auto; }
+    .filter-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .2s ease; }
+    .filter-panel.open { grid-template-rows: 1fr; }
+    .filter-panel > div { min-height: 0; overflow: hidden; }
+    #filter-toggle[aria-expanded="true"], #filter-toggle.filter-active { background: var(--selected); }
+    @media (prefers-reduced-motion: reduce) { .filter-panel { transition: none; } }
+    .icon-button { width: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+    .icon-button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    #settings { background: transparent; border-color: transparent; color: white; }
+    #settings:hover:enabled { color: #dce8f8; }
+    main { min-width: 0; width: 100%; padding: 20px 24px; max-width: 1500px; margin: 0 auto; }
+    button, input, select, textarea { font: inherit; }
+    button, select, input { min-height: 38px; }
+    button { cursor: pointer; border: 1px solid var(--button-border); border-radius: 5px; background: var(--surface); color: var(--text); padding: 7px 12px; }
+    button:hover:enabled { background: var(--hover); }
+    button:disabled { cursor: not-allowed; opacity: .5; }
+    button.primary { color: white; background: var(--accent); border-color: var(--accent); }
+    button.primary:hover:enabled { background: var(--accent-hover); }
+    input, select, textarea { border: 1px solid var(--input-border); border-radius: 5px; padding: 8px; background: var(--surface); color: var(--text); }
+    label { display: block; font-size: .88rem; font-weight: 600; margin-bottom: 5px; }
+    .actions, .move { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+    .location { margin: 0 0 16px; overflow-wrap: anywhere; }
+    [hidden] { display: none !important; }
+    .home-layout { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(300px, 1.4fr); gap: 16px; }
+    .panel.welcome { background: var(--welcome); border-color: var(--welcome-border); }
+    .welcome h2, .recent h2 { margin-top: 0; font-size: 1.2rem; }
+    .welcome p, .recent p { color: var(--muted); line-height: 1.5; }
+    .home-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+    #recent-list { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+    #recent-list button { width: 100%; text-align: left; margin-top: 8px; overflow-wrap: anywhere; }
+    #recent-list small { display: block; color: var(--muted); margin-top: 4px; }
+    .content-column { min-width: 0; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; min-width: 0; }
+    .field { margin-bottom: 14px; }
+    .field input, .field select { width: 100%; }
+    h2 { font-size: 1rem; margin: 18px 0 10px; }
+    #list { list-style: none; margin: 0; padding: 0; max-height: 55vh; overflow-y: auto; }
+    #list details { border-top: 1px solid var(--divider); }
+    #list summary { cursor: pointer; padding: 10px 4px; font-size: .92rem; font-weight: 600; overflow-wrap: anywhere; }
+    #list ul { list-style: none; padding: 0 0 6px 12px; margin: 0; }
+    #list button { display: block; text-align: left; width: 100%; border: 0; border-radius: 4px; margin-bottom: 3px; overflow-wrap: anywhere; }
+    #list button[aria-current="true"] { background: var(--selected); font-weight: 600; }
+    #list .empty-section { color: var(--muted); padding: 4px 8px; font-size: .87rem; }
+    #list .section-group { position: relative; }
+    #list .section-group summary { padding-right: 40px; }
+    #list .section-add { position: absolute; top: 4px; right: 0; width: 32px; min-height: 32px; display: inline-flex; margin: 0; }
+    #list .note-row { display: flex; align-items: center; }
+    #list .note-row .note-open { flex: 1; min-width: 0; }
+    #list .note-row .trash-note { flex: none; width: 34px; display: inline-flex; opacity: 0; }
+    #list .note-row:hover .trash-note, #list .note-row:focus-within .trash-note { opacity: 1; }
+    #list .trash-row { display: flex; align-items: center; gap: 4px; padding: 4px 0; }
+    #list .trash-row span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    #list .trash-row button { width: auto; margin: 0; }
+    @media (hover: none) { #list .note-row .trash-note { opacity: 1; } }
+    .hint { color: var(--muted); font-size: .87rem; }
+    #editor-title { margin: 0 0 4px; overflow-wrap: anywhere; }
+    #path { color: var(--muted); margin: 0 0 14px; overflow-wrap: anywhere; }
+    textarea { width: 100%; min-height: 12rem; height: min(40vh, 32rem); resize: vertical; font-family: Consolas, monospace; line-height: 1.45; }
+    .actions { margin-top: 10px; }
+    .picture-help { margin: 8px 0 0; }
+    #pictures { display: flex; flex-wrap: wrap; gap: 12px; overflow-y: auto; max-height: 12rem; margin-top: 10px; }
+    .picture { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+    .picture img { max-width: 180px; max-height: 120px; object-fit: contain; }
+    .move { margin-top: 20px; border-top: 1px solid var(--divider); padding-top: 14px; }
+    .move select { min-width: 200px; max-width: 100%; }
+    #message, #settings-message { padding: 10px 12px; background: var(--notice); border-radius: 5px; margin-bottom: 16px; overflow-wrap: anywhere; }
+    #message.error, #settings-message.error { background: var(--error-bg); color: var(--error-text); }
+    dialog { width: min(440px, calc(100% - 32px)); border: 1px solid var(--border); border-radius: 10px; padding: 0; color: var(--text); background: var(--surface); box-shadow: 0 18px 55px #17243b40; }
+    #settings-dialog { width: min(560px, calc(100% - 32px)); }
+    dialog::backdrop { background: #14243bb3; }
+    dialog form { padding: 24px; }
+    dialog h2 { margin: 0 0 8px; font-size: 1.2rem; }
+    dialog p { color: var(--muted); line-height: 1.5; margin: 0 0 20px; }
+    dialog input, dialog select { width: 100%; }
+    .dialog-section { margin-top: 16px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+    .folder-setting { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .folder-setting p { flex: 1; min-width: 120px; margin: 0; overflow-wrap: anywhere; }
+    .label-row { position: relative; display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+    .label-row label { margin: 0; }
+    .tooltip-anchor { display: inline-flex; }
+    .tooltip-trigger { min-height: 22px; width: 22px; padding: 0; border-radius: 50%; font-size: .8rem; }
+    .tooltip { display: none; position: absolute; z-index: 1; bottom: 26px; left: 0; width: min(260px, 100%); padding: 10px; border-radius: 5px; background: var(--header); color: white; font-size: .85rem; line-height: 1.4; }
+    .tooltip-trigger:hover + .tooltip, .tooltip-trigger:focus + .tooltip { display: block; }
+    @media (max-width: 1100px) { .home-layout { grid-template-columns: 1fr; } }
+    @media (min-width: 701px) and (min-height: 740px), (min-width: 1101px) and (min-height: 650px) {
+      body { height: 100vh; display: flex; flex-direction: column; }
+      .workspace { flex: 1; min-height: 0; }
+      main { min-height: 0; display: flex; flex-direction: column; }
+      .sidebar, .recent, #browser { display: flex; flex-direction: column; min-height: 0; }
+      .content-column { flex: 1; min-height: 0; }
+      .home-layout { min-height: 0; height: 100%; }
+      #browser { height: 100%; }
+      #list, #recent-list { flex: 1; min-height: 0; max-height: none; overflow-y: auto; }
+      #content { flex: 1; min-height: 8rem; height: auto; }
+    }
+    @media (min-width: 701px) and (max-width: 1100px) and (min-height: 740px) {
+      .home-layout { grid-template-rows: auto minmax(12rem, 1fr); }
+    }
+    @media (max-width: 700px) {
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar { border-right: 0; border-bottom: 1px solid var(--border); }
+      main { padding: 14px; }
+      #list { max-height: 30vh; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Workplace Notes</h1>
+    <button id="settings" class="icon-button" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.7 3.5 10 2h4l.3 1.5a8.6 8.6 0 0 1 1.7.7l1.3-.8 2.8 2.8-.8 1.3c.3.5.5 1.1.7 1.7l1.5.3v4l-1.5.3a8.6 8.6 0 0 1-.7 1.7l.8 1.3-2.8 2.8-1.3-.8c-.5.3-1.1.5-1.7.7L14 21h-4l-.3-1.5a8.6 8.6 0 0 1-1.7-.7l-1.3.8-2.8-2.8.8-1.3a8.6 8.6 0 0 1-.7-1.7l-1.5-.3v-4L4 9.2c.2-.6.4-1.2.7-1.7l-.8-1.3 2.8-2.8 1.3.8c.5-.3 1.1-.5 1.7-.7Z"/><circle cx="12" cy="11.5" r="3"/></svg></button>
+  </header>
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Notes menu">
+      <div class="sidebar-actions">
+        <button id="home-nav" class="icon-button" type="button" aria-label="Home" title="Home" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5M9 21v-7h6v7"/></svg></button>
+        <button id="refresh" class="icon-button" type="button" aria-label="Refresh" title="Refresh" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg></button>
+        <button id="filter-toggle" class="icon-button" type="button" aria-label="Search and filter" title="Search and filter" aria-expanded="false" aria-controls="filter-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+        <button id="new-section" class="icon-button" type="button" aria-label="Add section" title="Add section" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v3M3 19h8M17 14v7M13.5 17.5h7"/></svg></button>
+      </div>
+      <div id="filter-panel" class="filter-panel" inert>
+        <div>
+          <div class="field"><label for="search">Search notes</label><input id="search" type="search" placeholder="Search text or file name" disabled></div>
+          <div class="field"><label for="section">Section</label><select id="section" disabled><option value="*">All sections</option></select></div>
+        </div>
+      </div>
+      <ul id="list"></ul>
+    </aside>
+    <main>
+      <p class="location" id="location">Temporary setup: open Settings and choose C:\work\_temp as your notes folder. Your browser will ask for access.</p>
+      <div id="message" role="status" aria-live="polite" hidden></div>
+      <div class="content-column">
+        <div id="home" class="home-layout">
+          <section class="panel welcome">
+            <h2>Welcome to your notes</h2>
+            <p id="welcome-text">Keep your notes together and pick up where you left off. Choose a notes folder to get started.</p>
+            <div class="home-actions">
+              <button id="start-note" class="primary" disabled>Start a new note</button>
+              <button id="reconnect" type="button" class="primary" hidden>Reconnect notes folder</button>
+            </div>
+            <p class="hint">Choose a section when you create a note.</p>
+          </section>
+          <section class="panel recent">
+            <h2>Recent notes</h2>
+            <p id="recent-empty">Choose a notes folder to see recently changed notes.</p>
+            <ul id="recent-list"></ul>
+          </section>
+        </div>
+        <section id="browser" class="panel" aria-label="Note editor" hidden>
+          <h2 id="editor-title">Select a note</h2>
+          <p id="path">Choose a note to read or edit its Markdown.</p>
+          <p id="file-dates" class="hint" hidden>Last modified: <time id="modified-date"></time></p>
+          <label for="content">Note text</label>
+          <textarea id="content" disabled spellcheck="true"></textarea>
+          <p class="hint picture-help">Drop pictures here, or choose Add picture. Save your changes to keep them.</p>
+          <div id="pictures" aria-label="Pictures in this note"></div>
+          <input id="picture-files" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp,image/avif" multiple hidden>
+          <div class="actions"><button id="save" class="primary" disabled>Save changes</button><button id="add-picture" type="button" disabled>Add picture</button><span id="dirty" class="hint"></span></div>
+          <div class="move"><div><label for="destination">Move to</label><select id="destination" disabled></select></div><button id="move" disabled>Move</button></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form method="dialog">
+      <h2 id="settings-title">Settings</h2>
+      <div id="settings-message" role="status" aria-live="polite" hidden></div>
+      <div class="folder-setting">
+        <p id="current-folder"></p>
+        <button id="choose" type="button" class="primary">Choose notes folder</button>
+      </div>
+      <div class="dialog-section">
+        <label for="theme">Color theme</label>
+        <select id="theme">
+          <option value="light">Light blue</option>
+          <option value="dark">Dark</option>
+          <option value="green">Green</option>
+          <option value="purple">Purple</option>
+          <option value="rose">Rose</option>
+          <option value="amber">Amber</option>
+          <option value="teal">Teal</option>
+          <option value="red">Red</option>
+          <option value="slate">Slate</option>
+          <option value="indigo">Indigo</option>
+        </select>
+      </div>
+      <div class="dialog-section">
+        <div class="label-row">
+          <label for="retention">Keep trashed notes (days)</label>
+          <span class="tooltip-anchor">
+            <button type="button" class="tooltip-trigger" aria-label="Trash retention information" aria-describedby="retention-help">?</button>
+            <span id="retention-help" class="tooltip" role="tooltip">Expired notes are permanently deleted while the app is open. Changes apply to notes already in Trash.</span>
+          </span>
+        </div>
+        <input id="retention" type="number" min="1" max="36500" step="1" value="30">
+      </div>
+      <div class="dialog-actions"><button id="settings-close" type="button">Save and close</button></div>
+    </form>
+  </dialog>
+  <dialog id="name-dialog" aria-labelledby="name-title" aria-describedby="name-description">
+    <form method="dialog">
+      <h2 id="name-title"></h2>
+      <p id="name-description"></p>
+      <label id="name-label" for="name-input"></label>
+      <input id="name-input" type="text" autocomplete="off">
+      <div id="name-section-field" class="dialog-section" hidden>
+        <label id="name-section-label" for="name-section">Section</label>
+        <select id="name-section"></select>
+      </div>
+      <div class="dialog-actions">
+        <button id="name-cancel" type="button">Cancel</button>
+        <button class="primary" type="submit" value="confirm">Create</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="discard-dialog" aria-labelledby="discard-title" aria-describedby="discard-description">
+    <form method="dialog">
+      <h2 id="discard-title">Discard unsaved changes?</h2>
+      <p id="discard-description">Your changes to this note have not been saved.</p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" autofocus>Keep editing</button>
+        <button class="primary" type="submit" value="confirm">Discard changes</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="trash-dialog" aria-labelledby="trash-title" aria-describedby="trash-description">
+    <form method="dialog">
+      <h2 id="trash-title">Move note to Trash?</h2>
+      <p id="trash-description"></p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" autofocus>Cancel</button>
+        <button class="primary" type="submit" value="confirm">Move to Trash</button>
+      </div>
+    </form>
+  </dialog>
+  <script>
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const ui = Object.fromEntries(["choose", "home-nav", "refresh", "settings", "settings-dialog", "settings-message", "settings-close", "current-folder", "theme", "retention", "new-section", "location", "message", "home", "browser", "welcome-text", "start-note", "reconnect", "recent-empty", "recent-list", "filter-toggle", "filter-panel", "search", "section", "list", "editor-title", "path", "file-dates", "modified-date", "content", "pictures", "picture-files", "add-picture", "save", "dirty", "destination", "move", "name-dialog", "name-title", "name-description", "name-label", "name-input", "name-section-field", "name-section-label", "name-section", "name-cancel", "discard-dialog", "trash-dialog", "trash-description"].map(id => [id, $(id)]));
+    const trashFolderName = ".workplace-notes-trash";
+    const trashFormat = "workplace-notes-trash-v1";
+    const trashEntryFormat = "workplace-notes-trash-entry-v1";
+    const dayMilliseconds = 24 * 60 * 60 * 1000;
+    const pictureStart = "<!-- workplace-notes-images:v1 -->";
+    const pictureEnd = "<!-- /workplace-notes-images -->";
+    const pictureTypes = new Set(["image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp", "image/avif"]);
+    const pictureSizeLimit = 10 * 1024 * 1024;
+    const totalPictureSizeLimit = 20 * 1024 * 1024;
+    let root = null;
+    let rememberedFolder = null;
+    let folders = new Map();
+    let notes = [];
+    let trashedNotes = [];
+    let retentionDays = 30;
+    let trashProblem = "";
+    let trashExpanded = false;
+    let settingsFolder = null;
+    let settingsTheme = "light";
+    let settingsDays = 30;
+    let settingsTrashProblem = "";
+    const collapsedSections = new Set();
+    let current = null;
+    let savedText = "";
+    let savedEditorText = "";
+    let pictures = new Map();
+    let picturesChanged = false;
+    let busy = false;
+    let messageTimer;
+
+    function message(text, error = false, duration = 0) {
+      const target = ui["settings-dialog"].open ? ui["settings-message"] : ui.message;
+      if (target === ui.message) clearTimeout(messageTimer);
+      target.textContent = text;
+      target.hidden = !text;
+      target.classList.toggle("error", error);
+      if (duration) messageTimer = setTimeout(() => {
+        target.hidden = true;
+        target.textContent = "";
+      }, duration);
+    }
+
+    function errorText(error) {
+      return error && error.message ? error.message : String(error);
+    }
+
+    function isDirty() {
+      return current !== null && (ui.content.value !== savedEditorText || picturesChanged);
+    }
+
+    function showDialog(dialog) {
+      return new Promise(resolve => {
+        dialog.returnValue = "";
+        dialog.addEventListener("close", () => resolve(dialog.returnValue), { once: true });
+        dialog.showModal();
+      });
+    }
+
+    async function canDiscard() {
+      return !isDirty() || await showDialog(ui["discard-dialog"]) === "confirm";
+    }
+
+    async function askName(title, label, description, sectionPath = null, sectionLabel = "Section") {
+      ui["name-title"].textContent = title;
+      ui["name-label"].textContent = label;
+      ui["name-description"].textContent = description;
+      ui["name-input"].value = "";
+      ui["name-section-field"].hidden = sectionPath === null;
+      if (sectionPath !== null) {
+        ui["name-section-label"].textContent = sectionLabel;
+        const paths = [...folders.keys()].sort((a, b) => a.localeCompare(b));
+        ui["name-section"].replaceChildren(...paths.map(path => option(path, sectionName(path))));
+        ui["name-section"].value = sectionPath;
+      }
+      const result = showDialog(ui["name-dialog"]);
+      ui["name-input"].focus();
+      return await result === "confirm" ? ui["name-input"].value : null;
+    }
+
+    ui["name-cancel"].addEventListener("click", () => ui["name-dialog"].close("cancel"));
+    for (const dialog of [ui["name-dialog"], ui["discard-dialog"], ui["trash-dialog"]]) {
+      dialog.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          dialog.close("cancel");
+        }
+      });
+    }
+
+    function updateControls() {
+      const selected = current !== null;
+      for (const id of ["refresh", "new-section", "start-note", "search", "section"]) ui[id].disabled = !root || busy;
+      ui.choose.disabled = busy || !("showDirectoryPicker" in window);
+      ui.reconnect.disabled = busy;
+      ui["home-nav"].disabled = busy;
+      ui["filter-toggle"].disabled = busy;
+      ui.settings.disabled = busy;
+      ui["settings-close"].disabled = busy;
+      ui.theme.disabled = busy;
+      ui.retention.disabled = busy || !(settingsFolder || root) || Boolean(settingsTrashProblem);
+      ui.content.disabled = !selected || busy;
+      ui["add-picture"].disabled = !selected || busy;
+      for (const button of ui.pictures.querySelectorAll("button")) button.disabled = !selected || busy;
+      ui.save.disabled = !selected || !isDirty() || busy;
+      ui.destination.disabled = !selected || busy;
+      ui.move.disabled = !selected || busy;
+      ui.dirty.textContent = isDirty() ? "Unsaved changes" : "";
+    }
+
+    async function run(action) {
+      if (busy) return;
+      busy = true;
+      updateControls();
+      try {
+        await action();
+      } catch (error) {
+        if (error.name !== "AbortError") message(errorText(error), true);
+      } finally {
+        busy = false;
+        updateControls();
+      }
+    }
+
+    function sectionName(path) {
+      if (!path) return "Home";
+      return /^home$/i.test(path) ? path + "\\" : path;
+    }
+
+    function showView(view) {
+      const home = view === "home";
+      ui.home.hidden = !home;
+      ui.browser.hidden = home;
+      ui["home-nav"].setAttribute("aria-pressed", String(home));
+    }
+
+    function clearEditor() {
+      current = null;
+      savedText = "";
+      savedEditorText = "";
+      pictures.clear();
+      picturesChanged = false;
+      ui.content.value = "";
+      renderPictures();
+      ui["editor-title"].textContent = "Select a note";
+      ui.path.textContent = "Choose a note to read or edit its Markdown.";
+      ui["file-dates"].hidden = true;
+    }
+
+    function showModifiedDate(modified) {
+      const date = new Date(modified);
+      ui["modified-date"].dateTime = date.toISOString();
+      ui["modified-date"].textContent = date.toLocaleString(undefined, {
+        weekday: "short", year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
+      });
+      ui["file-dates"].hidden = false;
+    }
+
+    function readPictures(text) {
+      const marker = text.lastIndexOf(pictureStart);
+      const prefix = text.slice(0, marker).endsWith("\r\n\r\n") ? "\r\n\r\n" : "\n\n";
+      const start = marker - prefix.length;
+      const footer = marker < 0 ? "" : text.slice(marker);
+      const matchFooter = /^<!-- workplace-notes-images:v1 -->\r?\n([\s\S]*?)\r?\n<!-- \/workplace-notes-images -->\r?\n?$/.exec(footer);
+      if (start < 0 || text.slice(start, marker) !== prefix || !matchFooter) return { text, pictures: new Map() };
+      const lines = matchFooter[1].split(/\r?\n/);
+      const found = new Map();
+      for (const line of lines) {
+        const match = /^\[(picture-[1-9][0-9]*)\]: (data:image\/(?:png|jpeg|gif|webp|bmp|avif);base64,[a-z0-9+/]+={0,2})$/i.exec(line);
+        if (!match || found.has(match[1].toLowerCase())) return { text, pictures: new Map() };
+        found.set(match[1].toLowerCase(), match[2]);
+      }
+      return { text: text.slice(0, start), pictures: found };
+    }
+
+    function noteWithPictures() {
+      if (!pictures.size) return ui.content.value;
+      const definitions = [...pictures].map(([id, data]) => "[" + id + "]: " + data);
+      return ui.content.value + "\n\n" + pictureStart + "\n" + definitions.join("\n") + "\n" + pictureEnd;
+    }
+
+    function renderPictures() {
+      ui.pictures.replaceChildren();
+      for (const [id, data] of pictures) {
+        const pictureNumber = id.slice("picture-".length);
+        const item = document.createElement("div");
+        item.className = "picture";
+        const image = document.createElement("img");
+        image.alt = "Picture " + pictureNumber;
+        image.addEventListener("error", () => {
+          image.alt = "Picture " + pictureNumber + " could not be displayed";
+        });
+        image.src = data;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "Remove picture";
+        remove.setAttribute("aria-label", "Remove picture " + pictureNumber);
+        remove.disabled = busy;
+        remove.addEventListener("click", () => {
+          if (busy) return;
+          pictures.delete(id);
+          const references = new RegExp("!\\[[^\\]\\n]*\\]\\[" + id + "\\]", "gi");
+          ui.content.value = ui.content.value.replace(references, "");
+          picturesChanged = true;
+          renderPictures();
+          updateControls();
+        });
+        item.append(image, remove);
+        ui.pictures.append(item);
+      }
+    }
+
+    async function addPictures(files) {
+      if (!files.length) throw new Error("Choose one or more picture files.");
+      const existingSize = [...pictures.values()].reduce((total, data) => {
+        const padding = data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0;
+        return total + (data.length - data.indexOf(",") - 1) * 3 / 4 - padding;
+      }, 0);
+      let newSize = 0;
+      for (const file of files) {
+        if (!pictureTypes.has(file.type.toLowerCase())) throw new Error("Choose PNG, JPEG, GIF, WebP, BMP, or AVIF pictures.");
+        if (!file.size) throw new Error(file.name + " is empty.");
+        if (file.size > pictureSizeLimit) throw new Error("Each picture must be 10 MB or smaller.");
+        newSize += file.size;
+      }
+      if (existingSize + newSize > totalPictureSizeLimit) throw new Error("Pictures in one note must total 20 MB or less.");
+      const images = await Promise.all(files.map(file => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read " + file.name + ": " + errorText(reader.error)));
+        reader.onabort = () => reject(new Error("Reading " + file.name + " was cancelled."));
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+      })));
+      for (let i = 0; i < images.length; i++) {
+        const image = new Image();
+        image.src = images[i];
+        try {
+          await image.decode();
+        } catch (error) {
+          throw new Error("Could not display " + files[i].name + ". Choose a valid picture file.");
+        }
+      }
+      const references = [];
+      for (const data of images) {
+        let number = 1;
+        while (pictures.has("picture-" + number) || ui.content.value.toLowerCase().includes("[picture-" + number + "]")) number++;
+        const id = "picture-" + number;
+        pictures.set(id, data);
+        references.push("![Picture][" + id + "]");
+      }
+      const start = ui.content.selectionStart;
+      const end = ui.content.selectionEnd;
+      const prefix = start && ui.content.value[start - 1] !== "\n" ? "\n" : "";
+      const suffix = end < ui.content.value.length && ui.content.value[end] !== "\n" ? "\n" : "";
+      ui.content.setRangeText(prefix + references.join("\n") + suffix, start, end, "end");
+      picturesChanged = true;
+      renderPictures();
+      message("Picture added. Save changes to keep it.");
+    }
+
+    async function scanFolder(handle, path, foundFolders, foundNotes) {
+      foundFolders.set(path, handle);
+      for await (const entry of handle.values()) {
+        if (entry.kind === "directory") {
+          if (!path && entry.name === trashFolderName) continue;
+          if (!path && entry.name.toLowerCase() === trashFolderName) {
+            try {
+              if (await entry.isSameEntry(await handle.getDirectoryHandle(trashFolderName))) continue;
+            } catch (error) {
+              if (error.name !== "NotFoundError") throw error;
+            }
+          }
+          await scanFolder(entry, path ? path + "/" + entry.name : entry.name, foundFolders, foundNotes);
+        } else if (entry.kind === "file" && /\.md$/i.test(entry.name)) {
+          const file = await entry.getFile();
+          const text = await file.text();
+          foundNotes.push({ handle: entry, name: entry.name, path, text, searchText: readPictures(text).text, modified: file.lastModified });
+        }
+      }
+    }
+
+    function option(value, text) {
+      const item = document.createElement("option");
+      item.value = value;
+      item.textContent = text;
+      return item;
+    }
+
+    async function refresh() {
+      const oldSection = ui.section.value;
+      const foundFolders = new Map();
+      const foundNotes = [];
+      await scanFolder(root, "", foundFolders, foundNotes);
+      try {
+        const trash = await readTrash(true);
+        trashedNotes = trash.entries;
+        retentionDays = trash.days;
+        trashProblem = "";
+      } catch (error) {
+        trashedNotes = [];
+        retentionDays = 30;
+        trashProblem = errorText(error);
+      }
+      folders = foundFolders;
+      notes = foundNotes.sort((a, b) => (a.path + "/" + a.name).localeCompare(b.path + "/" + b.name));
+      if (current) current = notes.find(note => note.path === current.path && note.name === current.name) || current;
+      const paths = [...folders.keys()].sort((a, b) => a.localeCompare(b));
+      ui.section.replaceChildren(option("*", "All sections"), ...paths.map(path => option(path, sectionName(path))));
+      ui.destination.replaceChildren(...paths.map(path => option(path, sectionName(path))));
+      ui.section.value = oldSection === "*" || folders.has(oldSection) ? oldSection : "*";
+      if (current && folders.has(current.path)) ui.destination.value = current.path;
+      renderList();
+      renderRecent();
+    }
+
+    async function openNote(note) {
+      const file = await note.handle.getFile();
+      const text = await file.text();
+      const parsed = readPictures(text);
+      current = note;
+      savedText = text;
+      note.text = text;
+      note.searchText = parsed.text;
+      note.modified = file.lastModified;
+      ui.content.value = parsed.text;
+      savedEditorText = ui.content.value;
+      pictures = parsed.pictures;
+      picturesChanged = false;
+      renderPictures();
+      ui["editor-title"].textContent = note.name;
+      ui.path.textContent = sectionName(note.path) + " / " + note.name;
+      showModifiedDate(file.lastModified);
+      ui.destination.value = note.path;
+      if (ui.section.value !== "*" && ui.section.value !== note.path) ui.section.value = "*";
+      const term = ui.search.value.trim().toLocaleLowerCase();
+      if (!(note.name + "\n" + note.path + "\n" + note.searchText).toLocaleLowerCase().includes(term)) ui.search.value = "";
+      collapsedSections.delete(note.path);
+      renderList();
+      renderRecent();
+      showView("browser");
+      message("Note opened.", false, 3000);
+    }
+
+    function renderRecent() {
+      ui["recent-list"].replaceChildren();
+      ui["recent-empty"].hidden = notes.length > 0;
+      ui["recent-empty"].textContent = root ? "No notes yet. Start a new note to get going." : "Choose a notes folder to see recently changed notes.";
+      const recent = [...notes].sort((a, b) => b.modified - a.modified || (a.path + "/" + a.name).localeCompare(b.path + "/" + b.name)).slice(0, 8);
+      for (const note of recent) {
+        const li = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = note.name;
+        const small = document.createElement("small");
+        small.textContent = sectionName(note.path) + " | Changed " + new Date(note.modified).toLocaleString();
+        button.append(small);
+        button.addEventListener("click", () => run(async () => {
+          if (!await canDiscard()) return;
+          await openNote(note);
+        }));
+        li.append(button);
+        ui["recent-list"].append(li);
+      }
+    }
+
+    function renderList() {
+      const term = ui.search.value.trim().toLocaleLowerCase();
+      const section = ui.section.value;
+      ui["filter-toggle"].classList.toggle("filter-active", Boolean(term) || section !== "*");
+      const matches = notes.filter(note => (section === "*" || note.path === section) &&
+        (note.name + "\n" + note.path + "\n" + note.searchText).toLocaleLowerCase().includes(term));
+      ui.list.replaceChildren();
+      const groups = new Map();
+      for (const note of matches) {
+        if (!groups.has(note.path)) groups.set(note.path, []);
+        groups.get(note.path).push(note);
+      }
+      const paths = [...folders.keys()].filter(path => (section === "*" || path === section) &&
+        (!term || groups.has(path))).sort((a, b) => a.localeCompare(b));
+      for (const path of paths) {
+        const groupNotes = groups.get(path) || [];
+        const group = document.createElement("li");
+        group.className = "section-group";
+        const details = document.createElement("details");
+        details.open = Boolean(term) || !collapsedSections.has(path);
+        const summary = document.createElement("summary");
+        summary.append(document.createTextNode(sectionName(path)));
+        summary.addEventListener("click", () => {
+          if (details.open) collapsedSections.add(path);
+          else collapsedSections.delete(path);
+        });
+        const list = document.createElement("ul");
+        if (groupNotes.length === 0) {
+          const empty = document.createElement("li");
+          empty.className = "empty-section";
+          empty.textContent = "No notes";
+          list.append(empty);
+        }
+        for (const note of groupNotes) {
+          const li = document.createElement("li");
+          li.className = "note-row";
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "note-open";
+          button.textContent = note.name;
+          button.setAttribute("aria-current", String(current === note));
+          button.addEventListener("click", () => run(async () => {
+            if (!await canDiscard()) return;
+            await openNote(note);
+          }));
+          const trashButton = document.createElement("button");
+          trashButton.type = "button";
+          trashButton.className = "trash-note icon-button";
+          trashButton.setAttribute("aria-label", "Move " + note.name + " to Trash");
+          trashButton.title = "Move to Trash";
+          trashButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
+          trashButton.addEventListener("click", () => run(() => trashNote(note)));
+          li.append(button, trashButton);
+          list.append(li);
+        }
+        details.append(summary, list);
+        const add = document.createElement("button");
+        add.type = "button";
+        add.className = "section-add icon-button";
+        add.setAttribute("aria-label", "Add note to " + sectionName(path));
+        add.title = "Add note to " + sectionName(path);
+        add.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v4M5 3v18h7M14 3v5h5M17 14v7M13.5 17.5h7"/></svg>';
+        add.addEventListener("click", () => run(() => createNote(path)));
+        group.append(details, add);
+        ui.list.append(group);
+      }
+      if (root) renderTrash();
+    }
+
+    function validName(name) {
+      return name && name === name.trim() && !/[<>:"/\\|?*\x00-\x1f]/.test(name) &&
+        !/[. ]$/.test(name) && !/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i.test(name);
+    }
+
+    async function ensureAbsent(folder, name, kind) {
+      try {
+        if (kind === "file") await folder.getFileHandle(name);
+        else await folder.getDirectoryHandle(name);
+      } catch (error) {
+        if (error.name === "NotFoundError") return;
+        throw error;
+      }
+      throw new Error("An item named \"" + name + "\" already exists in that section.");
+    }
+
+    async function writeFile(handle, data) {
+      const writable = await handle.createWritable();
+      try {
+        await writable.write(data);
+        await writable.close();
+      } catch (error) {
+        try { await writable.abort(); } catch (abortError) {
+          throw new Error("The write failed: " + errorText(error) + ". Closing the write also failed: " + errorText(abortError));
+        }
+        throw error;
+      }
+    }
+
+    async function sameFileContents(first, second) {
+      if (first.size !== second.size) return false;
+      const a = new Uint8Array(await first.arrayBuffer());
+      const b = new Uint8Array(await second.arrayBuffer());
+      return a.every((byte, index) => byte === b[index]);
+    }
+
+    async function unchanged(note) {
+      return (await (await note.handle.getFile()).text()) === savedText;
+    }
+
+    async function trashDirectory(create, base = root) {
+      try {
+        return await base.getDirectoryHandle(trashFolderName);
+      } catch (error) {
+        if (error.name !== "NotFoundError") throw error;
+        if (!create) return null;
+      }
+      const directory = await base.getDirectoryHandle(trashFolderName, { create: true });
+      for await (const entry of directory.values()) {
+        throw new Error("The reserved Trash folder already contains " + entry.name + ". Check it in File Explorer.");
+      }
+      const config = await directory.getFileHandle("settings.json", { create: true });
+      await writeFile(config, JSON.stringify({ format: trashFormat, days: 30 }));
+      return directory;
+    }
+
+    async function readTrash(cleanExpired, base = root) {
+      const directory = await trashDirectory(false, base);
+      if (!directory) return { directory: null, days: 30, entries: [] };
+      let config;
+      try {
+        config = JSON.parse(await (await (await directory.getFileHandle("settings.json")).getFile()).text());
+      } catch (error) {
+        throw new Error("Trash settings cannot be read. Check the reserved Trash folder in File Explorer: " + errorText(error));
+      }
+      if (!config || config.format !== trashFormat || !Number.isInteger(config.days) || config.days < 1 || config.days > 36500) {
+        throw new Error("Trash settings are invalid. Check the reserved Trash folder in File Explorer.");
+      }
+      const entries = [];
+      for await (const item of directory.values()) {
+        if (item.kind === "file" && item.name === "settings.json") continue;
+        if (item.kind !== "directory" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.name)) {
+          throw new Error("Trash contains an unexpected item: " + item.name + ". Check it in File Explorer.");
+        }
+        const names = [];
+        for await (const child of item.values()) {
+          if (child.kind !== "file") throw new Error("A Trash item contains an unexpected folder: " + item.name);
+          names.push(child.name);
+        }
+        if (names.length !== 2 || !names.includes("info.json") || !names.includes("note.md")) {
+          throw new Error("A Trash item is incomplete: " + item.name + ". Check it in File Explorer.");
+        }
+        let info;
+        try {
+          info = JSON.parse(await (await (await item.getFileHandle("info.json")).getFile()).text());
+        } catch (error) {
+          throw new Error("A Trash item cannot be read: " + item.name + ". " + errorText(error));
+        }
+        const pathParts = typeof info?.path === "string" && info.path ? info.path.split("/") : [];
+        if (!info || info.format !== trashEntryFormat || typeof info.name !== "string" ||
+            !validName(info.name) || !/\.md$/i.test(info.name) || typeof info.path !== "string" ||
+            pathParts.some(part => !validName(part) || part === "." || part === "..") ||
+            (pathParts.length && pathParts[0].toLowerCase() === trashFolderName) ||
+            !Number.isSafeInteger(info.deletedAt) || info.deletedAt < 0) {
+          throw new Error("A Trash item has invalid details: " + item.name + ". Check it in File Explorer.");
+        }
+        entries.push({ ...info, id: item.name, directory: item });
+      }
+      const remaining = [];
+      for (const entry of entries) {
+        if (cleanExpired && Date.now() - entry.deletedAt >= config.days * dayMilliseconds) {
+          await removeTrashEntry(directory, entry);
+        } else {
+          remaining.push(entry);
+        }
+      }
+      remaining.sort((a, b) => b.deletedAt - a.deletedAt);
+      return { directory, days: config.days, entries: remaining };
+    }
+
+    async function removeTrashEntry(directory, entry) {
+      await entry.directory.removeEntry("note.md");
+      await entry.directory.removeEntry("info.json");
+      await directory.removeEntry(entry.id);
+    }
+
+    function renderTrash() {
+      const group = document.createElement("li");
+      const details = document.createElement("details");
+      details.open = Boolean(trashProblem) || trashExpanded;
+      const summary = document.createElement("summary");
+      summary.textContent = "Trash";
+      summary.addEventListener("click", () => { trashExpanded = !details.open; });
+      const list = document.createElement("ul");
+      if (trashProblem || trashedNotes.length === 0) {
+        const item = document.createElement("li");
+        item.className = "empty-section";
+        item.textContent = trashProblem ? "Trash unavailable: " + trashProblem : "Trash is empty.";
+        list.append(item);
+      }
+      for (const entry of trashedNotes) {
+        const item = document.createElement("li");
+        item.className = "trash-row";
+        const name = document.createElement("span");
+        name.textContent = entry.name;
+        name.title = sectionName(entry.path) + " | Moved to Trash " + new Date(entry.deletedAt).toLocaleString();
+        const restore = document.createElement("button");
+        restore.type = "button";
+        restore.textContent = "Restore";
+        restore.setAttribute("aria-label", "Restore " + entry.name + " to " + sectionName(entry.path));
+        restore.title = "Restore to " + sectionName(entry.path);
+        restore.addEventListener("click", () => run(() => restoreNote(entry)));
+        item.append(name, restore);
+        list.append(item);
+      }
+      details.append(summary, list);
+      group.append(details);
+      ui.list.append(group);
+    }
+
+    async function trashNote(note) {
+      if (trashProblem) throw new Error("Trash is unavailable: " + trashProblem);
+      if (current === note && !await canDiscard()) return;
+      retentionDays = (await readTrash(false)).days;
+      ui["trash-description"].textContent = "Move " + note.name + " to Trash? It will be permanently deleted after " + retentionDays + " days.";
+      if (await showDialog(ui["trash-dialog"]) !== "confirm") return;
+      const source = folders.get(note.path);
+      if (!source) throw new Error("The original section is unavailable. Refresh and try again.");
+      const original = await note.handle.getFile();
+      const text = await original.text();
+      if (text !== note.text || original.lastModified !== note.modified) {
+        throw new Error("The note changed outside the app. Refresh and review it before moving it to Trash.");
+      }
+      const directory = await trashDirectory(true);
+      await readTrash(false);
+      const id = crypto.randomUUID();
+      await ensureAbsent(directory, id, "directory");
+      const item = await directory.getDirectoryHandle(id, { create: true });
+      let removingOriginal = false;
+      try {
+        const copy = await item.getFileHandle("note.md", { create: true });
+        await writeFile(copy, original);
+        const info = await item.getFileHandle("info.json", { create: true });
+        const data = JSON.stringify({ format: trashEntryFormat, name: note.name, path: note.path, deletedAt: Date.now() });
+        await writeFile(info, data);
+        if (!await sameFileContents(await copy.getFile(), original) || (await (await info.getFile()).text()) !== data) {
+          throw new Error("The Trash copy could not be verified.");
+        }
+        if (!await sameFileContents(await note.handle.getFile(), original)) throw new Error("The original note changed while moving it to Trash.");
+        removingOriginal = true;
+        await source.removeEntry(note.name);
+      } catch (error) {
+        throw new Error(errorText(error) + (removingOriginal
+          ? " Check both the original section and Trash before retrying."
+          : " The original was not intentionally removed; check the Trash folder for an incomplete copy."));
+      }
+      if (current === note) clearEditor();
+      await refresh();
+      if (trashProblem) throw new Error("The note was moved to Trash, but Trash could not be refreshed: " + trashProblem);
+      message("Note moved to Trash.");
+    }
+
+    async function restoreNote(entry) {
+      const destination = folders.get(entry.path);
+      if (!destination) throw new Error("The original section no longer exists. Recreate it before restoring this note.");
+      await ensureAbsent(destination, entry.name, "file");
+      const source = await entry.directory.getFileHandle("note.md");
+      const original = await source.getFile();
+      const copy = await destination.getFileHandle(entry.name, { create: true });
+      try {
+        await writeFile(copy, original);
+        if (!await sameFileContents(await copy.getFile(), original) || !await sameFileContents(await source.getFile(), original)) {
+          throw new Error("The restored copy could not be verified.");
+        }
+        const directory = await trashDirectory(false);
+        if (!directory) throw new Error("The Trash folder is unavailable.");
+        await removeTrashEntry(directory, entry);
+      } catch (error) {
+        throw new Error(errorText(error) + " Check the original section and Trash before retrying; a copy may exist in both.");
+      }
+      await refresh();
+      if (trashProblem) throw new Error("The note was restored, but Trash could not be refreshed: " + trashProblem);
+      message("Note restored.");
+    }
+
+    async function folderStorage(handle) {
+      const db = await new Promise((resolve, reject) => {
+        const request = indexedDB.open("WorkplaceNotes", 1);
+        request.onupgradeneeded = () => request.result.createObjectStore("settings");
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => resolve(request.result);
+      });
+      try {
+        return await new Promise((resolve, reject) => {
+          const transaction = db.transaction("settings", handle ? "readwrite" : "readonly");
+          const store = transaction.objectStore("settings");
+          const request = handle ? store.put(handle, "notesFolder") : store.get("notesFolder");
+          transaction.oncomplete = () => resolve(request.result);
+          transaction.onabort = () => reject(transaction.error || request.error || new Error("Browser storage transaction failed."));
+        });
+      } finally {
+        db.close();
+      }
+    }
+
+    async function connectFolder(chosen) {
+      const previous = root;
+      root = chosen;
+      try {
+        await refresh();
+      } catch (error) {
+        root = previous;
+        throw error;
+      }
+      clearEditor();
+      collapsedSections.clear();
+      renderList();
+      ui.location.hidden = true;
+      ui.reconnect.hidden = true;
+      ui["welcome-text"].textContent = "Keep your notes together and pick up where you left off.";
+    }
+
+    function offerReconnect() {
+      ui.reconnect.hidden = false;
+      ui.location.hidden = false;
+      ui.location.textContent = "Select Reconnect notes folder to continue. Your browser may ask for permission.";
+    }
+
+    ui.settings.addEventListener("click", () => {
+      ui["settings-message"].hidden = true;
+      settingsFolder = null;
+      settingsTheme = ui.theme.value;
+      settingsDays = retentionDays;
+      settingsTrashProblem = trashProblem;
+      ui["current-folder"].textContent = root ? "Current folder: " + root.name :
+        rememberedFolder ? "Saved folder: " + rememberedFolder.name + " (not connected)" : "No notes folder selected.";
+      ui.retention.value = retentionDays;
+      updateControls();
+      ui["settings-dialog"].showModal();
+      if (!("showDirectoryPicker" in window)) message("This browser cannot open a notes folder. Use a current version of Microsoft Edge or Google Chrome, or ask IT if folder access is blocked.", true);
+    });
+    function cancelSettings() {
+      ui.theme.value = settingsTheme;
+      document.documentElement.dataset.theme = settingsTheme;
+      settingsFolder = null;
+      ui["settings-dialog"].close();
+    }
+    ui["settings-dialog"].addEventListener("cancel", event => {
+      event.preventDefault();
+      if (!busy) cancelSettings();
+    });
+    ui["settings-dialog"].addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        if (!busy) cancelSettings();
+      }
+    });
+    ui.theme.addEventListener("change", () => {
+      document.documentElement.dataset.theme = ui.theme.value;
+    });
+    ui.choose.addEventListener("click", () => run(async () => {
+      const chosen = await window.showDirectoryPicker({ id: "workplace-notes-folder", mode: "readwrite" });
+      settingsFolder = chosen;
+      settingsTrashProblem = "";
+      try {
+        const trash = await readTrash(false, chosen);
+        settingsDays = trash.days;
+        message("");
+      } catch (error) {
+        settingsDays = 30;
+        settingsTrashProblem = errorText(error);
+        message("Trash is unavailable in this folder: " + settingsTrashProblem, true);
+      }
+      ui.retention.value = settingsDays;
+      ui["current-folder"].textContent = "Selected folder: " + chosen.name + " (not saved)";
+    }));
+
+    ui["settings-dialog"].querySelector("form").addEventListener("submit", event => {
+      event.preventDefault();
+      ui["settings-close"].click();
+    });
+    ui["settings-close"].addEventListener("click", () => run(async () => {
+      const target = settingsFolder || root;
+      const days = Number(ui.retention.value);
+      if (target && !settingsTrashProblem && (!Number.isInteger(days) || days < 1 || days > 36500)) {
+        throw new Error("Enter a whole number of days between 1 and 36500.");
+      }
+      if (settingsFolder && !await canDiscard()) return;
+      let daysSaved = false;
+      if (target && !settingsTrashProblem && days !== settingsDays) {
+        const trash = await readTrash(false, target);
+        if (trash.days !== settingsDays) throw new Error("Trash settings changed outside the app. Reopen Settings and try again.");
+        const directory = trash.directory || await trashDirectory(true, target);
+        const config = await directory.getFileHandle("settings.json");
+        await writeFile(config, JSON.stringify({ format: trashFormat, days }));
+        settingsDays = days;
+        if (!settingsFolder) retentionDays = days;
+        daysSaved = true;
+      }
+      const warnings = [];
+      if (settingsFolder) {
+        try {
+          await connectFolder(settingsFolder);
+        } catch (error) {
+          throw new Error((daysSaved ? "Trash days were saved, but the folder could not be opened: " : "The folder could not be opened: ") + errorText(error));
+        }
+        try {
+          await folderStorage(settingsFolder);
+          rememberedFolder = settingsFolder;
+        } catch (error) {
+          warnings.push("The folder is open for this session but could not be remembered. A previously saved folder may reopen next time: " + errorText(error));
+        }
+        settingsFolder = null;
+      }
+      if (ui.theme.value !== settingsTheme) {
+        try {
+          localStorage.setItem("workplace-notes-theme", ui.theme.value);
+        } catch (error) {
+          warnings.push("The theme changed for this session but could not be saved: " + errorText(error));
+        }
+      }
+      ui["settings-dialog"].close();
+      if (warnings.length) message(warnings.join(" "), true);
+    }));
+
+    ui.reconnect.addEventListener("click", () => run(async () => {
+      if (await rememberedFolder.requestPermission({ mode: "readwrite" }) !== "granted") {
+        throw new Error("Folder access was not granted. Try again or choose another folder in Settings.");
+      }
+      await connectFolder(rememberedFolder);
+      message("");
+    }));
+
+    ui["home-nav"].addEventListener("click", () => showView("home"));
+    ui["filter-toggle"].addEventListener("click", () => {
+      const expanded = ui["filter-toggle"].getAttribute("aria-expanded") !== "true";
+      ui["filter-toggle"].setAttribute("aria-expanded", String(expanded));
+      ui["filter-panel"].classList.toggle("open", expanded);
+      ui["filter-panel"].inert = !expanded;
+      if (expanded && !ui.search.disabled) ui.search.focus();
+    });
+
+    ui.refresh.addEventListener("click", () => run(async () => {
+      if (!await canDiscard()) return;
+      await refresh();
+      clearEditor();
+      renderList();
+      if (trashProblem) message("Notes refreshed, but Trash is unavailable: " + trashProblem, true);
+      else message("Notes refreshed.", false, 3000);
+    }));
+
+    ui.search.addEventListener("input", renderList);
+    ui.section.addEventListener("change", renderList);
+    ui.content.addEventListener("input", updateControls);
+    ui["add-picture"].addEventListener("click", () => ui["picture-files"].click());
+    ui["picture-files"].addEventListener("change", () => {
+      const files = [...ui["picture-files"].files];
+      ui["picture-files"].value = "";
+      if (files.length) run(() => addPictures(files));
+    });
+    document.addEventListener("dragover", event => {
+      if ([...event.dataTransfer.types].includes("Files")) {
+        event.preventDefault();
+        event.dataTransfer.dropEffect = current && !ui.browser.hidden && !busy ? "copy" : "none";
+      }
+    });
+    document.addEventListener("drop", event => {
+      if (![...event.dataTransfer.types].includes("Files")) return;
+      event.preventDefault();
+      if (!current || ui.browser.hidden || !ui.browser.contains(event.target) || document.querySelector("dialog[open]")) {
+        message("Open a note and drop pictures in its editor.", true);
+        return;
+      }
+      if (!busy) run(() => addPictures([...event.dataTransfer.files]));
+    });
+    window.addEventListener("beforeunload", event => {
+      if (isDirty()) { event.preventDefault(); event.returnValue = ""; }
+    });
+
+    ui["new-section"].addEventListener("click", () => run(async () => {
+      const name = await askName("New section", "Section name", "Choose where to create the section.", "", "Create in");
+      if (name === null) return;
+      if (!validName(name) || name === "." || name === ".." || name === "*") throw new Error("Enter a valid Windows folder name.");
+      const parentPath = ui["name-section"].value;
+      const parent = folders.get(parentPath);
+      if (!parent) throw new Error("The selected section is no longer available. Refresh and try again.");
+      if (!parentPath && name.toLowerCase() === trashFolderName) throw new Error("That folder name is reserved for Trash.");
+      await ensureAbsent(parent, name, "directory");
+      await parent.getDirectoryHandle(name, { create: true });
+      await refresh();
+      message("Section created: " + (parentPath ? parentPath + "/" : "") + name);
+    }));
+
+    async function createNote(defaultPath) {
+      if (!await canDiscard()) return;
+      const input = await askName("New note", "Note name", "Note a name (extension optional).", defaultPath);
+      if (input === null) return;
+      const name = /\.md$/i.test(input) ? input : input + ".md";
+      if (!validName(name) || !input || input === "." || input === "..") throw new Error("Enter a valid Windows file name.");
+      const path = ui["name-section"].value;
+      const folder = folders.get(path);
+      if (!folder) throw new Error("The selected section is no longer available. Refresh and try again.");
+      await ensureAbsent(folder, name, "file");
+      const created = await folder.getFileHandle(name, { create: true });
+      await refresh();
+      const note = notes.find(item => item.path === path && item.name === created.name);
+      if (!note) throw new Error("The note was created but could not be found. Refresh and check the folder.");
+      await openNote(note);
+      message("");
+    }
+
+    ui["start-note"].addEventListener("click", () => run(() => createNote("")));
+
+    ui.save.addEventListener("click", () => run(async () => {
+      if (!await unchanged(current)) throw new Error("The file changed outside the app. Your edits have not been saved. Copy them somewhere safe, then refresh.");
+      const text = noteWithPictures();
+      await writeFile(current.handle, text);
+      savedText = text;
+      savedEditorText = ui.content.value;
+      picturesChanged = false;
+      current.text = savedText;
+      current.searchText = savedEditorText;
+      renderList();
+      try {
+        current.modified = (await current.handle.getFile()).lastModified;
+        showModifiedDate(current.modified);
+      } catch (error) {
+        ui["modified-date"].removeAttribute("datetime");
+        ui["modified-date"].textContent = "Unavailable";
+        message("Changes saved, but recent notes could not be updated: " + errorText(error), true);
+        return;
+      }
+      renderRecent();
+      message("Changes saved.");
+    }));
+
+    ui.move.addEventListener("click", () => run(async () => {
+      if (isDirty()) throw new Error("Save or discard your changes before moving this note.");
+      const destinationPath = ui.destination.value;
+      if (destinationPath === current.path) throw new Error("Choose a different destination section.");
+      if (!await unchanged(current)) throw new Error("The file changed outside the app. Refresh before moving it.");
+      const original = await current.handle.getFile();
+      if (await original.text() !== savedText || original.lastModified !== current.modified) {
+        throw new Error("The file changed outside the app. Refresh before moving it.");
+      }
+      const name = current.name;
+      const destination = folders.get(destinationPath);
+      await ensureAbsent(destination, current.name, "file");
+      const copy = await destination.getFileHandle(current.name, { create: true });
+      try {
+        await writeFile(copy, original);
+        if (!await sameFileContents(await copy.getFile(), original)) throw new Error("The destination copy could not be verified.");
+        if (!await sameFileContents(await current.handle.getFile(), original)) throw new Error("The original changed during the move.");
+        await folders.get(current.path).removeEntry(current.name);
+      } catch (error) {
+        throw new Error(errorText(error) + " The original was not intentionally removed; a copy may exist in the destination. Check both sections before retrying.");
+      }
+      clearEditor();
+      try {
+        await refresh();
+        const moved = notes.find(note => note.path === destinationPath && note.name === name);
+        if (!moved) throw new Error("The moved note was not found. Refresh and check the destination section.");
+        await openNote(moved);
+      } catch (error) {
+        throw new Error("The note was moved, but could not be reopened: " + errorText(error));
+      }
+      message("Note moved to " + sectionName(destinationPath) + ".");
+    }));
+
+    try {
+      const savedTheme = localStorage.getItem("workplace-notes-theme");
+      if (savedTheme && [...ui.theme.options].some(option => option.value === savedTheme)) {
+        ui.theme.value = savedTheme;
+        document.documentElement.dataset.theme = savedTheme;
+      } else if (savedTheme) {
+        message("The saved theme is not recognized. Choose a color theme in Settings.", true);
+      }
+    } catch (error) {
+      message("The saved theme could not be loaded in this browser: " + errorText(error), true);
+    }
+    if (!("showDirectoryPicker" in window)) {
+      message("This browser cannot open a notes folder. Open this file in a current version of Microsoft Edge or Google Chrome, or ask IT if folder access is blocked.", true);
+    }
+    updateControls();
+    setInterval(() => {
+      if (!root || busy || document.querySelector("dialog[open]")) return;
+      run(async () => {
+        try {
+          const trash = await readTrash(true);
+          trashedNotes = trash.entries;
+          retentionDays = trash.days;
+          trashProblem = "";
+        } catch (error) {
+          trashedNotes = [];
+          trashProblem = errorText(error);
+          message("Trash is unavailable: " + trashProblem, true);
+        }
+        renderList();
+      });
+    }, 60 * 60 * 1000);
+    if ("showDirectoryPicker" in window) {
+      run(async () => {
+        try {
+          rememberedFolder = await folderStorage();
+          if (!rememberedFolder) return;
+          if (await rememberedFolder.queryPermission({ mode: "readwrite" }) === "granted") {
+            await connectFolder(rememberedFolder);
+          } else {
+            offerReconnect();
+          }
+        } catch (error) {
+          if (rememberedFolder) offerReconnect();
+          message("Could not reconnect the saved notes folder: " + errorText(error) + ". Open Settings to choose a folder if needed.", true);
+        }
+      });
+    }
+  </script>
+</body>
+</html>

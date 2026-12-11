@@ -1,0 +1,4 @@
+# Keep notes and other local data out of the code repository.
+notes/
+*.md
+!README.md
