@@ -21,16 +21,25 @@ not overwrite an existing note. Unsaved changes in the open note are protected.
 Separately linked pictures or other files are not imported. To add pictures to
 an open note, continue to drop them onto the editor or use **Add picture**.
 
-The home page shows up to eight notes, ordered by when their files were last changed. The sidebar groups notes by section; select the folder-plus icon to add a section, select a section heading to expand or collapse it, and select a note to open it. Select the **Home** icon to return to the home page. Sections are folders, including existing nested folders. When creating a note, choose its section; **Home** is the notes folder itself and the default when starting from the home page. Select the search icon to open or close search and section filters. Filters remain active when closed; the icon is highlighted while open or filtering. Search checks file names, section names, and note contents. To move a note, open it, choose a destination under **Move to**, and select **Move**. The note stays open in its new section. Notes are edited as Markdown text. The app displays pictures added through its editor, but does not otherwise render Markdown.
+The home page shows up to eight notes, ordered by when their files were last changed. The sidebar groups notes by section; select the folder-plus icon to add a section, select a section heading to expand or collapse it, and select a note to open it. Select the **Home** icon to return to the home page. Sections are folders, including existing nested folders. When creating a note, choose its section; **Home** is the notes folder itself and the default when starting from the home page. Select the search icon to open or close search and section filters. Filters remain active when closed; the icon is highlighted while open or filtering. Search checks file names, section names, note contents, tags, and source fields. To move a note, open it, choose a destination under **Move to**, and select **Move**. The note stays open in its new section. Notes are edited as Markdown text with a formatted preview.
+
+Use the formatting toolbar above Note text for H1, H2, and H3 headings, bold, italic, lists,
+and web links. Select text first to format it; list and heading buttons apply
+to the selected lines. Web links are displayed but are not clickable in the
+preview. Expand **Source information** to choose Email, Chat, or Meeting, or
+choose Other and type a source. Select a chosen icon again to clear it. Add
+optional details such as the sender, date, or subject. Save the note to keep them.
+Source fields are stored in the note's metadata; older versions of the app may
+show that metadata as text rather than recognizing the fields.
 
 On Home, drag a section's grip onto another section to reorder Favorites,
 Follow-ups, and Recent notes. To reorder with the keyboard, focus a grip and
 press Enter or Space to move it later, wrapping back to the start. The first two appear below
 the new-note button and the last appears to the right when there is room.
-In Settings under **Appearance**, choose **Single column** for **Home layout**
-to stack all three, or choose **Two columns** to restore the wider layout. Drag
+In Settings under **Appearance**, choose one, two, or three columns for
+**Home layout**. Narrow windows stack the sections. Drag
 the handle at the bottom of a section to change its height; on wider screens,
-drag the divider between the columns to change their widths. The resize handles
+drag the divider between the columns in the two-column layout to change their widths. The resize handles
 also support arrow keys; Home resets the selected size. The column setting,
 order, and sizes are saved in this browser on this computer; clearing site data
 may reset them.
