@@ -158,7 +158,6 @@
     .home-drop-target { outline: 2px dashed var(--accent); outline-offset: -4px; }
     .recent p, .favorites p, .followups p { color: var(--muted); line-height: 1.5; }
     .home-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    #home-single-column[aria-pressed="true"] { background: var(--selected); }
     #recent-list { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
     #recent-list button { width: 100%; text-align: left; margin-top: 8px; overflow-wrap: anywhere; }
     #recent-list small { display: block; color: var(--muted); margin-top: 4px; }
@@ -253,6 +252,7 @@
     .settings-section { border-top: 1px solid var(--divider); margin-top: 8px; padding-top: 8px; }
     .settings-section h3 { margin: 0 0 6px; font-size: .95rem; }
     .settings-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, 45%); align-items: center; gap: 12px; }
+    .settings-row + .settings-row { margin-top: 10px; }
     .settings-row > label, .settings-row .label-row { margin: 0; }
     .settings-row input, .settings-row select { min-width: 0; }
     #settings-dialog h2 { margin-bottom: 4px; }
@@ -346,16 +346,13 @@
               <div class="home-actions">
                 <button id="start-note" class="primary" disabled>Start a new note</button>
                 <button id="reconnect" type="button" class="primary" hidden>Reconnect notes folder</button>
-                <button id="home-single-column" type="button" aria-pressed="false" title="Stack Home sections in one column">Single column</button>
               </div>
             </section>
             <section id="home-favorites" class="panel favorites" data-home-panel="favorites">
               <div class="home-panel-heading">
                 <h2>Favorites</h2>
                 <div class="home-panel-controls">
-                  <button type="button" class="home-drag" draggable="true" aria-label="Drag Favorites to reorder" title="Drag to reorder">⠿</button>
-                  <button type="button" data-home-move="-1" aria-label="Move Favorites earlier" title="Move earlier">↑</button>
-                  <button type="button" data-home-move="1" aria-label="Move Favorites later" title="Move later">↓</button>
+                  <button type="button" class="home-drag" draggable="true" aria-label="Drag Favorites to reorder, or activate with the keyboard to move it later" title="Drag to reorder; activate with the keyboard to move later">⠿</button>
                 </div>
               </div>
               <p id="favorites-empty" class="hint">Favorite a note to keep it here.</p>
@@ -366,9 +363,7 @@
               <div class="home-panel-heading">
                 <h2 id="follow-up-heading" tabindex="-1">Follow-ups</h2>
                 <div class="home-panel-controls">
-                  <button type="button" class="home-drag" draggable="true" aria-label="Drag Follow-ups to reorder" title="Drag to reorder">⠿</button>
-                  <button type="button" data-home-move="-1" aria-label="Move Follow-ups earlier" title="Move earlier">↑</button>
-                  <button type="button" data-home-move="1" aria-label="Move Follow-ups later" title="Move later">↓</button>
+                  <button type="button" class="home-drag" draggable="true" aria-label="Drag Follow-ups to reorder, or activate with the keyboard to move it later" title="Drag to reorder; activate with the keyboard to move later">⠿</button>
                 </div>
               </div>
               <p id="follow-up-empty" class="hint">No follow-ups scheduled.</p>
@@ -381,9 +376,7 @@
             <div class="home-panel-heading">
               <h2>Recent notes</h2>
               <div class="home-panel-controls">
-                <button type="button" class="home-drag" draggable="true" aria-label="Drag Recent notes to reorder" title="Drag to reorder">⠿</button>
-                <button type="button" data-home-move="-1" aria-label="Move Recent notes earlier" title="Move earlier">↑</button>
-                <button type="button" data-home-move="1" aria-label="Move Recent notes later" title="Move later">↓</button>
+                <button type="button" class="home-drag" draggable="true" aria-label="Drag Recent notes to reorder, or activate with the keyboard to move it later" title="Drag to reorder; activate with the keyboard to move later">⠿</button>
               </div>
             </div>
             <p id="recent-empty">Choose a notes folder to see recently changed notes.</p>
@@ -449,6 +442,13 @@
               <option value="red">Red</option>
               <option value="slate">Slate</option>
               <option value="indigo">Indigo</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label for="home-single-column">Home layout</label>
+            <select id="home-single-column">
+              <option value="two">Two columns</option>
+              <option value="single">Single column</option>
             </select>
           </div>
         </section>
@@ -636,6 +636,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     let trashExpanded = false;
     let settingsFolder = null;
     let settingsTheme = "light";
+    let settingsSingleColumn = false;
     let settingsDays = 30;
     let settingsTrashProblem = "";
     const collapsedSections = new Set();
@@ -797,8 +798,6 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       homeOrder.forEach((key, index) => {
         const panel = homePanels.get(key);
         (index < 2 ? primary : ui.home).append(panel);
-        panel.querySelector('[data-home-move="-1"]').disabled = index === 0;
-        panel.querySelector('[data-home-move="1"]').disabled = index === homeOrder.length - 1;
       });
     }
 
@@ -834,14 +833,13 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     }
     applyHomeOrder();
     for (const [key, panel] of homePanels) {
-      for (const button of panel.querySelectorAll("[data-home-move]")) {
-        button.addEventListener("click", () => {
-          moveHomePanel(key, homeOrder.indexOf(key) + Number(button.dataset.homeMove));
-          const nextFocus = button.disabled ? panel.querySelector('[data-home-move="' + (-Number(button.dataset.homeMove)) + '"]') : button;
-          nextFocus.focus();
-        });
-      }
-      panel.querySelector(".home-drag").addEventListener("dragstart", event => {
+      const grip = panel.querySelector(".home-drag");
+      grip.addEventListener("click", event => {
+        if (event.detail !== 0) return;
+        moveHomePanel(key, (homeOrder.indexOf(key) + 1) % homeOrder.length);
+        grip.focus();
+      });
+      grip.addEventListener("dragstart", event => {
         draggedHomePanel = key;
         event.dataTransfer.effectAllowed = "move";
         event.dataTransfer.setData("text/plain", key);
@@ -860,7 +858,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         for (const item of homePanels.values()) item.classList.remove("home-drop-target");
         moveHomePanel(dragged, homeOrder.indexOf(key));
       });
-      panel.querySelector(".home-drag").addEventListener("dragend", () => {
+      grip.addEventListener("dragend", () => {
         draggedHomePanel = null;
         for (const item of homePanels.values()) item.classList.remove("home-drop-target");
       });
@@ -1012,26 +1010,16 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     const homeSingleColumn = $("home-single-column");
     function setHomeSingleColumn(enabled) {
       ui.home.classList.toggle("single-column", enabled);
-      homeSingleColumn.setAttribute("aria-pressed", String(enabled));
+      homeSingleColumn.value = enabled ? "single" : "two";
       applyHomeColumnWidth();
     }
     try {
       const saved = localStorage.getItem("workplace-notes-home-single-column");
       if (saved === "true" || saved === "false") setHomeSingleColumn(saved === "true");
-      else if (saved !== null) message("The saved Home column setting is not recognized. Choose it again on Home.", true);
+      else if (saved !== null) message("The saved Home column setting is not recognized. Choose it again in Settings.", true);
     } catch (error) {
       message("The saved Home column setting could not be loaded: " + errorText(error), true);
     }
-    homeSingleColumn.addEventListener("click", () => {
-      const enabled = homeSingleColumn.getAttribute("aria-pressed") !== "true";
-      setHomeSingleColumn(enabled);
-      try {
-        localStorage.setItem("workplace-notes-home-single-column", String(enabled));
-      } catch (error) {
-        message("The Home column setting changed for this session but could not be saved: " + errorText(error), true);
-      }
-    });
-
     function currentTags() {
       const tags = [];
       const seen = new Set();
@@ -1125,6 +1113,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       ui.settings.disabled = busy;
       ui["settings-close"].disabled = busy;
       ui.theme.disabled = busy;
+      homeSingleColumn.disabled = busy;
       ui.retention.disabled = busy || !(settingsFolder || root) || Boolean(settingsTrashProblem);
       ui.content.disabled = !selected || busy;
       ui.tags.disabled = !selected || busy;
@@ -2080,6 +2069,8 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       clearMessage(true);
       settingsFolder = null;
       settingsTheme = ui.theme.value;
+      settingsSingleColumn = ui.home.classList.contains("single-column");
+      homeSingleColumn.value = settingsSingleColumn ? "single" : "two";
       settingsDays = retentionDays;
       settingsTrashProblem = trashProblem;
       ui["current-folder"].textContent = root ? "Current folder: " + root.name :
@@ -2092,6 +2083,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     function cancelSettings() {
       ui.theme.value = settingsTheme;
       document.documentElement.dataset.theme = settingsTheme;
+      homeSingleColumn.value = settingsSingleColumn ? "single" : "two";
       settingsFolder = null;
       ui["settings-dialog"].close();
     }
@@ -2169,6 +2161,15 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
           warnings.push("The theme changed for this session but could not be saved: " + errorText(error));
         }
       }
+      const singleColumn = homeSingleColumn.value === "single";
+      if (singleColumn !== settingsSingleColumn) {
+        setHomeSingleColumn(singleColumn);
+        try {
+          localStorage.setItem("workplace-notes-home-single-column", String(singleColumn));
+        } catch (error) {
+          warnings.push("The Home layout changed for this session but could not be saved: " + errorText(error));
+        }
+      }
       ui["settings-dialog"].close();
       if (warnings.length) message(warnings.join(" "), true);
     }));
@@ -2191,7 +2192,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     }));
     ui["app-settings"].hidden = location.protocol !== "https:";
     ui["check-updates"].addEventListener("click", () => run(async () => {
-      if (settingsFolder || ui.theme.value !== settingsTheme ||
+      if (settingsFolder || ui.theme.value !== settingsTheme || (homeSingleColumn.value === "single") !== settingsSingleColumn ||
           ((settingsFolder || root) && !settingsTrashProblem && Number(ui.retention.value) !== settingsDays)) {
         throw new Error("Save or discard your Settings changes before checking for app updates.");
       }
