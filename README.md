@@ -92,7 +92,9 @@ to remove that entry and choose the note in its new location. Trashed notes
 remain in their groups as unavailable until restored or removed from the group.
 If group information changes outside the app, refresh before saving group
 changes. The check cannot prevent another program changing the file at exactly
-the same time.
+the same time. If groups cannot be loaded, select **Home groups unavailable**
+on Home for details. The app leaves the file unchanged and disables group
+changes until the issue is resolved.
 
 The app keeps these organization files in the reserved
 `.workplace-notes-settings` folder, which is not shown as a section. If the
@@ -166,6 +168,8 @@ that view's group. If a note is moved or renamed outside the
 app, edit affected groups to choose its new location. Refresh if
 the views file changes externally; the conflict check cannot prevent another
 program changing it at exactly the same time.
+If views cannot be loaded, select **Views unavailable** on Home for details.
+The app leaves the file unchanged and disables view changes until the issue is resolved.
 
 Use the sidebar button beside the title to collapse or expand the sidebar. On
 wider screens, drag its right edge to resize it, or focus the edge and use the

@@ -635,8 +635,14 @@
                 <button id="choose-home-folder" type="button" aria-label="Choose notes folder">Choose folder</button>
                 <button id="reconnect" type="button" class="primary" aria-label="Reconnect notes folder" hidden>Reconnect</button>
               </div>
-              <p id="home-group-error" class="hint" role="status" hidden></p>
-              <p id="topic-error" class="hint" role="status" hidden></p>
+              <details id="home-group-error" class="hint" hidden>
+                <summary>Home groups unavailable</summary>
+                <p id="home-group-error-detail"></p>
+              </details>
+              <details id="topic-error" class="hint" hidden>
+                <summary>Views unavailable</summary>
+                <p id="topic-error-detail"></p>
+              </details>
             </section>
             <section id="home-favorites" class="panel favorites" data-home-panel="favorites">
               <div class="home-panel-heading">
@@ -3445,8 +3451,9 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         homeGroupText = null;
         homeGroupProblem = "Home groups could not be loaded: " + errorText(error);
       }
-      $("home-group-error").textContent = homeGroupProblem;
+      $("home-group-error-detail").textContent = homeGroupProblem;
       $("home-group-error").hidden = !homeGroupProblem;
+      if (!homeGroupProblem) $("home-group-error").open = false;
       renderHomeGroups();
       try {
         const savedTopics = await readTopicData();
@@ -3460,16 +3467,17 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         topicDataText = null;
         topicProblem = "Views and timelines could not be loaded: " + errorText(error);
       }
-      $("topic-error").textContent = topicProblem;
+      $("topic-error-detail").textContent = topicProblem;
       $("topic-error").hidden = !topicProblem;
+      if (!topicProblem) $("topic-error").open = false;
       renderTopicLinks();
       if (!$("topic-view").hidden) {
         if (topicViews.some(view => view.id === activeTopicId)) renderTopicView();
-        else { noteReturnView = ""; showView("home"); message(topicProblem || "This view is no longer available.", true); }
+        else { noteReturnView = ""; showView("home"); message(topicProblem ? "This view is unavailable. See Home for details." : "This view is no longer available.", true); }
       }
       if (!$("timeline-view").hidden) {
         if (topicTimelines.some(timeline => timeline.id === activeTimelineId)) renderTimelineView();
-        else { noteReturnView = ""; showView("home"); message(topicProblem || "This timeline is no longer available.", true); }
+        else { noteReturnView = ""; showView("home"); message(topicProblem ? "This timeline is unavailable. See Home for details." : "This timeline is no longer available.", true); }
       }
       const paths = [...folders.keys()].sort((a, b) => a.localeCompare(b));
       ui.section.replaceChildren(option("*", "All sections"), ...paths.map(path => option(path, sectionName(path))));
