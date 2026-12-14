@@ -141,7 +141,7 @@ A section folder named `Home` is shown as `Home\` to distinguish it from the not
 
 The app remembers your selected folder in this browser and opens it automatically when permission remains available. Settings shows the current folder's name; the browser does not provide its full path. If the browser needs permission again, select **Reconnect notes folder** and approve access; you should not need to browse for the folder again. Browser settings, clearing site data, or switching browsers may require choosing it again. If storage or folder access is blocked by your organization, contact your IT team. The app does not bypass browser or workplace restrictions.
 
-The temporary folder may contain other files or be cleaned up. Do not rely on it for confidential or permanent notes without confirming its permissions, retention, and backups with IT.
+Temporary folders may contain other files or be cleaned up. Do not rely on one for confidential or permanent notes without confirming its permissions, retention, and backups with IT.
 
 The app's note, section, and unsaved-change dialogs match the page. Folder permissions and warnings when closing the browser are controlled by Windows or the browser.
 
