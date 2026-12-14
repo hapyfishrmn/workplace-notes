@@ -27,7 +27,7 @@ The home page shows up to eight notes, ordered by when their files were last cha
 
 To change a note's file name, open it and select the pencil beside its name. Save or discard
 unsaved changes first. The app preserves its contents and updates Home groups,
-view groups, older timeline references, and supported links inserted by the app.
+view groups, and supported links inserted by the app.
 It reports references or files needing review; link text is not renamed. Other
 Markdown link formats may need manual updates. If the rename is interrupted,
 check any recovery copy named in the error. As with moves, the collision and
@@ -55,8 +55,7 @@ In Note details, choose Email, Chat, or Meeting under **Source**, or
 choose Other and type a source. Select a chosen icon again to clear it. Add
 optional details such as the sender, date, or subject. Save the note to keep them.
 On a narrow screen, scroll Note details sideways to see all its fields.
-Source fields are stored in the note's metadata; older versions of the app may
-show that metadata as text rather than recognizing the fields.
+Source fields are stored in the note's metadata.
 Use **Insert link** in the toolbar, then choose **Website link** or **Existing
 note**. You can switch between them without losing what you entered. For an
 existing note, search by name or section and select a result.
@@ -96,14 +95,11 @@ changes. The check cannot prevent another program changing the file at exactly
 the same time.
 
 The app keeps these organization files in the reserved
-`.workplace-notes-settings` folder, which is not shown as a section. Existing
-files in the notes folder are checked and copied there automatically; the old
-copy is removed only after the new copy is verified. If old and new copies
-differ, or the reserved folder contains other items, the app leaves them
-untouched and reports the problem. Check the files in File Explorer before
-continuing. The checks cannot prevent simultaneous changes by another program.
-Older versions of the app look for the files in the old location, so use the
-updated app on every computer. Theme and layout preferences remain in the browser.
+`.workplace-notes-settings` folder, which is not shown as a section. If the
+reserved folder contains other items, or an organization file is found in the
+notes folder instead, the app leaves them untouched and reports the problem.
+Check the files in File Explorer before continuing. Theme and layout preferences
+remain in the browser.
 
 Select **Add View** on Home to make a workspace for one or more sections and
 their subsections. Home includes every section. A view has its own Favorites,
@@ -114,8 +110,8 @@ timeline. Timeline lists show the section name without parent names; hover over
 it to see the full path. Custom timeline names remain unchanged. These timelines
 are created when the view is added; adding folders later does not create more
 timelines automatically.
-Existing timelines and their names do not change. Add notes, groups, or more timelines from the view. View groups
-do not change Home groups or move notes. Deleting a view leaves its notes
+Existing timelines and their names do not change. Add notes or groups from the
+view. View groups do not change Home groups or move notes. Deleting a view leaves its notes
 untouched and keeps its timelines as standalone timelines.
 To change a view or timeline, hover over its name and select the pencil; the
 pencil is also available by keyboard and on touch screens. Press Enter in the
@@ -132,9 +128,9 @@ appear in the last column. Drag a view panel's bottom handle or use its arrow
 keys to change its height; Home resets it. Sizes are saved in this browser for
 each view. Narrow windows stack the columns, as on Home.
 
-You can add another timeline inside a view. Existing standalone timelines remain
-available on Home. A subsection timeline shows notes in that section and its
-subsections; other view timelines use the view's sections. Standalone timelines
+Existing standalone timelines remain available on Home. A subsection timeline
+shows notes in that section and its subsections; other view timelines use the
+view's sections. Standalone timelines
 use all notes in the selected folder unless they retain a subsection scope from
 a view. If a scoped section is missing or no longer included in its view, the
 timeline shows a warning. Its heading shows the included sections
@@ -160,18 +156,13 @@ an existing file will not be overwritten. Select the timeline item to open and
 edit the note. Changing or removing its dated line changes or removes the
 automatic timeline entry. Deleting a timeline does not delete its notes.
 
-Views, their groups, timelines, and older manual events are stored in
-`.workplace-notes-settings\.workplace-notes-views.json` in the selected notes folder. Include it in an
-approved backup and protect it like the notes: it can contain event details
-and note paths. Subsection timelines add a `sectionPath` field. Older copies
-of the app may reject a views file containing that field, so use the updated
-app when opening that folder. New event notes and automatic dated entries are not copied
-into this file. Older events with a related note still open that note, but keep
-their original event details separately. Select an older event without an
-available note to create a note from its saved details; cancel to leave it
-unchanged. Moving a note in the app updates related view-group and older-event
-references when possible. A moved note outside a view's sections is shown
-as unavailable in that view's group. If a note is moved or renamed outside the
+Views, their groups, and timelines are stored in
+`.workplace-notes-settings\.workplace-notes-views.json` in the selected notes
+folder. Include it in an approved backup and protect it like the notes: it can
+contain note paths. Timeline notes and dated entries are not copied into this
+file. Moving a note in the app updates related view-group references when
+possible. A moved note outside a view's sections is shown as unavailable in
+that view's group. If a note is moved or renamed outside the
 app, edit affected groups to choose its new location. Refresh if
 the views file changes externally; the conflict check cannot prevent another
 program changing it at exactly the same time.
@@ -240,7 +231,7 @@ Open **Settings** to choose a color theme. Choices include Rose gold, Lavender,
 Blush, Sage, Plum, Coral, Champagne, Ocean, and Periwinkle. Select the moon or
 sun icon beside the color to switch between Light and Dark modes. Both settings
 are stored in this browser on this computer; clearing browser site data may
-reset them. The previous Dark theme becomes Light blue in Dark mode.
+reset them.
 Changes in Settings are saved with **Save and close**. Press **Escape** to
 discard changes, including a newly selected folder.
 

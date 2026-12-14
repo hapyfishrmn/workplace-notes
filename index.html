@@ -324,7 +324,6 @@
     .timeline-card { position: relative; z-index: 1; display: block; width: 100%; min-height: 0; text-align: left; background: var(--surface); padding: 7px 8px; font-size: .82rem; line-height: 1.3; }
     .timeline-card time, .timeline-card small { display: block; color: var(--muted); font-size: .75rem; }
     .timeline-card strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: 3px 0 0; font-weight: 600; }
-    .timeline-card .timeline-details { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: pre-wrap; margin: 4px 0; }
     .timeline-card small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     html:has(#timeline-view:not([hidden])), html:has(#timeline-view:not([hidden])) body { height: 100%; overflow: hidden; }
     html:has(#timeline-view:not([hidden])) body { display: flex; flex-direction: column; }
@@ -781,13 +780,13 @@
   </dialog>
   <dialog id="timeline-dialog" class="topic-dialog" aria-labelledby="timeline-dialog-title">
     <form method="dialog">
-      <h2 id="timeline-dialog-title">Timeline</h2>
+      <h2 id="timeline-dialog-title">Edit timeline</h2>
       <div class="topic-dialog-content">
         <div class="field"><label for="timeline-name">Timeline name</label><input id="timeline-name" maxlength="120" required></div>
         <div class="field"><label for="timeline-topic">View</label><select id="timeline-topic"></select></div>
         <p id="timeline-validation" role="alert" hidden></p>
       </div>
-      <div class="dialog-actions"><button type="submit" value="delete" formnovalidate hidden>Delete timeline</button><button type="submit" value="cancel" formnovalidate>Cancel</button><button class="primary" type="submit" value="save">Save</button></div>
+      <div class="dialog-actions"><button type="submit" value="delete" formnovalidate>Delete timeline</button><button type="submit" value="cancel" formnovalidate>Cancel</button><button class="primary" type="submit" value="save">Save</button></div>
     </form>
   </dialog>
   <dialog id="timeline-event-dialog" class="topic-dialog" aria-labelledby="timeline-event-title">
@@ -1288,13 +1287,12 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       if (saved !== null) {
         const positions = JSON.parse(saved);
         if (!positions || typeof positions !== "object" || Array.isArray(positions) ||
-            !homeMultiLayouts.every(layout => (!Object.hasOwn(positions, layout) && (layout === "four" || layout === "five")) ||
-              (positions[layout] && typeof positions[layout] === "object" &&
+            !homeMultiLayouts.every(layout => positions[layout] && typeof positions[layout] === "object" &&
               !Array.isArray(positions[layout]) && Object.entries(positions[layout]).every(([key, column]) =>
-                (homePanels.has(key) || /^(?:group-[a-f0-9-]+|topic-(?:view|timeline)-[a-z]+-[a-f0-9-]+|topic-(?:views|timelines))$/.test(key)) &&
-                Number.isInteger(column) && column >= 0 && column < homeLayoutCounts[layout])))) {
+                (homePanels.has(key) || /^(?:group-[a-f0-9-]+|topic-(?:views|timelines))$/.test(key)) &&
+                Number.isInteger(column) && column >= 0 && column < homeLayoutCounts[layout]))) {
           message("The saved Home column positions are not recognized. Move the sections to choose them again.", true);
-        } else homeColumnPositions = { ...homeColumnPositions, ...positions };
+        } else homeColumnPositions = positions;
       }
     } catch (error) {
       message("The saved Home column positions could not be loaded: " + errorText(error), true);
@@ -1353,7 +1351,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       if (saved !== null) {
         const order = JSON.parse(saved);
         if (Array.isArray(order) && new Set(order).size === order.length &&
-            order.every(key => typeof key === "string" && (homePanels.has(key) || /^(?:group-[a-f0-9-]+|topic-(?:view|timeline)-[a-z]+-[a-f0-9-]+|topic-(?:views|timelines))$/.test(key))) &&
+            order.every(key => typeof key === "string" && (homePanels.has(key) || /^(?:group-[a-f0-9-]+|topic-(?:views|timelines))$/.test(key))) &&
             [...homePanels.keys()].every(key => order.includes(key))) {
           preferredHomeOrder = order;
           homeOrder = order.filter(key => homePanels.has(key));
@@ -1637,10 +1635,8 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       if (!$("topic-view").hidden) renderTopicView();
     }
     try {
-      const saved = localStorage.getItem("workplace-notes-home-single-column");
-      if (saved === "true" || saved === "false" || saved === "three" || saved === "four" || saved === "five") {
-        setHomeLayout(saved === "true" ? "single" : saved === "false" ? "two" : saved);
-      }
+      const saved = localStorage.getItem("workplace-notes-home-layout");
+      if (saved !== null && Object.hasOwn(homeLayoutCounts, saved)) setHomeLayout(saved);
       else if (saved !== null) message("The saved Home column setting is not recognized. Choose it again in Settings.", true);
     } catch (error) {
       message("The saved Home column setting could not be loaded: " + errorText(error), true);
@@ -2299,31 +2295,14 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     }
 
     async function readSettingsFile(name, validate) {
-      const legacy = await optionalFile(root, name);
-      let directory = await settingsDirectory();
-      let saved = await optionalFile(directory, name);
-      const legacyFile = legacy ? await legacy.getFile() : null;
-      const savedFile = saved ? await saved.getFile() : null;
-      if (legacyFile && savedFile && !await sameFileContents(legacyFile, savedFile)) {
-        throw new Error("Both the old and new copies of " + name + " differ. Neither was changed; check them in File Explorer.");
+      if (await optionalFile(root, name)) {
+        throw new Error("An unexpected " + name + " file was found in the notes folder. It was not changed; check it in File Explorer.");
       }
-      if (!legacyFile && !savedFile) return null;
-      const text = await (savedFile || legacyFile).text();
+      const saved = await optionalFile(await settingsDirectory(), name);
+      if (!saved) return null;
+      const text = await (await saved.getFile()).text();
       const data = JSON.parse(text);
       validate(data);
-      if (legacy) {
-        if (!saved) {
-          directory = await settingsDirectory(true);
-          await ensureAbsent(directory, name, "file");
-          saved = await directory.getFileHandle(name, { create: true });
-          await writeFile(saved, legacyFile);
-        }
-        if (!await sameFileContents(await saved.getFile(), legacyFile) ||
-            !await sameFileContents(await legacy.getFile(), legacyFile)) {
-          throw new Error("The old or new copy of " + name + " changed during migration. Check both files in File Explorer.");
-        }
-        await root.removeEntry(name);
-      }
       return { text, data };
     }
 
@@ -2576,16 +2555,10 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
               new Set(group.notes.map(noteReference)).size !== group.notes.length) ||
             new Set(view.groups.map(group => group.id)).size !== view.groups.length) ||
           new Set(data.views.map(view => view.id)).size !== data.views.length ||
-          data.timelines.some(timeline => !hasOnlyKeys(timeline, ["id", "name", "viewId", "events", "sectionPath"]) ||
+          data.timelines.some(timeline => !hasOnlyKeys(timeline, ["id", "name", "viewId", "sectionPath"]) ||
             !validId(timeline.id) || !validTitle(timeline.name) || typeof timeline.viewId !== "string" ||
             (timeline.viewId && !data.views.some(view => view.id === timeline.viewId)) ||
-            (Object.hasOwn(timeline, "sectionPath") && (typeof timeline.sectionPath !== "string" || !timeline.sectionPath)) ||
-            !Array.isArray(timeline.events) || timeline.events.some(event =>
-              !hasOnlyKeys(event, ["id", "date", "title", "description", "note"]) ||
-              !validId(event.id) || !validFollowUpDate(event.date) || !validTitle(event.title) ||
-              typeof event.description !== "string" || event.description.length > 4000 ||
-              (event.note !== null && !validTopicReference(event.note))) ||
-            new Set(timeline.events.map(event => event.id)).size !== timeline.events.length) ||
+            (Object.hasOwn(timeline, "sectionPath") && (typeof timeline.sectionPath !== "string" || !timeline.sectionPath))) ||
           new Set(data.timelines.map(timeline => timeline.id)).size !== data.timelines.length) {
         throw new Error("The views file has an unrecognized format. It was not changed.");
       }
@@ -2659,7 +2632,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
 
     function renderTopicLinks() {
       for (const [key, panel] of homePanels) {
-        if (key.startsWith("topic-view-") || key.startsWith("topic-timeline-") || key === "topic-views" || key === "topic-timelines") {
+        if (key === "topic-views" || key === "topic-timelines") {
           panel.remove();
           homePanels.delete(key);
         }
@@ -2700,16 +2673,6 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       };
       const addCollection = (items, key, headingText, label, iconPath, open) => {
         if (!items.length) return;
-        const legacyKeys = new Set(items.map(item => "topic-" + label.toLowerCase() + "-" + item.id));
-        const oldKey = preferredHomeOrder.find(item => legacyKeys.has(item));
-        if (oldKey && !preferredHomeOrder.includes(key)) preferredHomeOrder.splice(preferredHomeOrder.indexOf(oldKey), 0, key);
-        for (const layout of homeMultiLayouts) {
-          const previous = oldKey && Object.hasOwn(homeColumnPositions[layout], oldKey) ? oldKey :
-            [...legacyKeys].find(item => Object.hasOwn(homeColumnPositions[layout], item));
-          if (previous && !Object.hasOwn(homeColumnPositions[layout], key)) {
-            homeColumnPositions[layout][key] = homeColumnPositions[layout][previous];
-          }
-        }
         const title = document.createElement("h2");
         title.textContent = headingText;
         const panel = addPanel(key, title, headingText.toLowerCase());
@@ -2873,8 +2836,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       addNote.classList.add("primary");
       const header = topicWelcome(view.name, [
         addNote,
-        topicButton("Add Group", () => editTopicGroup(view.id, "")),
-        topicButton("Add Timeline", () => editTimeline("", view.id))
+        topicButton("Add Group", () => editTopicGroup(view.id, ""))
       ], "Sections: " + view.sections.map(sectionName).join(", ") + " (including subsections)");
       const title = document.createElement("section");
       title.className = "topic-title";
@@ -2935,10 +2897,9 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       timelineList.setAttribute("aria-label", "Timelines");
       for (const timeline of topicTimelines.filter(item => item.viewId === view.id)) {
         const item = document.createElement("li");
-        const legacyName = timeline.name === view.name.slice(0, 110) + " timeline";
-        const label = legacyName ? view.name : timelineListName(timeline, view);
+        const label = timelineListName(timeline, view);
         const button = topicButton(label, () => openTimeline(timeline.id));
-        if (!legacyName && label !== timeline.name) {
+        if (label !== timeline.name) {
           const scope = timeline.sectionPath || view.sections.map(sectionName).join(", ");
           button.title = scope;
           button.setAttribute("aria-label", label + " (" + scope + ")");
@@ -2949,7 +2910,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       if (!timelineList.children.length) {
         const item = document.createElement("li");
         item.className = "hint";
-        item.textContent = "Add a timeline to view dated notes.";
+        item.textContent = "No timelines in this view.";
         timelineList.append(item);
       }
       const timelinePanel = makeViewPanel("timelines", "Timelines", timelineList);
@@ -3006,7 +2967,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       const addNote = topicButton("Add Note", () => createTimelineNote(timeline.id));
       addNote.classList.add("primary");
       const header = topicWelcome((timeline.name === scope ? "Timeline" : timeline.name) + " (" + scope + ")", [addNote, back]);
-      addTopicEdit(header, () => editTimeline(timeline.id, timeline.viewId), "Edit timeline");
+      addTopicEdit(header, () => editTimeline(timeline.id), "Edit timeline");
       const panel = document.createElement("section");
       panel.className = "panel timeline-panel";
       const controls = document.createElement("div");
@@ -3076,8 +3037,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         warning.textContent = "This timeline's section is unavailable or outside its view. Check the section and view settings.";
         panel.append(warning);
       }
-      const events = [...timeline.events.map(event => ({ ...event, automatic: false })),
-        ...datedNoteEvents(available ? notes.filter(note => timelineContainsPath(timeline, note.path)) : [], timeline.events)]
+      const events = datedNoteEvents(available ? notes.filter(note => timelineContainsPath(timeline, note.path)) : [])
         .sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
       controls.append(zoom, navigation);
       panel.append(controls, strip);
@@ -3135,28 +3095,12 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         date.dateTime = event.date;
         date.textContent = event.date;
         const heading = document.createElement("strong");
-        heading.textContent = event.automatic
-          ? event.title.replace(/^(?:\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})\s*[:\-–—]?\s*/, "") || event.title
-          : event.title;
-        const note = event.note && notes.find(item => item.path === event.note.path && item.name === event.note.name);
-        const card = topicButton("", note ? () => openNavigatedNote(note, "timeline") :
-          () => convertLegacyTimelineEvent(timeline.id, event.id),
-          note ? "Open " + note.name + ": " + heading.textContent + " (" + event.date + ")" :
-            "Create note for older entry: " + heading.textContent + " (" + event.date + ")");
+        heading.textContent = event.title.replace(/^(?:\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})\s*[:\-–—]?\s*/, "") || event.title;
+        const note = event.note;
+        const card = topicButton("", () => openNavigatedNote(note, "timeline"),
+          "Open " + note.name + ": " + heading.textContent + " (" + event.date + ")");
         card.className = "timeline-card";
         card.append(date, heading);
-        if (event.description) {
-          const description = document.createElement("small");
-          description.className = "timeline-details";
-          description.textContent = event.description;
-          card.append(description);
-        }
-        if (!event.automatic) {
-          const source = document.createElement("small");
-          source.textContent = event.note && !note ? "Note unavailable; select to create a note" :
-            note ? "Older entry" : "Select to create a note";
-          card.append(source);
-        }
         item.append(connector, card);
         canvas.append(item);
         placed.push({ item, connector, lane });
@@ -3232,10 +3176,10 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
           .sort((a, b) => a.localeCompare(b));
         const timelines = view ? topicTimelines : [
           ...topicTimelines,
-          { id: "timeline-" + crypto.randomUUID(), name: timelineName, viewId: next.id, events: [] },
+          { id: "timeline-" + crypto.randomUUID(), name: timelineName, viewId: next.id },
           ...subfolders.map(sectionPath => ({
             id: "timeline-" + crypto.randomUUID(), name: timelineDefaultName(sectionName(sectionPath)),
-            viewId: next.id, events: [], sectionPath
+            viewId: next.id, sectionPath
           }))
         ];
         await saveTopicData(views, timelines);
@@ -3328,18 +3272,16 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       $("topic-group-validation").hidden = false;
     });
 
-    async function editTimeline(id, defaultViewId = "") {
+    async function editTimeline(id) {
       const timeline = topicTimelines.find(item => item.id === id);
-      if (id && !timeline) throw new Error("This timeline is no longer available. Refresh and try again.");
-      $("timeline-dialog-title").textContent = timeline ? "Edit timeline" : "Add timeline";
+      if (!timeline) throw new Error("This timeline is no longer available. Refresh and try again.");
       $("timeline-validation").hidden = true;
-      $("timeline-name").value = timeline ? timeline.name : "";
-      $("timeline-dialog").querySelector('button[value="delete"]').hidden = !timeline;
+      $("timeline-name").value = timeline.name;
       $("timeline-topic").replaceChildren(option("", "None (standalone)"), ...topicViews.map(view => option(view.id, view.name)));
-      $("timeline-topic").value = timeline ? timeline.viewId : defaultViewId;
+      $("timeline-topic").value = timeline.viewId;
       const result = await showDialog($("timeline-dialog"));
       if (result === "delete") {
-        if (!await confirmTopicDeletion("Delete this timeline? Notes are not deleted. Older timeline-only entries are deleted.")) return;
+        if (!await confirmTopicDeletion("Delete this timeline? Notes are not deleted.")) return;
         await saveTopicData(topicViews, topicTimelines.filter(item => item.id !== id));
         if (timeline.viewId) {
           activeTopicId = timeline.viewId;
@@ -3352,11 +3294,11 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         const viewId = $("timeline-topic").value;
         if (!name || name.length > 120) throw new Error("Enter a timeline name of up to 120 characters.");
         const target = topicViews.find(item => item.id === viewId);
-        if (timeline && timeline.sectionPath && target && !target.sections.some(section => sectionContains(section, timeline.sectionPath))) {
+        if (timeline.sectionPath && target && !target.sections.some(section => sectionContains(section, timeline.sectionPath))) {
           throw new Error("The timeline's section is outside the selected view. Choose a view that includes it.");
         }
-        const next = timeline ? { ...timeline, name, viewId } : { id: "timeline-" + crypto.randomUUID(), name, viewId, events: [] };
-        await saveTopicData(topicViews, timeline ? topicTimelines.map(item => item.id === id ? next : item) : [...topicTimelines, next]);
+        const next = { ...timeline, name, viewId };
+        await saveTopicData(topicViews, topicTimelines.map(item => item.id === id ? next : item));
         activeTimelineId = next.id;
         activeTopicId = next.viewId;
         noteReturnView = "timeline";
@@ -3446,7 +3388,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       $("event-validation").hidden = false;
     });
 
-    function datedNoteEvents(candidates, manualEvents) {
+    function datedNoteEvents(candidates) {
       const seen = new Set();
       const events = [];
       for (const note of candidates) {
@@ -3459,63 +3401,14 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
             const date = match[1] ? match[1] + "-" + match[2] + "-" + match[3] :
               match[6] + "-" + match[4].padStart(2, "0") + "-" + match[5].padStart(2, "0");
             if (!validFollowUpDate(date)) continue;
-            if (/^Date:\s*\d{4}-\d{2}-\d{2}$/i.test(title) &&
-                manualEvents.some(event => event.date === date && event.note && event.note.path === note.path && event.note.name === note.name)) continue;
             const key = JSON.stringify([date, title, note.path, note.name]);
             if (seen.has(key)) continue;
             seen.add(key);
-            events.push({ date, title, description: "", note: { path: note.path, name: note.name }, automatic: true });
+            events.push({ date, title, note });
           }
         }
       }
       return events;
-    }
-
-    async function convertLegacyTimelineEvent(timelineId, eventId) {
-      const previousView = currentNavigationView();
-      const timeline = topicTimelines.find(item => item.id === timelineId);
-      const event = timeline && timeline.events.find(item => item.id === eventId);
-      if (!event || (event.note && notes.some(note => noteReference(note) === noteReference(event.note)))) {
-        throw new Error("This entry is no longer available. Refresh and try again.");
-      }
-      const latest = await readTopicData();
-      if (latest.text !== topicDataText) throw new Error("Views and timelines changed outside the app. Refresh before trying again.");
-      const view = topicViews.find(item => item.id === timeline.viewId);
-      const allowed = timelineSections(timeline);
-      if (!allowed.length || (timeline.sectionPath && !allowed.includes(timeline.sectionPath))) {
-        throw new Error("The timeline's section is unavailable or outside its view. Check the section and view settings.");
-      }
-      const defaultPath = timeline.sectionPath || (view ? allowed.find(path => view.sections.includes(path)) || allowed[0] :
-        allowed.includes("") ? "" : allowed[0]);
-      const prompt = askName("Create note from older entry", "Note name", "Create a note from this older entry. The original related note, if any, is not changed.", defaultPath);
-      for (const option of [...ui["name-section"].options]) if (!allowed.includes(option.value)) option.remove();
-      ui["name-section"].value = defaultPath;
-      ui["name-input"].value = event.title;
-      ui["name-input"].select();
-      const input = await prompt;
-      if (input === null) return;
-      const name = /\.md$/i.test(input) ? input : input + ".md";
-      if (!validName(name) || !input || input === "." || input === "..") throw new Error("Enter a valid Windows file name.");
-      const path = ui["name-section"].value;
-      const folder = folders.get(path);
-      if (!folder) throw new Error("The selected section is no longer available. Refresh and try again.");
-      await ensureAbsent(folder, name, "file");
-      const handle = await folder.getFileHandle(name, { create: true });
-      const text = "# " + event.date + ": " + event.title + "\n\n" + event.description + "\n";
-      try {
-        await writeFile(handle, text);
-        if (await (await handle.getFile()).text() !== text) throw new Error("The note could not be verified.");
-        const events = timeline.events.filter(item => item.id !== eventId);
-        await saveTopicData(topicViews, topicTimelines.map(item => item.id === timelineId ? { ...item, events } : item));
-      } catch (error) {
-        throw new Error("The note may have been created, but the older entry could not be converted: " + errorText(error) + ". Check the selected section and timeline before retrying.");
-      }
-      await refresh();
-      const created = notes.find(note => note.path === path && note.name === name);
-      if (!created) throw new Error("The note was created but could not be found. Refresh and check the selected section.");
-      noteReturnView = "timeline";
-      await openNote(created, true);
-      beginNavigation(previousView, navigationView("browser"));
     }
 
     $("add-topic-view").addEventListener("click", () => run(() => editTopicView("")));
@@ -4401,7 +4294,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       if (homeLayout !== settingsHomeLayout) {
         setHomeLayout(homeLayout);
         try {
-          localStorage.setItem("workplace-notes-home-single-column", homeLayout === "single" ? "true" : homeLayout === "two" ? "false" : homeLayout);
+          localStorage.setItem("workplace-notes-home-layout", homeLayout);
         } catch (error) {
           warnings.push("The Home layout changed for this session but could not be saved: " + errorText(error));
         }
@@ -4938,18 +4831,16 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       if (topicProblem) {
         topicWarning = "Views and timelines could not be updated because their file could not be loaded.";
       } else {
-        const affected = topicViews.some(view => view.groups.some(group => group.notes.some(matches))) ||
-          topicTimelines.some(timeline => timeline.events.some(event => matches(event.note)));
+        const affected = topicViews.some(view => view.groups.some(group => group.notes.some(matches)));
         if (affected) {
           const views = topicViews.map(view => ({ ...view, groups: view.groups.map(group => {
             const unique = new Map(group.notes.map(replace).map(note => [noteReference(note), note]));
             return { ...group, notes: [...unique.values()] };
           }) }));
-          const timelines = topicTimelines.map(timeline => ({ ...timeline, events: timeline.events.map(event => ({ ...event, note: replace(event.note) })) }));
           try {
-            await saveTopicData(views, timelines);
+            await saveTopicData(views, topicTimelines);
           } catch (error) {
-            topicWarning = "Views and timelines could not be updated: " + errorText(error) + ". Edit affected groups and events to select the " + action + " note.";
+            topicWarning = "View groups could not be updated: " + errorText(error) + ". Edit affected groups to select the " + action + " note.";
           }
         }
       }
@@ -5123,9 +5014,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
 
     try {
       const savedTheme = localStorage.getItem("workplace-notes-theme");
-      if (savedTheme === "dark") {
-        ui.theme.value = "light";
-      } else if (savedTheme && [...ui.theme.options].some(option => option.value === savedTheme)) {
+      if (savedTheme && [...ui.theme.options].some(option => option.value === savedTheme)) {
         ui.theme.value = savedTheme;
       } else if (savedTheme) {
         message("The saved theme is not recognized. Choose a color theme in Settings.", true);
@@ -5135,8 +5024,6 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         setColorMode(savedMode);
       } else if (savedMode) {
         message("The saved display mode is not recognized. Choose a display mode in Settings.", true);
-      } else if (savedTheme === "dark") {
-        setColorMode("dark");
       }
       document.documentElement.dataset.theme = ui.theme.value;
       setColorMode(ui["color-mode"].value);
