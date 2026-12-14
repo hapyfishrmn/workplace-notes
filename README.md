@@ -25,6 +25,14 @@ an open note, continue to drop them onto the editor or use **Add picture**.
 
 The home page shows up to eight notes, ordered by when their files were last changed. The sidebar groups notes by section and shows nested sections beneath their parent. Subsections start collapsed; select a heading to expand or collapse it and its subsections. Select the folder-plus icon to add a section, and select a note to open it. The sidebar hides the `.md` extension, but the file name on disk is unchanged. Select the **Home** icon to return to the home page. Sections are folders, including existing nested folders. When creating a note, choose its section; **Home** is the notes folder itself and the default when starting from the home page. Select the search icon to open or close search and section filters. Closing clears the search text, but section and tag filters remain active; the icon is highlighted while open or filtering. Search checks file names, section names, note contents, tags, and source fields. Existing notes open in a read-only view. Select **Edit note** to change the Markdown text, metadata, or pictures, then save changes and select **Preview** to return to reading. Preview does not save changes; it asks before discarding unsaved changes. New notes open in the editor. To move a note, select **Edit note**, choose a destination under **Move to**, and select **Move**. The note stays open in its new section.
 
+To change a note's file name, open it and select the pencil beside its name. Save or discard
+unsaved changes first. The app preserves its contents and updates Home groups,
+view groups, older timeline references, and supported links inserted by the app.
+It reports references or files needing review; link text is not renamed. Other
+Markdown link formats may need manual updates. If the rename is interrupted,
+check any recovery copy named in the error. As with moves, the collision and
+outside-change checks are not atomic against other programs or sync clients.
+
 The sidebar calls the notes folder **Main**. Empty sections have no expand
 triangle; a section containing subsections can still be expanded. In section
 selectors, the notes folder is called **Home**. A section actually named

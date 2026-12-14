@@ -305,7 +305,10 @@
     #save { display: inline-flex; align-items: center; gap: 6px; }
     #save svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .editor-identity { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; min-width: 0; }
-    #editor-title { margin: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
+    .editor-title-row { display: flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
+    #editor-title { min-width: 0; margin: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
+    #rename-note { flex: none; width: 28px; min-height: 28px; border-color: transparent; background: transparent; color: var(--muted); }
+    #rename-note:hover:enabled, #rename-note:focus-visible { color: var(--text); }
     #path { color: var(--muted); font-size: .88rem; margin: 0; overflow-wrap: anywhere; }
     #file-dates { margin: 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); }
     #modified-date { display: inline; margin-left: 4px; color: var(--text); font-weight: 600; }
@@ -501,7 +504,7 @@
         --text: #111; --muted: #444; --background: white; --surface: white;
         --border: #777; --hover: white; --accent-text: #111;
       }
-      :root:has(#browser:not([hidden])) :is(header, #notes-sidebar, #sidebar-resizer, #location, #message-toast, #home-move-status, #note-tooltip, #drop-hint, dialog, .editor-heading .actions, #path, #file-dates, #note-summary, .editor-pane, .preview-label, .note-tools, #pictures, .editor-actions, .move) { display: none !important; }
+      :root:has(#browser:not([hidden])) :is(header, #notes-sidebar, #sidebar-resizer, #location, #message-toast, #home-move-status, #note-tooltip, #drop-hint, dialog, .editor-heading .actions, #rename-note, #path, #file-dates, #note-summary, .editor-pane, .preview-label, .note-tools, #pictures, .editor-actions, .move) { display: none !important; }
       :root:has(#browser:not([hidden])) :is(body, .workspace, main, .content-column, #browser, .editor-layout, .preview-pane) { display: block; width: auto; height: auto; min-height: 0; max-height: none; overflow: visible; margin: 0; padding: 0; border: 0; box-shadow: none; }
       :root:has(#browser:not([hidden])) #browser { container-type: normal; }
       :root:has(#browser:not([hidden])) .editor-heading { display: block; margin: 0 0 16px; padding: 0; border: 0; }
@@ -604,7 +607,10 @@
         <section id="browser" class="panel reading" aria-label="Note" hidden>
           <div class="editor-heading">
             <div class="editor-identity">
-              <h2 id="editor-title">Select a note</h2>
+              <div class="editor-title-row">
+                <h2 id="editor-title">Select a note</h2>
+                <button id="rename-note" class="icon-button" type="button" aria-label="Rename note" title="Rename note" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4M15 5l2-2 4 4-2 2"/></svg></button>
+              </div>
               <p id="path">Choose a note to read or edit its Markdown.</p>
             </div>
             <p id="file-dates" class="hint" hidden>Last modified <time id="modified-date"></time></p>
@@ -1671,6 +1677,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       homeLayoutSelect.disabled = busy;
       ui.retention.disabled = busy || !(settingsFolder || root) || Boolean(settingsTrashProblem);
       $("edit-note").disabled = !selected || busy;
+      $("rename-note").disabled = !selected || busy;
       $("print-note").disabled = !selected || busy;
       $("return-to-topic").disabled = busy;
       ui.content.disabled = !editable || busy;
@@ -4761,6 +4768,174 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       message("Changes saved.");
     }));
 
+    async function updateNoteReferences(source, destination, action) {
+      const matches = note => note && note.path === source.path && note.name === source.name;
+      const replace = note => matches(note) ? { ...destination } : note;
+      for (const route of navigationViews.values()) {
+        if (matches(route.note)) route.note = { ...destination };
+      }
+      let groupWarning = "";
+      if (homeGroupProblem) {
+        groupWarning = "Home groups could not be updated because their file could not be loaded.";
+      } else if (homeGroups.some(group => group.notes.some(matches))) {
+        const updated = homeGroups.map(group => {
+          const unique = new Map(group.notes.map(replace).map(note => [noteReference(note), note]));
+          return { ...group, notes: [...unique.values()] };
+        });
+        try {
+          await saveHomeGroups(updated);
+        } catch (error) {
+          groupWarning = "Home groups could not be updated: " + errorText(error) + ". Edit affected groups to select the " + action + " note.";
+        }
+      }
+      let topicWarning = "";
+      if (topicProblem) {
+        topicWarning = "Views and timelines could not be updated because their file could not be loaded.";
+      } else {
+        const affected = topicViews.some(view => view.groups.some(group => group.notes.some(matches))) ||
+          topicTimelines.some(timeline => timeline.events.some(event => matches(event.note)));
+        if (affected) {
+          const views = topicViews.map(view => ({ ...view, groups: view.groups.map(group => {
+            const unique = new Map(group.notes.map(replace).map(note => [noteReference(note), note]));
+            return { ...group, notes: [...unique.values()] };
+          }) }));
+          const timelines = topicTimelines.map(timeline => ({ ...timeline, events: timeline.events.map(event => ({ ...event, note: replace(event.note) })) }));
+          try {
+            await saveTopicData(views, timelines);
+          } catch (error) {
+            topicWarning = "Views and timelines could not be updated: " + errorText(error) + ". Edit affected groups and events to select the " + action + " note.";
+          }
+        }
+      }
+      return [groupWarning, topicWarning].filter(Boolean);
+    }
+
+    function renamedNoteLinks(text, source, destination) {
+      const oldTarget = "#workplace-note=" + encodeURIComponent(noteKey(source));
+      const newTarget = "#workplace-note=" + encodeURIComponent(noteKey(destination));
+      if (!text.includes(oldTarget)) return { text, review: false };
+      let normalized = "";
+      const offsets = [];
+      for (let i = 0; i < text.length; i++) {
+        offsets.push(i);
+        if (text[i] === "\r") {
+          normalized += "\n";
+          if (text[i + 1] === "\n") i++;
+        } else normalized += text[i];
+      }
+      offsets.push(text.length);
+      const replacements = [];
+      function visit(tokens, start, end) {
+        let cursor = start;
+        for (const token of tokens) {
+          const index = normalized.indexOf(token.raw, cursor);
+          if (index < 0 || index + token.raw.length > end) continue;
+          const limit = index + token.raw.length;
+          cursor = limit;
+          if (token.type === "link" && token.href === oldTarget) {
+            const suffix = "](" + oldTarget + ")";
+            const at = token.raw.lastIndexOf(suffix);
+            if (at >= 0) replacements.push(index + at + 2);
+          } else if (token.type === "list") {
+            visit(token.items, index, limit);
+          } else if (!["code", "codespan", "html", "image"].includes(token.type) && token.tokens) {
+            visit(token.tokens, index, limit);
+          }
+        }
+      }
+      visit(marked.lexer(normalized), 0, normalized.length);
+      for (const index of replacements.sort((a, b) => b - a)) {
+        text = text.slice(0, offsets[index]) + newTarget + text.slice(offsets[index + oldTarget.length]);
+      }
+      return { text, review: text.includes(oldTarget) };
+    }
+
+    async function updateRenamedNoteLinks(source, destination) {
+      const warnings = [];
+      for (const note of notes) {
+        const oldTarget = "#workplace-note=" + encodeURIComponent(noteKey(source));
+        if (!note.text.includes(oldTarget)) continue;
+        try {
+          const updated = renamedNoteLinks(note.text, source, destination);
+          if (updated.text !== note.text) {
+            const original = await note.handle.getFile();
+            if (await original.text() !== note.text || original.lastModified !== note.modified ||
+                !await sameFileContents(await note.handle.getFile(), original)) {
+              throw new Error("The note changed outside the app.");
+            }
+            await writeFile(note.handle, updated.text);
+            if (await (await note.handle.getFile()).text() !== updated.text) throw new Error("The updated note could not be verified.");
+          }
+          if (updated.review) warnings.push(noteKey(note) + " may contain links or text needing review.");
+        } catch (error) {
+          warnings.push("Could not update links in " + noteKey(note) + ": " + errorText(error));
+        }
+      }
+      return warnings;
+    }
+
+    $("rename-note").addEventListener("click", () => run(async () => {
+      if (isDirty()) throw new Error("Save or discard your changes before renaming this note.");
+      const source = { path: current.path, name: current.name };
+      const wasEditing = editingNote;
+      const prompt = askName("Rename note", "Note name", "Enter a new name (extension optional).");
+      ui["name-input"].value = source.name.replace(/\.md$/i, "");
+      ui["name-input"].select();
+      const input = await prompt;
+      if (input === null) return;
+      const name = /\.md$/i.test(input) ? input : input + ".md";
+      if (!validName(name) || !input || input === "." || input === "..") throw new Error("Enter a valid Windows file name.");
+      if (name === source.name) return;
+      if (!await unchanged(current)) throw new Error("The file changed outside the app. Reopen and review it before renaming it.");
+      const original = await current.handle.getFile();
+      if (await original.text() !== savedText || original.lastModified !== current.modified) {
+        throw new Error("The file changed outside the app. Reopen and review it before renaming it.");
+      }
+      const folder = folders.get(source.path);
+      if (!folder) throw new Error("The note's section is unavailable. Refresh and try again.");
+      const caseOnly = source.name.toLocaleLowerCase() === name.toLocaleLowerCase();
+      const copyName = caseOnly ? ".workplace-notes-rename-" + crypto.randomUUID() + ".tmp" : name;
+      await ensureAbsent(folder, copyName, "file");
+      const copy = await folder.getFileHandle(copyName, { create: true });
+      try {
+        await writeFile(copy, original);
+        if (!await sameFileContents(await copy.getFile(), original)) throw new Error("The copy could not be verified.");
+        if (!await sameFileContents(await current.handle.getFile(), original)) throw new Error("The original changed during the rename.");
+        await folder.removeEntry(source.name);
+      } catch (error) {
+        throw new Error(errorText(error) + " Check the original and the copy named " + copyName + " before retrying.");
+      }
+      if (caseOnly) {
+        try {
+          await ensureAbsent(folder, name, "file");
+          const renamed = await folder.getFileHandle(name, { create: true });
+          await writeFile(renamed, original);
+          if (!await sameFileContents(await renamed.getFile(), original)) throw new Error("The renamed file could not be verified.");
+          await folder.removeEntry(copyName);
+        } catch (error) {
+          clearEditor();
+          showView("home");
+          throw new Error("The original name was removed, but the rename could not be completed: " + errorText(error) +
+            ". Check " + name + " and the recovery copy " + copyName + " in the same section.");
+        }
+      }
+      const destination = { path: source.path, name };
+      const warnings = await updateNoteReferences(source, destination, "renamed");
+      clearEditor();
+      try {
+        await refresh();
+        warnings.push(...await updateRenamedNoteLinks(source, destination));
+        await refresh();
+        const renamed = notes.find(note => note.path === destination.path && note.name === destination.name);
+        if (!renamed) throw new Error("The renamed note was not found.");
+        await openNote(renamed, wasEditing);
+      } catch (error) {
+        throw new Error("The note was renamed, but could not be reopened: " + errorText(error) +
+          (warnings.length ? " " + warnings.join(" ") : ""));
+      }
+      message("Note renamed to " + name + "." + (warnings.length ? " " + warnings.join(" ") : ""), Boolean(warnings.length));
+    }));
+
     ui.move.addEventListener("click", () => run(async () => {
       if (ui.destination.value === trashDestination) {
         await trashNote(current);
@@ -4787,49 +4962,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       } catch (error) {
         throw new Error(errorText(error) + " The original was not intentionally removed; a copy may exist in the destination. Check both sections before retrying.");
       }
-      let groupWarning = "";
-      if (homeGroupProblem) {
-        groupWarning = "Home groups could not be updated because their file could not be loaded.";
-      } else if (homeGroups.some(group => group.notes.some(note => note.path === sourcePath && note.name === name))) {
-        const updated = homeGroups.map(group => {
-          const seen = new Set();
-          const references = group.notes
-            .map(note => note.path === sourcePath && note.name === name ? { path: destinationPath, name } : note)
-            .filter(note => {
-              const reference = noteReference(note);
-              if (seen.has(reference)) return false;
-              seen.add(reference);
-              return true;
-            });
-          return { ...group, notes: references };
-        });
-        try {
-          await saveHomeGroups(updated);
-        } catch (error) {
-          groupWarning = "Home groups could not be updated: " + errorText(error) + ". Edit affected groups to select the moved note.";
-        }
-      }
-      let topicWarning = "";
-      if (topicProblem) {
-        topicWarning = "Views and timelines could not be updated because their file could not be loaded.";
-      } else {
-        const matches = note => note && note.path === sourcePath && note.name === name;
-        const affected = topicViews.some(view => view.groups.some(group => group.notes.some(matches))) ||
-          topicTimelines.some(timeline => timeline.events.some(event => matches(event.note)));
-        if (affected) {
-          const replace = note => matches(note) ? { path: destinationPath, name } : note;
-          const views = topicViews.map(view => ({ ...view, groups: view.groups.map(group => {
-            const unique = new Map(group.notes.map(note => replace(note)).map(note => [noteReference(note), note]));
-            return { ...group, notes: [...unique.values()] };
-          }) }));
-          const timelines = topicTimelines.map(timeline => ({ ...timeline, events: timeline.events.map(event => ({ ...event, note: replace(event.note) })) }));
-          try {
-            await saveTopicData(views, timelines);
-          } catch (error) {
-            topicWarning = "Views and timelines could not be updated: " + errorText(error) + ". Edit affected groups and events to select the moved note.";
-          }
-        }
-      }
+      const warnings = await updateNoteReferences({ path: sourcePath, name }, { path: destinationPath, name }, "moved");
       clearEditor();
       try {
         await refresh();
@@ -4839,8 +4972,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       } catch (error) {
         throw new Error("The note was moved, but could not be reopened: " + errorText(error));
       }
-      message("Note moved to " + sectionName(destinationPath) + "." + (groupWarning ? " " + groupWarning : "") +
-        (topicWarning ? " " + topicWarning : ""), Boolean(groupWarning || topicWarning));
+      message("Note moved to " + sectionName(destinationPath) + "." + (warnings.length ? " " + warnings.join(" ") : ""), Boolean(warnings.length));
     }));
 
     try {
