@@ -6,31 +6,42 @@ A private, local, single-user place to find and organize Markdown notes. No serv
 
 1. Save this folder somewhere you can keep it, such as your Documents folder. Do not put your notes inside this program folder.
 2. Double-click **Open Workplace Notes.cmd**. Use a current version of Microsoft Edge or Google Chrome. If it opens in another browser, open `index.html` in Edge or Chrome instead.
-3. Open **Settings** using the gear icon in the top-right corner, select **Choose notes folder**, choose `C:\work\_temp` for this temporary setup, and select **Save and close**. Windows may ask you to allow access. The browser does not allow the app to preselect this path.
-4. On the home page, choose **Start a new note** or select a recent note to continue editing. You can also add existing `.md` files to the chosen folder using File Explorer or your approved Copilot workflow. Select the **Refresh** icon in the sidebar to see external changes.
+3. Open **Settings** using the gear icon in the top-right corner, select **...** beside the current folder, choose `C:\work\_temp` for this temporary setup, and select **Save and close**. Windows may ask you to allow access. The browser does not allow the app to preselect this path.
+4. On the home page, choose **Add Note** or select a recent note to read it. You can also add existing `.md` files to the chosen folder using File Explorer or your approved Copilot workflow. Select the **Refresh** icon in the sidebar to update the list without closing your current note or losing edits. Reopen a note to see changes made to it outside the app.
 
 To add a Copilot summary, save it as a Markdown (`.md`) file in your notes
 folder or one of its section subfolders, then select **Refresh**. If Copilot
 cannot save there directly, save the file elsewhere and copy it into the folder
 using File Explorer.
 
-To import an existing Markdown note, open a note and drag one `.md` file onto
-its editor. Choose a destination section and select **Import note**. The app
-copies and opens it as a separate note, leaves the original unchanged, and does
-not overwrite an existing note. Unsaved changes in the open note are protected.
+To import an existing Markdown note, open a note, select **Edit note**, and drag
+one `.md` file onto its editor. Choose a destination section and select **Import note**. The app
+copies it as a separate note, leaves the original unchanged, and does not
+overwrite an existing note. If the open note has unsaved changes, choose
+whether to discard them and open the imported note or keep editing. If you
+keep editing, the imported note remains in the selected section.
 Separately linked pictures or other files are not imported. To add pictures to
 an open note, continue to drop them onto the editor or use **Add picture**.
 
-The home page shows up to eight notes, ordered by when their files were last changed. The sidebar groups notes by section; select the folder-plus icon to add a section, select a section heading to expand or collapse it, and select a note to open it. Select the **Home** icon to return to the home page. Sections are folders, including existing nested folders. When creating a note, choose its section; **Home** is the notes folder itself and the default when starting from the home page. Select the search icon to open or close search and section filters. Filters remain active when closed; the icon is highlighted while open or filtering. Search checks file names, section names, note contents, tags, and source fields. To move a note, open it, choose a destination under **Move to**, and select **Move**. The note stays open in its new section. Notes are edited as Markdown text with a formatted preview.
+The home page shows up to eight notes, ordered by when their files were last changed. The sidebar groups notes by section; select the folder-plus icon to add a section, select a section heading to expand or collapse it, and select a note to open it. Select the **Home** icon to return to the home page. Sections are folders, including existing nested folders. When creating a note, choose its section; **Home** is the notes folder itself and the default when starting from the home page. Select the search icon to open or close search and section filters. Filters remain active when closed; the icon is highlighted while open or filtering. Search checks file names, section names, note contents, tags, and source fields. Existing notes open in a read-only view. Select **Edit note** to change the Markdown text, metadata, or pictures, then save changes and select **Preview** to return to reading. Preview does not save changes; it asks before discarding unsaved changes. New notes open in the editor. To move a note, select **Edit note**, choose a destination under **Move to**, and select **Move**. The note stays open in its new section.
 
-Use the formatting toolbar above Note text for H1, H2, and H3 headings, bold, italic, lists,
-and web links. Select text first to format it; list and heading buttons apply
+While editing, select **Save** or press **Ctrl+S** to save changes.
+
+Use the formatting toolbar above Note text for H1, H2, and H3 headings, bold, italic, underline, lists,
+and links. Select text first to format it; list and heading buttons apply
 to the selected lines. Web links are displayed but are not clickable in the
-preview. Expand **Source information** to choose Email, Chat, or Meeting, or
+preview. Underline uses `<u>` tags, which may display differently in other Markdown viewers.
+In Note details, choose Email, Chat, or Meeting under **Source**, or
 choose Other and type a source. Select a chosen icon again to clear it. Add
 optional details such as the sender, date, or subject. Save the note to keep them.
+On a narrow screen, scroll Note details sideways to see all its fields.
 Source fields are stored in the note's metadata; older versions of the app may
 show that metadata as text rather than recognizing the fields.
+Use **Insert link** in the toolbar, then choose **Website link** or **Existing
+note**. You can switch between them without losing what you entered. For an
+existing note, search by name or section and select a result.
+Link text is required for a web address; a note link uses the note's name when
+link text is blank.
 
 On Home, drag a section's grip onto another section to reorder Favorites,
 Follow-ups, Recent notes, and your groups. Drop a section into a column to move
@@ -87,17 +98,21 @@ the parent section under **Create in**. Choose **Home** for a top-level
 section. The app shows nested sections by their folder paths.
 
 To add a picture, open a note and drop a picture file onto the editor, or select
-**Add picture**. Select **Save changes** to keep it. Pictures appear below the
-note text; use **Remove picture** and save to remove one. PNG, JPEG, GIF, WebP,
+the **Add picture** icon on the formatting toolbar. Select **Save** to keep it. Pictures appear below the
+note text; select the **X** on a picture and save to remove it. PNG, JPEG, GIF, WebP,
 BMP, and AVIF are supported, up to 10 MB per picture and 20 MB per note.
+To change a picture's description, edit `Picture` in `![Picture][picture-1]`
+in the note text, leaving the picture reference unchanged.
 Pictures added this way are embedded in the Markdown file, so they move with
 the note and are deleted with it when Trash is cleaned. Embedded pictures make
 the file larger; some other Markdown viewers may not display them. Pictures
 already linked as separate files are not displayed or moved by the app.
 
 To delete a note, hover over it in the sidebar and select its trash icon (on a
-touch screen, the icon is always visible). Confirm to move the note to the
-collapsed **Trash** section. Expand Trash and select **Restore** to return a
+touch screen, the icon is always visible). Or, while editing a note, choose
+**Trash (deleted notes)** under **Move to** and select **Move**. Confirm to move the note to the
+collapsed **Trash** section. If you have unsaved edits, you can keep editing
+instead of discarding them. Expand Trash and select **Restore** to return a
 note to its original section, provided that section exists and no file with
 the same name is there. Hover over **Restore** to see the destination section.
 
@@ -151,7 +166,7 @@ To stop it opening automatically, open `shell:startup` and remove only the **Wor
 ## Troubleshooting
 
 - **The folder button is unavailable:** use a current Edge or Chrome and check whether your organization permits local folder access.
-- **Changes do not appear:** select **Refresh**. Save or discard your current edits first.
-- **A save or move reports an external change:** copy any unsaved text somewhere safe, refresh, and review the current file before retrying.
+- **Changes do not appear:** select **Refresh** to update the list, then reopen the note to see its latest contents.
+- **A save or move reports an external change:** copy any unsaved text somewhere safe, refresh, and reopen the note to review the current file before retrying.
 - **A move reports that both copies may exist:** check both sections in File Explorer. The app does not overwrite an existing destination.
 - **Access is denied:** check Windows permissions and your organization's policies. Choose a folder you are allowed to edit.

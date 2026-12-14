@@ -161,6 +161,7 @@
     .home-panel-controls .home-drag { cursor: grab; }
     .home-panel-controls .home-drag:active { cursor: grabbing; }
     .home-drop-target { outline: 2px dashed var(--accent); outline-offset: -4px; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
     .recent p, .favorites p, .followups p, .home-group p { color: var(--muted); line-height: 1.5; }
     .home-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     #recent-list { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
@@ -195,6 +196,9 @@
     .hint { color: var(--muted); font-size: .87rem; }
     #browser { container-type: inline-size; }
     .editor-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px 16px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--divider); }
+    .editor-heading .actions { margin: 0; }
+    #save { display: inline-flex; align-items: center; gap: 6px; }
+    #save svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .editor-identity { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; min-width: 0; }
     #editor-title { margin: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
     #path { color: var(--muted); font-size: .88rem; margin: 0; overflow-wrap: anywhere; }
@@ -202,32 +206,47 @@
     #modified-date { display: inline; margin-left: 4px; color: var(--text); font-weight: 600; }
     textarea { width: 100%; min-height: 12rem; height: min(40vh, 32rem); resize: vertical; font-family: Consolas, monospace; line-height: 1.45; }
     .actions { margin-top: 10px; }
-    .picture-help { margin: 8px 0 0; }
-    #pictures { display: flex; flex-wrap: wrap; gap: 12px; overflow-y: auto; max-height: 12rem; margin-top: 10px; }
-    .picture { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-    .picture img { max-width: 180px; max-height: 120px; object-fit: contain; }
-    .note-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--divider); }
-    .note-tools .tags-field { flex: 1; min-width: 180px; }
+    #pictures { display: flex; grid-column: 1 / -1; flex-wrap: wrap; gap: 12px; overflow-y: auto; max-height: 12rem; }
+    #pictures:empty { display: none; }
+    .picture { position: relative; display: inline-flex; align-items: flex-start; min-width: 32px; min-height: 32px; }
+    .picture img { display: block; max-width: 180px; max-height: 120px; object-fit: contain; }
+    .picture-remove { position: absolute; top: 4px; right: 4px; display: inline-flex; align-items: center; justify-content: center; width: 26px; min-height: 26px; padding: 0; background: var(--surface); }
+    .picture-remove svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+    .note-tools { display: grid; grid-template-columns: 190px 340px minmax(540px, 1fr); align-items: end; gap: 8px 12px; flex-shrink: 0; overflow-x: auto; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--divider); }
+    .note-tools:has(#source-other-field:not([hidden])) { grid-template-columns: 190px 340px minmax(700px, 1fr); }
+    .note-tools h3 { grid-column: 1 / -1; margin: 0; font-size: .95rem; }
+    .note-tool-field { min-width: 0; }
+    label[for="tags"] { white-space: nowrap; }
+    .note-tool-pair { display: flex; gap: 6px; align-items: center; }
+    .note-tool-pair input { flex: 1 1 0; min-width: 140px; }
+    .note-tool-pair button { flex: none; }
     .note-tools input, .note-tools select { width: 100%; }
+    .editor-actions { align-items: center; gap: 10px; margin: 0; }
+    #dirty { margin-left: 10px; font-weight: normal; }
     #favorite { align-self: start; }
     #favorite[aria-pressed="true"] { background: var(--selected); }
     .editor-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
     .editor-pane, .preview-pane { min-width: 0; display: flex; flex-direction: column; }
+    #browser.reading .editor-layout { grid-template-columns: minmax(0, 1fr); }
+    #browser.reading .editor-pane, #browser.reading .note-tools,
+    #browser.reading #pictures, #browser.reading .editor-actions, #browser.reading .move,
+    #browser.reading #favorite, #browser.reading #save { display: none; }
+    #browser.reading #preview { border: 0; padding: 0; }
+    .note-summary { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 14px; color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
+    .note-summary span { min-width: 0; }
     .format-toolbar { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
     .format-toolbar button { display: inline-flex; align-items: center; justify-content: center; width: 32px; min-height: 30px; padding: 4px; }
     .format-toolbar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .format-toolbar svg circle { fill: currentColor; stroke: none; }
-    .source-fields { flex-basis: 100%; }
-    .source-fields summary { cursor: pointer; color: var(--muted); font-size: .88rem; font-weight: 600; }
-    .source-inputs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .source-choice-field { flex: 0 1 auto; min-width: 0; max-width: 100%; }
-    .source-details-field { flex: 1 1 200px; min-width: 160px; max-width: 320px; }
+    .source-controls { display: flex; align-items: end; gap: 8px; min-width: 0; padding: 8px; border: 1px solid var(--border); border-radius: 8px; }
+    .source-choice-field { flex: none; }
+    .source-details-field { flex: 1 0 160px; min-width: 0; }
     .source-type-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .source-types { display: flex; flex-wrap: wrap; gap: 4px; }
     .source-types button { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; }
     .source-types button[aria-pressed="true"] { background: var(--selected); border-color: var(--accent); }
     .source-types svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    #source-other-field { flex: 0 1 150px; min-width: 120px; }
+    #source-other-field { flex: 0 0 150px; }
     .preview-label { font-size: .88rem; font-weight: 600; margin-bottom: 5px; }
     #preview { min-height: 12rem; height: min(40vh, 32rem); overflow: auto; padding: 12px; border: 1px solid var(--input-border); border-radius: 8px; overflow-wrap: anywhere; }
     #preview > :first-child { margin-top: 0; }
@@ -251,6 +270,14 @@
     .group-note-options { max-height: 45vh; overflow-y: auto; }
     .group-note-option { display: flex; align-items: center; gap: 8px; margin: 6px 0; overflow-wrap: anywhere; }
     .group-note-option input { min-height: 0; flex: none; }
+    #link-note-results { list-style: none; margin: 10px 0 0; padding: 0; max-height: 132px; overflow-y: auto; }
+    #link-note-results button { display: flex; align-items: baseline; gap: 12px; width: 100%; margin-top: 6px; text-align: left; }
+    #link-note-results button span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #link-note-results small { flex: 0 1 auto; min-width: 0; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); text-align: right; }
+    #link-note-results button[aria-pressed="true"] { background: var(--selected); border-color: var(--accent); }
+    .link-destination-choice { display: flex; gap: 8px; padding: 5px; margin: -5px -5px 8px; }
+    .link-destination-choice button { flex: 1; min-width: 0; }
+    .link-destination-choice button[aria-pressed="true"] { background: var(--selected); border-color: var(--accent); font-weight: 600; }
     #follow-up-list { max-height: 17.5rem; }
     #follow-up-list li { display: flex; gap: 6px; height: 4rem; margin-top: .375rem; }
     #follow-up-list .follow-up-open { flex: 1; min-width: 0; text-align: left; }
@@ -263,7 +290,7 @@
     .follow-up-status.upcoming { color: var(--muted); }
     #note-tooltip { position: fixed; z-index: 20; width: min(300px, calc(100vw - 24px)); max-height: min(180px, calc(100vh - 24px)); overflow: hidden; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); box-shadow: 0 8px 24px #17243b35; font-size: .85rem; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; pointer-events: none; }
     #drop-hint { position: fixed; z-index: 14; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(440px, calc(100% - 32px)); padding: 12px 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); box-shadow: 0 8px 24px #17243b35; text-align: center; pointer-events: none; }
-    .move { margin-top: 20px; border-top: 1px solid var(--divider); padding-top: 14px; }
+    .move { margin-top: 12px; border-top: 1px solid var(--divider); padding-top: 10px; }
     .move select { min-width: 200px; max-width: 100%; }
     .message-toast { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--notice); box-shadow: 0 8px 24px #17243b35; }
     .message-toast.error { background: var(--error-bg); color: var(--error-text); }
@@ -273,6 +300,10 @@
     #message-toast { position: fixed; z-index: 15; top: 76px; left: 50%; transform: translateX(-50%); width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 100px); overflow-y: auto; }
     #settings-toast { position: absolute; z-index: 2; top: 48px; left: 50%; transform: translateX(-50%); width: min(440px, calc(100% - 32px)); max-height: calc(100% - 96px); overflow-y: auto; }
     dialog { width: min(440px, calc(100% - 32px)); border: 1px solid var(--border); border-radius: 14px; padding: 0; color: var(--text); background: var(--surface); box-shadow: 0 18px 55px #17243b40; }
+    #format-link-dialog { height: min(560px, calc(100vh - 32px)); overflow: hidden; }
+    #format-link-dialog form { display: flex; flex-direction: column; height: 100%; }
+    #format-link-description { margin-bottom: 12px; }
+    .format-link-body { flex: 1; min-height: 0; overflow-y: auto; padding: 6px; scroll-padding: 6px; }
     #settings-dialog { width: min(560px, calc(100% - 32px)); max-height: calc(100vh - 32px); }
     #settings-dialog form { display: flex; flex-direction: column; max-height: calc(100vh - 34px); padding: 16px; }
     .settings-content { min-height: 0; overflow-y: auto; padding: 6px; scroll-padding: 6px; }
@@ -294,8 +325,10 @@
     #home-group-dialog .dialog-actions { flex-wrap: wrap; }
     .dialog-section { margin-top: 16px; }
     .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
-    .folder-setting { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .folder-setting p { flex: 1; min-width: 120px; margin: 0; overflow-wrap: anywhere; }
+    .folder-setting { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+    .folder-setting p { flex: 1 1 auto; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+    .folder-setting button { flex: none; min-height: 30px; padding: 4px 7px; font-size: .75rem; }
+    .folder-setting-label { font-size: .88rem; font-weight: 600; }
     .label-row { position: relative; display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
     .label-row label { margin: 0; }
     .tooltip-anchor { display: inline-flex; }
@@ -303,6 +336,9 @@
     .tooltip { display: none; position: absolute; z-index: 1; bottom: 26px; left: 0; width: min(260px, 100%); padding: 10px; border-radius: 5px; background: var(--header); color: white; font-size: .85rem; line-height: 1.4; }
     .settings-row .tooltip { width: min(260px, calc(100vw - 80px)); }
     .tooltip-trigger:hover + .tooltip, .tooltip-trigger:focus + .tooltip { display: block; }
+    .picture-action { position: relative; display: inline-flex; }
+    .picture-action .tooltip { bottom: calc(100% + 6px); left: 0; width: min(340px, calc(100vw - 80px)); }
+    .picture-action:hover .tooltip, .picture-action:focus-within .tooltip { display: block; }
     @media (max-width: 1100px) {
       .home-layout { grid-template-columns: 1fr; gap: 16px; }
       .home-layout.three-columns { grid-template-columns: 1fr; grid-template-rows: none; }
@@ -310,10 +346,10 @@
     }
     @container (max-width: 520px) {
       .editor-heading { grid-template-columns: minmax(0, 1fr) auto; }
-      #favorite { grid-column: 2; grid-row: 1; }
+      .editor-heading .actions { grid-column: 2; grid-row: 1; }
       #file-dates { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
     }
-    @media (min-width: 701px) and (min-height: 740px), (min-width: 1101px) and (min-height: 650px) {
+    @media (min-width: 701px) {
       body { height: 100vh; display: flex; flex-direction: column; }
       .workspace { flex: 1; min-height: 0; }
       main { min-height: 0; display: flex; flex-direction: column; }
@@ -323,7 +359,7 @@
       .home-primary { min-height: max-content; }
       #browser { height: 100%; overflow-y: auto; }
       #list, #recent-list { flex: 1; min-height: 0; max-height: none; overflow-y: auto; }
-      .editor-layout { flex: 1 0 10rem; min-height: 10rem; grid-template-rows: minmax(0, 1fr); }
+      .editor-layout { flex: 1 0 15rem; min-height: 15rem; grid-template-rows: minmax(0, 1fr); }
       .editor-pane, .preview-pane { min-height: 0; }
       #content, #preview { flex: 1; min-height: 0; height: 0; }
     }
@@ -373,12 +409,13 @@
     <main>
       <p class="location" id="location">Temporary setup: open Settings and choose C:\work\_temp as your notes folder. Your browser will ask for access.</p>
       <div id="message-toast" class="message-toast" hidden><p id="message" role="status" aria-live="polite"></p><button id="dismiss-message" type="button" aria-label="Dismiss message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+      <p id="home-move-status" class="visually-hidden" role="status" aria-live="polite"></p>
       <div class="content-column">
         <div id="home" class="home-layout">
           <div class="home-primary home-column" data-home-column="0">
             <section class="panel welcome">
               <div class="home-actions">
-                <button id="start-note" class="primary" disabled>Start a new note</button>
+                <button id="start-note" class="primary" disabled>Add Note</button>
                 <button id="add-home-group" type="button" disabled>Add Group</button>
                 <button id="reconnect" type="button" class="primary" hidden>Reconnect notes folder</button>
               </div>
@@ -423,15 +460,20 @@
           </div>
           <div class="home-tertiary home-column" data-home-column="2" hidden></div>
         </div>
-        <section id="browser" class="panel" aria-label="Note editor" hidden>
+        <section id="browser" class="panel reading" aria-label="Note" hidden>
           <div class="editor-heading">
             <div class="editor-identity">
               <h2 id="editor-title">Select a note</h2>
               <p id="path">Choose a note to read or edit its Markdown.</p>
             </div>
             <p id="file-dates" class="hint" hidden>Last modified <time id="modified-date"></time></p>
-            <button id="favorite" type="button" aria-pressed="false" disabled>☆ Favorite</button>
+            <div class="actions">
+              <button id="favorite" type="button" aria-pressed="false" disabled>☆ Favorite</button>
+              <button id="edit-note" type="button">Edit note</button>
+              <button id="save" class="primary" title="Save (Ctrl+S)" aria-keyshortcuts="Control+S" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3zM7 3v6h9V3M7 21v-8h10v8"/></svg>Save</button>
+            </div>
           </div>
+          <div id="note-summary" class="note-summary" aria-label="Note information" hidden></div>
           <div class="editor-layout">
             <div class="editor-pane">
               <label for="content">Note text</label>
@@ -441,43 +483,44 @@
                 <button type="button" data-format="heading" data-level="3" title="Heading 3" aria-label="Heading 3" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M13 4v16M4 12h9M17 9h4l-2 3a2 2 0 0 1 0 4h-2"/></svg></button>
                 <button type="button" data-format="bold" title="Bold" aria-label="Bold" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h5a4 4 0 0 1 0 8H7zM7 12h6a4 4 0 0 1 0 8H7z"/></svg></button>
                 <button type="button" data-format="italic" title="Italic" aria-label="Italic" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4h9M5 20h9M15 4 9 20"/></svg></button>
+                <button type="button" data-format="underline" title="Underline" aria-label="Underline" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v7a6 6 0 0 0 12 0V4M4 20h16"/></svg></button>
                 <button type="button" data-format="bullets" title="Bulleted list" aria-label="Bulleted list" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="4" cy="6" r="1.5"/><circle cx="4" cy="12" r="1.5"/><circle cx="4" cy="18" r="1.5"/><path d="M9 6h11M9 12h11M9 18h11"/></svg></button>
                 <button type="button" data-format="numbered" title="Numbered list" aria-label="Numbered list" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2v5M3 10h4M3 15c0-2 4-2 4 0 0 1-1 2-4 4h4M10 7h11M10 17h11"/></svg></button>
-                <button type="button" data-format="link" title="Insert web link" aria-label="Insert web link" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></button>
+                <button type="button" data-format="link" title="Insert link" aria-label="Insert link" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></button>
+                <span class="picture-action">
+                  <button id="add-picture" type="button" aria-label="Add picture" aria-describedby="picture-help" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 3-4 5 6"/></svg></button>
+                  <span id="picture-help" class="tooltip" role="tooltip">Choose pictures to add to this note. Save to keep them.</span>
+                </span>
               </div>
               <textarea id="content" disabled spellcheck="true"></textarea>
             </div>
             <div class="preview-pane"><div class="preview-label" id="preview-label">Preview</div><div id="preview" role="region" aria-labelledby="preview-label" tabindex="0"></div></div>
           </div>
-          <div class="note-tools">
-            <div class="tags-field"><label for="tags">Tags (separate with commas)</label><input id="tags" type="text" disabled></div>
-            <div><label for="follow-up-date">Follow-up date</label><input id="follow-up-date" type="date" min="0001-01-01" max="9999-12-31" disabled></div>
-            <button id="follow-up-complete" type="button" aria-pressed="false" disabled>Mark complete</button>
-            <div><label for="link-note">Link to a note</label><select id="link-note" disabled></select></div>
-            <button id="insert-link" type="button" disabled>Insert link</button>
-            <details id="source-fields" class="source-fields">
-              <summary>Source information</summary>
-              <div class="source-inputs">
-                <div class="source-choice-field">
-                  <label id="source-type-label">Source</label>
-                  <div class="source-type-line">
-                    <div class="source-types" role="group" aria-labelledby="source-type-label">
-                      <button type="button" data-source-type="Email" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>Email</button>
-                      <button type="button" data-source-type="Chat" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Chat</button>
-                      <button type="button" data-source-type="Meeting" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6M18 13a5 5 0 0 1 3 5v1"/></svg>Meeting</button>
-                      <button type="button" data-source-type="Other" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM8 12h.01M12 12h.01M16 12h.01"/></svg>Other</button>
-                    </div>
-                    <div id="source-other-field" hidden><input id="source" type="text" aria-label="Other source" placeholder="Other source" disabled></div>
+          <div class="note-tools" role="region" aria-label="Note details" tabindex="0">
+            <h3>Note details <span id="dirty" class="hint"></span></h3>
+            <div class="note-tool-field"><label for="tags">Tags (separate with commas)</label><input id="tags" type="text" disabled></div>
+            <div class="note-tool-field">
+              <label for="follow-up-date">Follow-up date</label>
+              <div class="note-tool-pair"><input id="follow-up-date" type="date" min="0001-01-01" max="9999-12-31" disabled><button id="follow-up-complete" type="button" aria-label="Mark follow-up complete" aria-pressed="false" disabled>Mark complete</button></div>
+            </div>
+            <div class="source-controls">
+              <div class="source-choice-field">
+                <label id="source-type-label">Source</label>
+                <div class="source-type-line">
+                  <div class="source-types" role="group" aria-labelledby="source-type-label">
+                    <button type="button" data-source-type="Email" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>Email</button>
+                    <button type="button" data-source-type="Chat" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Chat</button>
+                    <button type="button" data-source-type="Meeting" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6M18 13a5 5 0 0 1 3 5v1"/></svg>Meeting</button>
+                    <button type="button" data-source-type="Other" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM8 12h.01M12 12h.01M16 12h.01"/></svg>Other</button>
                   </div>
                 </div>
-                <div class="source-details-field"><label for="source-details">Source details</label><input id="source-details" type="text" placeholder="Sender, date, subject or reference" disabled></div>
               </div>
-            </details>
+              <div class="source-details-field"><label for="source-details">Source details</label><input id="source-details" type="text" placeholder="Sender, date, subject or reference" disabled></div>
+              <div id="source-other-field" hidden><input id="source" type="text" aria-label="Other source" placeholder="Other source" disabled></div>
+            </div>
+            <div id="pictures" aria-label="Pictures in this note"></div>
+            <input id="picture-files" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp,image/avif" multiple hidden>
           </div>
-          <p class="hint picture-help">Drop a Markdown note here to import it, or drop pictures here or choose Add picture. Save your changes to keep pictures.</p>
-          <div id="pictures" aria-label="Pictures in this note"></div>
-          <input id="picture-files" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp,image/avif" multiple hidden>
-          <div class="actions"><button id="save" class="primary" disabled>Save changes</button><button id="add-picture" type="button" disabled>Add picture</button><span id="dirty" class="hint"></span></div>
           <div class="move"><div><label for="destination">Move to</label><select id="destination" disabled></select></div><button id="move" disabled>Move</button></div>
         </section>
       </div>
@@ -487,10 +530,26 @@
   <div id="drop-hint" hidden>Drop a Markdown note or picture onto an open note's editor.</div>
   <dialog id="format-link-dialog" aria-labelledby="format-link-title">
     <form method="dialog">
-      <h2 id="format-link-title">Insert web link</h2>
-      <div class="field"><label for="format-link-text">Link text</label><input id="format-link-text" type="text" required></div>
-      <div class="field"><label for="format-link-url">Web address</label><input id="format-link-url" type="url" placeholder="https://example.com" required></div>
-      <div class="dialog-actions"><button type="submit" value="cancel" formnovalidate>Cancel</button><button type="submit" value="confirm" class="primary">Insert link</button></div>
+      <h2 id="format-link-title">Insert link</h2>
+      <p id="format-link-description">Choose a website link or an existing note.</p>
+      <div id="link-destination-choice" class="link-destination-choice" role="group" aria-label="Link type">
+        <button id="choose-website-link" type="button" aria-pressed="false">Website link</button>
+        <button id="choose-existing-note" type="button" aria-pressed="false">Existing note</button>
+      </div>
+      <div class="format-link-body">
+        <div id="format-link-fields" hidden>
+          <div class="field"><label for="format-link-text">Link text</label><input id="format-link-text" type="text" placeholder="Enter link text"></div>
+          <div id="format-web-fields" class="field"><label for="format-link-url">Web address</label><input id="format-link-url" type="url" placeholder="https://example.com"></div>
+          <div id="format-note-fields" hidden>
+            <label for="link-note-search">Search notes</label>
+            <input id="link-note-search" type="search" placeholder="Search name or section" autocomplete="off">
+            <p id="link-note-empty" class="hint" hidden>No matching notes.</p>
+            <ul id="link-note-results"></ul>
+            <p id="link-note-selected" class="visually-hidden" role="status">No note selected.</p>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-actions"><button type="submit" value="cancel" formnovalidate>Cancel</button><button id="insert-link" type="submit" value="confirm" class="primary" hidden disabled>Insert link</button></div>
     </form>
   </dialog>
   <dialog id="settings-dialog" aria-labelledby="settings-title">
@@ -500,9 +559,12 @@
       <div class="settings-content">
         <section class="settings-section">
           <h3>Notes folder</h3>
-          <div class="folder-setting">
-            <p id="current-folder"></p>
-            <button id="choose" type="button" class="primary">Choose notes folder</button>
+          <div class="settings-row">
+            <span id="current-folder-label" class="folder-setting-label">Current folder</span>
+            <div class="folder-setting">
+              <p id="current-folder" aria-live="polite"></p>
+              <button id="choose" type="button" class="primary" aria-label="Choose notes folder" title="Choose notes folder" aria-describedby="current-folder">...</button>
+            </div>
           </div>
         </section>
         <section class="settings-section">
@@ -714,7 +776,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     "use strict";
     const $ = id => document.getElementById(id);
     const ui = Object.fromEntries(["choose", "home-nav", "refresh", "settings", "settings-dialog", "settings-message", "settings-close", "current-folder", "theme", "retention", "new-section", "location", "message", "home", "browser", "start-note", "reconnect", "recent-empty", "recent-list", "filter-toggle", "filter-panel", "search", "section", "list", "editor-title", "path", "file-dates", "modified-date", "content", "pictures", "picture-files", "add-picture", "save", "dirty", "destination", "move", "name-dialog", "name-title", "name-description", "name-label", "name-input", "name-section-field", "name-section-label", "name-section", "name-cancel", "discard-dialog", "trash-dialog", "trash-description"].map(id => [id, $(id)]));
-    Object.assign(ui, Object.fromEntries(["sidebar-toggle", "notes-sidebar", "sidebar-resizer", "note-tooltip", "drop-hint", "import-dialog", "import-description", "import-section", "message-toast", "dismiss-message", "settings-toast", "dismiss-settings-message", "tag-filter", "sort-notes", "favorites-empty", "favorites-list", "follow-up-heading", "follow-up-empty", "follow-up-list", "follow-up-date", "follow-up-complete", "tags", "favorite", "link-note", "insert-link", "preview", "template-field", "template", "app-settings", "check-updates"].map(id => [id, $(id)])));
+    Object.assign(ui, Object.fromEntries(["sidebar-toggle", "notes-sidebar", "sidebar-resizer", "note-tooltip", "drop-hint", "import-dialog", "import-description", "import-section", "message-toast", "dismiss-message", "settings-toast", "dismiss-settings-message", "tag-filter", "sort-notes", "favorites-empty", "favorites-list", "follow-up-heading", "follow-up-empty", "follow-up-list", "follow-up-date", "follow-up-complete", "tags", "favorite", "insert-link", "preview", "template-field", "template", "app-settings", "check-updates"].map(id => [id, $(id)])));
     const sortOptions = [
       { value: "name", label: "Name A–Z", shortLabel: "A–Z" },
       { value: "name-desc", label: "Name Z–A", shortLabel: "Z–A" },
@@ -722,6 +784,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       { value: "oldest", label: "Oldest modified first", shortLabel: "Oldest" }
     ];
     const trashFolderName = ".workplace-notes-trash";
+    const trashDestination = "/" + trashFolderName;
     const trashFormat = "workplace-notes-trash-v1";
     const trashEntryFormat = "workplace-notes-trash-entry-v1";
     const dayMilliseconds = 24 * 60 * 60 * 1000;
@@ -748,6 +811,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     let homeGroupProblem = "";
     const collapsedSections = new Set();
     let current = null;
+    let editingNote = false;
     let savedText = "";
     let savedEditorText = "";
     let pictures = new Map();
@@ -964,7 +1028,11 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         return;
       }
       const title = homePanels.get(key).querySelector("h2").textContent;
-      message(title + " moved" + (activeHomeLayout === "single" ? "" : " to column " + (homePanelColumn(key, destination) + 1)) + ".");
+      const currentColumn = homePanelColumn(key, destination);
+      const peers = homeOrder.filter((item, index) => homePanelColumn(item, index) === currentColumn);
+      $("home-move-status").textContent = title + " moved" +
+        (activeHomeLayout === "single" ? "" : " to column " + (currentColumn + 1)) +
+        ", position " + (peers.indexOf(key) + 1) + " of " + peers.length + ".";
     }
 
     try {
@@ -1272,7 +1340,8 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
 
     function setFollowUpComplete(completed) {
       ui["follow-up-complete"].setAttribute("aria-pressed", String(completed));
-      ui["follow-up-complete"].textContent = completed ? "Reopen follow-up" : "Mark complete";
+      ui["follow-up-complete"].textContent = completed ? "Reopen" : "Mark complete";
+      ui["follow-up-complete"].setAttribute("aria-label", completed ? "Reopen follow-up" : "Mark follow-up complete");
     }
 
     function validFollowUpDate(value) {
@@ -1328,6 +1397,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
 
     function updateControls() {
       const selected = current !== null;
+      const editable = selected && editingNote;
       for (const id of ["refresh", "new-section", "start-note", "search", "section", "tag-filter", "sort-notes"]) ui[id].disabled = !root || busy;
       $("add-home-group").disabled = !root || busy || Boolean(homeGroupProblem);
       for (const button of ui.home.querySelectorAll(".manage-home-group")) button.disabled = !root || busy || Boolean(homeGroupProblem);
@@ -1341,22 +1411,21 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       ui.theme.disabled = busy;
       homeLayoutSelect.disabled = busy;
       ui.retention.disabled = busy || !(settingsFolder || root) || Boolean(settingsTrashProblem);
-      ui.content.disabled = !selected || busy;
-      for (const button of document.querySelectorAll(".format-toolbar button")) button.disabled = !selected || busy;
-      $("source").disabled = !selected || busy;
-      $("source-details").disabled = !selected || busy;
-      for (const button of document.querySelectorAll("[data-source-type]")) button.disabled = !selected || busy;
-      ui.tags.disabled = !selected || busy;
-      ui.favorite.disabled = !selected || busy;
-      ui["follow-up-date"].disabled = !selected || busy;
-      ui["follow-up-complete"].disabled = !selected || busy || !ui["follow-up-date"].value;
-      ui["link-note"].disabled = !selected || busy || !notes.length;
-      ui["insert-link"].disabled = !selected || busy || !ui["link-note"].value;
-      ui["add-picture"].disabled = !selected || busy;
-      for (const button of ui.pictures.querySelectorAll("button")) button.disabled = !selected || busy;
-      ui.save.disabled = !selected || !isDirty() || busy;
-      ui.destination.disabled = !selected || busy;
-      ui.move.disabled = !selected || busy;
+      $("edit-note").disabled = !selected || busy;
+      ui.content.disabled = !editable || busy;
+      for (const button of document.querySelectorAll(".format-toolbar button")) button.disabled = !editable || busy;
+      $("source").disabled = !editable || busy;
+      $("source-details").disabled = !editable || busy;
+      for (const button of document.querySelectorAll("[data-source-type]")) button.disabled = !editable || busy;
+      ui.tags.disabled = !editable || busy;
+      ui.favorite.disabled = !editable || busy;
+      ui["follow-up-date"].disabled = !editable || busy;
+      ui["follow-up-complete"].disabled = !editable || busy || !ui["follow-up-date"].value;
+      ui["add-picture"].disabled = !editable || busy;
+      for (const button of ui.pictures.querySelectorAll("button")) button.disabled = !editable || busy;
+      ui.save.disabled = !editable || !isDirty() || busy;
+      ui.destination.disabled = !editable || busy;
+      ui.move.disabled = !editable || busy;
       ui.dirty.textContent = isDirty() ? "Unsaved changes" : "";
     }
 
@@ -1386,8 +1455,45 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       ui["home-nav"].setAttribute("aria-pressed", String(home));
     }
 
+    function setNoteEditing(editing) {
+      editingNote = editing;
+      ui.browser.classList.toggle("reading", !editing);
+      ui.browser.setAttribute("aria-label", editing ? "Note editor" : "Note");
+      $("edit-note").textContent = editing ? "Preview" : "Edit note";
+      $("preview-label").textContent = editing ? "Preview" : "Note";
+      const summary = $("note-summary");
+      summary.replaceChildren();
+      const details = [];
+      if (savedFavorite) details.push("Favorite");
+      if (savedTags.length) details.push("Tags: " + savedTags.join(", "));
+      if (savedFollowUp) details.push("Follow-up: " + savedFollowUp.date + (savedFollowUp.completed ? " (completed)" : ""));
+      if (savedSource) details.push("Source: " + [savedSource.name, savedSource.details].filter(Boolean).join(" - "));
+      for (const detail of details) {
+        const item = document.createElement("span");
+        item.textContent = detail;
+        summary.append(item);
+      }
+      summary.hidden = editing || !details.length;
+      updateControls();
+    }
+
+    $("edit-note").addEventListener("click", async () => {
+      const wasEditing = editingNote;
+      await run(async () => {
+        if (editingNote) {
+          if (!await canDiscard()) return;
+          await openNote(current);
+        } else {
+          setNoteEditing(true);
+        }
+      });
+      if (!wasEditing && editingNote) ui.content.focus();
+      else if (wasEditing && !editingNote) $("edit-note").focus();
+    });
+
     function clearEditor() {
       current = null;
+      editingNote = false;
       savedText = "";
       savedEditorText = "";
       pictures.clear();
@@ -1400,7 +1506,6 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       ui.tags.value = "";
       loadSource("");
       $("source-details").value = "";
-      $("source-fields").open = false;
       ui.favorite.setAttribute("aria-pressed", "false");
       ui.favorite.textContent = "☆ Favorite";
       ui["follow-up-date"].value = "";
@@ -1522,7 +1627,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       const source = ui.content.value + (definitions.length ? "\n\n" + definitions.join("\n") : "");
       const fragment = DOMPurify.sanitize(marked.parse(source), {
         RETURN_DOM_FRAGMENT: true,
-        ALLOWED_TAGS: ["p", "br", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "pre", "code", "ul", "ol", "li", "strong", "em", "del", "hr", "a", "img", "input", "table", "thead", "tbody", "tr", "th", "td"],
+        ALLOWED_TAGS: ["p", "br", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "pre", "code", "ul", "ol", "li", "strong", "em", "u", "del", "hr", "a", "img", "input", "table", "thead", "tbody", "tr", "th", "td"],
         ALLOWED_ATTR: ["href", "src", "alt", "title", "start", "type", "checked", "disabled"]
       });
       for (const input of fragment.querySelectorAll("input")) {
@@ -1573,8 +1678,10 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         image.src = data;
         const remove = document.createElement("button");
         remove.type = "button";
-        remove.textContent = "Remove picture";
+        remove.className = "picture-remove";
+        remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>';
         remove.setAttribute("aria-label", "Remove picture " + pictureNumber);
+        remove.title = "Remove picture";
         remove.disabled = busy;
         remove.addEventListener("click", () => {
           if (busy) return;
@@ -1904,6 +2011,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
 
     async function refresh() {
       const oldSection = ui.section.value;
+      const oldDestination = ui.destination.value;
       const foundFolders = new Map();
       const foundNotes = [];
       await scanFolder(root, "", foundFolders, foundNotes);
@@ -1932,20 +2040,20 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       $("home-group-error").textContent = homeGroupProblem;
       $("home-group-error").hidden = !homeGroupProblem;
       renderHomeGroups();
-      if (current) current = notes.find(note => note.path === current.path && note.name === current.name) || current;
       const paths = [...folders.keys()].sort((a, b) => a.localeCompare(b));
       ui.section.replaceChildren(option("*", "All sections"), ...paths.map(path => option(path, sectionName(path))));
-      ui.destination.replaceChildren(...paths.map(path => option(path, sectionName(path))));
+      ui.destination.replaceChildren(...paths.map(path => option(path, sectionName(path))),
+        document.createElement("hr"), option(trashDestination, "Trash (deleted notes)"));
       ui.section.value = oldSection === "*" || folders.has(oldSection) ? oldSection : "*";
-      if (current && folders.has(current.path)) ui.destination.value = current.path;
+      if (current && (folders.has(oldDestination) || oldDestination === trashDestination)) ui.destination.value = oldDestination;
+      else if (current && folders.has(current.path)) ui.destination.value = current.path;
       renderTagFilter();
-      renderNoteLinks();
       renderList();
       renderRecent();
       updateControls();
     }
 
-    async function openNote(note) {
+    async function openNote(note, editing = false) {
       const file = await note.handle.getFile();
       const text = await file.text();
       const parsed = parseNote(text);
@@ -1973,10 +2081,8 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       ui["follow-up-date"].value = parsed.followUp ? parsed.followUp.date : "";
       loadSource(parsed.source ? parsed.source.name : "");
       $("source-details").value = parsed.source ? parsed.source.details : "";
-      $("source-fields").open = Boolean(parsed.source);
       setFollowUpComplete(Boolean(parsed.followUp && parsed.followUp.completed));
       renderPictures();
-      renderNoteLinks();
       renderTagFilter();
       ui["editor-title"].textContent = note.name;
       ui.path.textContent = "Section: " + sectionName(note.path);
@@ -1990,6 +2096,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       collapsedSections.delete(note.path);
       renderList();
       renderRecent();
+      setNoteEditing(editing);
       showView("browser");
       message("Note opened.");
     }
@@ -2121,10 +2228,14 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     }
 
     async function completeFollowUp(note) {
-      if (current === note && isDirty()) throw new Error("Save or discard this note's changes before completing its follow-up.");
+      const isOpen = isCurrentNote(note);
+      if (isOpen && isDirty()) throw new Error("Save or discard this note's changes before completing its follow-up.");
       const original = await note.handle.getFile();
       const text = await original.text();
       if (text !== note.text) throw new Error("The note changed outside the app. Refresh before completing its follow-up.");
+      if (isOpen && (text !== savedText || original.lastModified !== current.modified)) {
+        throw new Error("The open note changed outside the app. Reopen and review it before completing its follow-up.");
+      }
       const parsed = parseNote(text);
       if (!parsed.followUp || parsed.followUp.completed || !parsed.footer) {
         throw new Error("The follow-up is no longer available. Refresh and try again.");
@@ -2144,18 +2255,24 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       await writeFile(note.handle, updatedText);
       note.text = updatedText;
       note.followUp = followUp;
-      if (current === note) {
+      if (isOpen) {
+        current.text = updatedText;
+        current.followUp = followUp;
         savedText = updatedText;
         savedFollowUp = followUp;
         metadataFooter = footer;
         setFollowUpComplete(true);
+        if (!editingNote) setNoteEditing(false);
       }
       let warning = "";
       try {
         note.modified = (await note.handle.getFile()).lastModified;
-        if (current === note) showModifiedDate(note.modified);
+        if (isOpen) {
+          current.modified = note.modified;
+          showModifiedDate(note.modified);
+        }
       } catch (error) {
-        if (current === note) {
+        if (isOpen) {
           ui["modified-date"].removeAttribute("datetime");
           ui["modified-date"].textContent = "Unavailable";
         }
@@ -2202,16 +2319,13 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       return (note.path ? note.path + "/" : "") + note.name;
     }
 
+    function isCurrentNote(note) {
+      return current !== null && noteKey(current) === noteKey(note);
+    }
+
     function searchableNote(note) {
       const source = note.source ? note.source.name + "\n" + note.source.details : "";
       return (note.name + "\n" + note.path + "\n" + note.searchText + "\n" + note.tags.join(" ") + "\n" + source).toLocaleLowerCase();
-    }
-
-    function renderNoteLinks() {
-      const selected = ui["link-note"].value;
-      const choices = notes.filter(note => note !== current);
-      ui["link-note"].replaceChildren(option("", "Choose a note"), ...choices.map(note => option(noteKey(note), sectionName(note.path) + " / " + note.name)));
-      if (choices.some(note => noteKey(note) === selected)) ui["link-note"].value = selected;
     }
 
     function renderList() {
@@ -2276,7 +2390,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
               button.append(snippet);
             }
           }
-          button.setAttribute("aria-current", String(current === note));
+          button.setAttribute("aria-current", String(isCurrentNote(note)));
           button.addEventListener("click", () => run(async () => {
             if (!await canDiscard()) return;
             await openNote(note);
@@ -2457,7 +2571,10 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
 
     async function trashNote(note) {
       if (trashProblem) throw new Error("Trash is unavailable: " + trashProblem);
-      if (current === note && !await canDiscard()) return;
+      if (isCurrentNote(note)) {
+        note = current;
+        if (!await canDiscard()) return;
+      }
       retentionDays = (await readTrash(false)).days;
       ui["trash-description"].textContent = "Move " + note.name + " to Trash? It will be permanently deleted after " + retentionDays + " days.";
       if (await showDialog(ui["trash-dialog"]) !== "confirm") return;
@@ -2466,7 +2583,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       const original = await note.handle.getFile();
       const text = await original.text();
       if (text !== note.text || original.lastModified !== note.modified) {
-        throw new Error("The note changed outside the app. Refresh and review it before moving it to Trash.");
+        throw new Error("The note changed outside the app. Reopen and review it before moving it to Trash.");
       }
       const directory = await trashDirectory(true);
       await readTrash(false);
@@ -2574,8 +2691,9 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       homeLayoutSelect.value = settingsHomeLayout;
       settingsDays = retentionDays;
       settingsTrashProblem = trashProblem;
-      ui["current-folder"].textContent = root ? "Current folder: " + root.name :
-        rememberedFolder ? "Saved folder: " + rememberedFolder.name + " (not connected)" : "No notes folder selected.";
+      $("current-folder-label").textContent = !root && rememberedFolder ? "Saved folder" : "Current folder";
+      ui["current-folder"].textContent = root ? root.name :
+        rememberedFolder ? rememberedFolder.name + " (not connected)" : "None selected";
       ui.retention.value = retentionDays;
       updateControls();
       ui["settings-dialog"].showModal();
@@ -2615,7 +2733,8 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         message("Trash is unavailable in this folder: " + settingsTrashProblem, true);
       }
       ui.retention.value = settingsDays;
-      ui["current-folder"].textContent = "Selected folder: " + chosen.name + " (not saved)";
+      $("current-folder-label").textContent = "Selected folder";
+      ui["current-folder"].textContent = chosen.name + " (not saved)";
     }));
 
     ui["settings-dialog"].querySelector("form").addEventListener("submit", event => {
@@ -2711,10 +2830,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     });
 
     ui.refresh.addEventListener("click", () => run(async () => {
-      if (!await canDiscard()) return;
       await refresh();
-      clearEditor();
-      renderList();
       if (trashProblem) message("Notes refreshed, but Trash is unavailable: " + trashProblem, true);
       else message("Notes refreshed.");
     }));
@@ -2754,30 +2870,48 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       const selected = value.slice(start, end);
       if (format === "link") {
         if (/[\r\n]/.test(selected)) {
-          message("Select text on one line to create a web link.", true);
+          message("Select text on one line to create a link.", true);
           return;
         }
         const dialog = $("format-link-dialog");
         $("format-link-text").value = selected;
         $("format-link-url").value = "";
+        $("link-note-search").value = "";
+        pendingLinkKey = "";
+        setLinkMode("");
+        renderLinkNoteChoices();
         const result = showDialog(dialog);
-        (selected ? $("format-link-url") : $("format-link-text")).focus();
+        $("choose-website-link").focus();
         if (await result !== "confirm") return;
-        const address = new URL($("format-link-url").value);
-        if (address.protocol !== "http:" && address.protocol !== "https:") {
-          message("Enter an HTTP or HTTPS web address.", true);
-          return;
-        }
-        const label = $("format-link-text").value.replace(/\\/g, "\\\\").replace(/[[\]]/g, "\\$&");
-        const text = "[" + label + "](<" + address.href + ">)";
-        replaceEditorSelection(start, end, text, start + text.length, start + text.length);
-      } else if (format === "bold" || format === "italic") {
-        const marker = format === "bold" ? "**" : "*";
-        if (selected && value.slice(start - marker.length, start) === marker && value.slice(end, end + marker.length) === marker) {
-          replaceEditorSelection(start - marker.length, end + marker.length, selected, start - marker.length, end - marker.length);
+        let label = $("format-link-text").value;
+        let target;
+        if (linkMode === "note") {
+          const note = notes.find(item => noteKey(item) === pendingLinkKey && noteKey(item) !== noteKey(current));
+          if (!note) {
+            message("The selected note is no longer available. Refresh and try again.", true);
+            return;
+          }
+          if (!label) label = note.name;
+          target = "#workplace-note=" + encodeURIComponent(noteKey(note));
         } else {
-          const text = marker + selected + marker;
-          replaceEditorSelection(start, end, text, start + marker.length, start + marker.length + selected.length);
+          const address = new URL($("format-link-url").value);
+          if (address.protocol !== "http:" && address.protocol !== "https:") {
+            message("Enter an HTTP or HTTPS web address.", true);
+            return;
+          }
+          target = "<" + address.href + ">";
+        }
+        const escaped = label.replace(/\\/g, "\\\\").replace(/[[\]]/g, "\\$&");
+        const text = "[" + escaped + "](" + target + ")";
+        replaceEditorSelection(start, end, text, start + text.length, start + text.length);
+      } else if (format === "bold" || format === "italic" || format === "underline") {
+        const opening = format === "bold" ? "**" : format === "italic" ? "*" : "<u>";
+        const closing = format === "underline" ? "</u>" : opening;
+        if (selected && value.slice(start - opening.length, start) === opening && value.slice(end, end + closing.length) === closing) {
+          replaceEditorSelection(start - opening.length, end + closing.length, selected, start - opening.length, end - opening.length);
+        } else {
+          const text = opening + selected + closing;
+          replaceEditorSelection(start, end, text, start + opening.length, start + opening.length + selected.length);
         }
       } else {
         const lineStart = start ? value.lastIndexOf("\n", start - 1) + 1 : 0;
@@ -2831,19 +2965,79 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       ui.favorite.textContent = favorite ? "★ Favorite" : "☆ Favorite";
       updateControls();
     });
-    ui["link-note"].addEventListener("change", updateControls);
-    ui["insert-link"].addEventListener("click", () => {
-      const note = notes.find(item => noteKey(item) === ui["link-note"].value);
-      if (!note) {
-        message("The selected note is no longer available. Refresh and try again.", true);
-        return;
+    let pendingLinkKey = "";
+    let linkMode = "";
+
+    function updateLinkNoteSelection() {
+      const selected = notes.find(note => noteKey(note) === pendingLinkKey && noteKey(note) !== noteKey(current));
+      $("link-note-selected").textContent = selected ? "Selected: " + selected.name + " - " + sectionName(selected.path) : "No note selected.";
+      const url = $("format-link-url");
+      url.disabled = linkMode !== "web";
+      url.required = linkMode === "web";
+      $("format-link-text").required = linkMode === "web";
+      ui["insert-link"].disabled = linkMode === "note" ? !selected : linkMode !== "web" || !url.value.trim();
+      for (const button of $("link-note-results").querySelectorAll("button")) {
+        button.setAttribute("aria-pressed", String(button.value === pendingLinkKey));
       }
-      const name = note.name.replace(/\\/g, "\\\\").replace(/[[\]]/g, "\\$&");
-      const text = "[" + name + "](#workplace-note=" + encodeURIComponent(noteKey(note)) + ")";
-      ui.content.setRangeText(text, ui.content.selectionStart, ui.content.selectionEnd, "end");
-      ui.content.focus();
-      updateControls();
-      queuePreview();
+    }
+
+    function renderLinkNoteChoices() {
+      const term = $("link-note-search").value.trim().toLocaleLowerCase();
+      const choices = notes.filter(note => noteKey(note) !== noteKey(current) &&
+        (note.name + "\n" + sectionName(note.path)).toLocaleLowerCase().includes(term));
+      const list = $("link-note-results");
+      list.replaceChildren();
+      $("link-note-empty").hidden = choices.length > 0;
+      for (const note of choices) {
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.value = noteKey(note);
+        const name = document.createElement("span");
+        name.textContent = note.name;
+        const section = document.createElement("small");
+        section.textContent = sectionName(note.path);
+        button.title = note.name + " - " + sectionName(note.path);
+        button.append(name, section);
+        button.addEventListener("click", () => {
+          pendingLinkKey = noteKey(note);
+          updateLinkNoteSelection();
+        });
+        item.append(button);
+        list.append(item);
+      }
+      updateLinkNoteSelection();
+    }
+
+    function setLinkMode(mode) {
+      linkMode = mode;
+      $("choose-website-link").setAttribute("aria-pressed", String(mode === "web"));
+      $("choose-existing-note").setAttribute("aria-pressed", String(mode === "note"));
+      $("format-link-fields").hidden = !mode;
+      $("format-web-fields").hidden = mode !== "web";
+      $("format-note-fields").hidden = mode !== "note";
+      ui["insert-link"].hidden = !mode;
+      $("format-link-description").textContent = mode === "web" ? "Enter a website link." :
+        mode === "note" ? "Choose an existing note." : "Choose a website link or an existing note.";
+      document.querySelector(".format-link-body").scrollTop = 0;
+      updateLinkNoteSelection();
+    }
+
+    $("choose-website-link").addEventListener("click", () => {
+      setLinkMode("web");
+      ($("format-link-text").value ? $("format-link-url") : $("format-link-text")).focus();
+    });
+    $("choose-existing-note").addEventListener("click", () => {
+      setLinkMode("note");
+      $("link-note-search").focus();
+    });
+    $("format-link-url").addEventListener("input", updateLinkNoteSelection);
+    $("link-note-search").addEventListener("input", renderLinkNoteChoices);
+    $("link-note-search").addEventListener("keydown", event => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      const results = $("link-note-results").querySelectorAll("button");
+      if (results.length === 1) results[0].click();
     });
     ui.preview.addEventListener("click", event => {
       const link = event.target.closest("a[href]");
@@ -2873,7 +3067,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       if (![...event.dataTransfer.types].includes("Files")) return;
       event.preventDefault();
       fileDragDepth++;
-      if (!busy && !document.querySelector("dialog[open]")) ui["drop-hint"].hidden = false;
+      if (editingNote && !busy && !document.querySelector("dialog[open]")) ui["drop-hint"].hidden = false;
     });
     document.addEventListener("dragleave", event => {
       if (![...event.dataTransfer.types].includes("Files")) return;
@@ -2883,7 +3077,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     document.addEventListener("dragover", event => {
       if ([...event.dataTransfer.types].includes("Files")) {
         event.preventDefault();
-        event.dataTransfer.dropEffect = current && !ui.browser.hidden && ui.browser.contains(event.target) &&
+        event.dataTransfer.dropEffect = current && editingNote && !ui.browser.hidden && ui.browser.contains(event.target) &&
           !busy && !document.querySelector("dialog[open]") ? "copy" : "none";
       }
     });
@@ -2907,6 +3101,10 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       const files = [...event.dataTransfer.files];
       if (!current || ui.browser.hidden || !ui.browser.contains(event.target)) {
         message("Open a note and drop the file onto its editor.", true);
+        return;
+      }
+      if (!editingNote) {
+        message("Select Edit note before dropping a file onto the editor.", true);
         return;
       }
       if (files.some(file => /\.md$/i.test(file.name))) {
@@ -2966,7 +3164,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       await refresh();
       const note = notes.find(item => item.path === path && item.name === created.name);
       if (!note) throw new Error("The note was created but could not be found. Refresh and check the folder.");
-      await openNote(note);
+      await openNote(note, true);
       message("");
     }
 
@@ -2985,8 +3183,6 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       const folder = folders.get(path);
       if (!folder) throw new Error("The selected section is no longer available. Refresh and try again.");
       await ensureAbsent(folder, file.name, "file");
-      if (!await canDiscard()) return;
-      await ensureAbsent(folder, file.name, "file");
       const copy = await folder.getFileHandle(file.name, { create: true });
       try {
         await writeFile(copy, file);
@@ -2994,10 +3190,30 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       } catch (error) {
         throw new Error("The note could not be imported: " + errorText(error) + ". A file may have been created in the selected section; check it before retrying.");
       }
+      let note;
       try {
         await refresh();
-        const note = notes.find(item => item.path === path && item.name === file.name);
+        note = notes.find(item => item.path === path && item.name === file.name);
         if (!note) throw new Error("The imported note was not found.");
+      } catch (error) {
+        throw new Error("The note was imported, but the notes list could not be refreshed: " + errorText(error) + ". Your current edits are unchanged. Refresh and check the selected section.");
+      }
+      if (isDirty()) {
+        const description = $("discard-description");
+        const originalDescription = description.textContent;
+        let discard;
+        try {
+          description.textContent = file.name + " was imported to " + sectionName(path) + ". Discard your unsaved changes to open it?";
+          discard = await canDiscard();
+        } finally {
+          description.textContent = originalDescription;
+        }
+        if (!discard) {
+          message(file.name + " was imported to " + sectionName(path) + ". Your current changes are still unsaved.", false, 0);
+          return;
+        }
+      }
+      try {
         await openNote(note);
       } catch (error) {
         throw new Error("The note was imported, but could not be opened: " + errorText(error) + ". Refresh and check the selected section.");
@@ -3007,11 +3223,18 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
 
     ui["start-note"].addEventListener("click", () => run(() => createNote("")));
 
+    document.addEventListener("keydown", event => {
+      if (!event.ctrlKey || event.altKey || event.shiftKey || event.metaKey || event.key.toLowerCase() !== "s" ||
+          !current || !editingNote || ui.browser.hidden || document.querySelector("dialog[open]")) return;
+      event.preventDefault();
+      if (!event.repeat && !ui.save.disabled) ui.save.click();
+    });
+
     ui.save.addEventListener("click", () => run(async () => {
       if (!ui["follow-up-date"].validity.valid || (ui["follow-up-date"].value && !validFollowUpDate(ui["follow-up-date"].value))) {
         throw new Error("Enter a valid follow-up date between 0001-01-01 and 9999-12-31, or clear the date.");
       }
-      if (!await unchanged(current)) throw new Error("The file changed outside the app. Your edits have not been saved. Copy them somewhere safe, then refresh.");
+      if (!await unchanged(current)) throw new Error("The file changed outside the app. Your edits have not been saved. Copy them somewhere safe, then reopen the note.");
       const text = noteWithPictures();
       await writeFile(current.handle, text);
       savedText = text;
@@ -3029,9 +3252,12 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       current.favorite = savedFavorite;
       current.followUp = savedFollowUp;
       current.source = savedSource;
+      const listed = notes.find(note => isCurrentNote(note));
+      if (listed) Object.assign(listed, current);
       renderTagFilter();
       try {
         current.modified = (await current.handle.getFile()).lastModified;
+        if (listed) listed.modified = current.modified;
         showModifiedDate(current.modified);
       } catch (error) {
         ui["modified-date"].removeAttribute("datetime");
@@ -3047,13 +3273,17 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     }));
 
     ui.move.addEventListener("click", () => run(async () => {
+      if (ui.destination.value === trashDestination) {
+        await trashNote(current);
+        return;
+      }
       if (isDirty()) throw new Error("Save or discard your changes before moving this note.");
       const destinationPath = ui.destination.value;
       if (destinationPath === current.path) throw new Error("Choose a different destination section.");
-      if (!await unchanged(current)) throw new Error("The file changed outside the app. Refresh before moving it.");
+      if (!await unchanged(current)) throw new Error("The file changed outside the app. Reopen and review it before moving it.");
       const original = await current.handle.getFile();
       if (await original.text() !== savedText || original.lastModified !== current.modified) {
-        throw new Error("The file changed outside the app. Refresh before moving it.");
+        throw new Error("The file changed outside the app. Reopen and review it before moving it.");
       }
       const name = current.name;
       const sourcePath = current.path;
@@ -3095,7 +3325,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         await refresh();
         const moved = notes.find(note => note.path === destinationPath && note.name === name);
         if (!moved) throw new Error("The moved note was not found. Refresh and check the destination section.");
-        await openNote(moved);
+        await openNote(moved, true);
       } catch (error) {
         throw new Error("The note was moved, but could not be reopened: " + errorText(error));
       }
