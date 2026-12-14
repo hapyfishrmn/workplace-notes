@@ -1741,20 +1741,33 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       if (!restoringNavigation && marker) navigationViews.set(marker.key, { ...navigationView(view), position: marker.position });
     }
 
-    function beginTimelineNoteNavigation(timelineView) {
+    function currentNavigationView() {
+      if (!ui.home.hidden) return navigationView("home");
+      if (!$("topic-view").hidden) return navigationView("topic");
+      if (!$("timeline-view").hidden) return navigationView("timeline");
+      return navigationView("browser");
+    }
+
+    function beginNavigation(previousView, nextView) {
+      if (previousView.view === nextView.view &&
+          (nextView.view === "home" ||
+           (nextView.view === "topic" && previousView.topicId === nextView.topicId) ||
+           (nextView.view === "timeline" && previousView.timelineId === nextView.timelineId) ||
+           (nextView.view === "browser" && previousView.note && nextView.note &&
+            previousView.note.path === nextView.note.path && previousView.note.name === nextView.note.name))) return;
       const previous = navigationMarker();
       const position = previous ? previous.position : 0;
-      const timelineMarker = { session: navigationSession, key: crypto.randomUUID(), position };
-      const noteMarker = { session: navigationSession, key: crypto.randomUUID(), position: position + 1 };
-      history.replaceState({ ...history.state, workplaceNotesNavigation: timelineMarker }, "");
+      const previousMarker = previous || { session: navigationSession, key: crypto.randomUUID(), position };
+      const nextMarker = { session: navigationSession, key: crypto.randomUUID(), position: position + 1 };
+      if (!previous) history.replaceState({ ...history.state, workplaceNotesNavigation: previousMarker }, "");
       navigationPosition = position;
-      history.pushState({ ...history.state, workplaceNotesNavigation: noteMarker }, "");
-      navigationPosition = noteMarker.position;
+      navigationViews.set(previousMarker.key, { ...previousView, position });
+      history.pushState({ ...history.state, workplaceNotesNavigation: nextMarker }, "");
+      navigationPosition = nextMarker.position;
       for (const [key, route] of navigationViews) {
-        if (route.position >= position) navigationViews.delete(key);
+        if (route.position > position) navigationViews.delete(key);
       }
-      navigationViews.set(timelineMarker.key, { ...timelineView, position });
-      navigationViews.set(noteMarker.key, { ...navigationView("browser"), position: noteMarker.position });
+      navigationViews.set(nextMarker.key, { ...nextView, position: nextMarker.position });
     }
 
     window.addEventListener("popstate", event => {
@@ -2568,36 +2581,38 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     async function openTopicView(id) {
       if (!topicViews.some(view => view.id === id)) throw new Error("This view is no longer available. Refresh and try again.");
       if (!await canDiscard()) return;
+      const previousView = currentNavigationView();
       if (isDirty()) clearEditor();
       activeTopicId = id;
       noteReturnView = "topic";
       renderTopicView();
       showView("topic");
+      beginNavigation(previousView, navigationView("topic"));
     }
 
     async function openTimeline(id) {
       const timeline = topicTimelines.find(item => item.id === id);
       if (!timeline) throw new Error("This timeline is no longer available. Refresh and try again.");
       if (!await canDiscard()) return;
+      const previousView = currentNavigationView();
       if (isDirty()) clearEditor();
       activeTimelineId = id;
       activeTopicId = timeline.viewId;
       noteReturnView = "timeline";
       renderTimelineView();
       showView("timeline");
+      beginNavigation(previousView, navigationView("timeline"));
     }
 
     async function openTopicNote(note, returnView) {
       if (!await canDiscard()) return;
-      const timelineView = returnView === "timeline" ? navigationView("timeline") : null;
+      const previousView = currentNavigationView();
       noteReturnView = returnView;
       await openNote(note);
-      if (timelineView) beginTimelineNoteNavigation(timelineView);
+      beginNavigation(previousView, navigationView("browser"));
     }
 
     $("return-to-topic").addEventListener("click", () => run(async () => {
-      if (!await canDiscard()) return;
-      if (isDirty()) clearEditor();
       if (noteReturnView === "timeline") await openTimeline(activeTimelineId);
       else await openTopicView(activeTopicId);
     }));
@@ -2824,7 +2839,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         view && !view.sections.includes("") ? view.sections.map(sectionName).join(", ") : "All sections";
       const back = timeline.viewId
         ? topicButton("Back to view", () => openTopicView(timeline.viewId))
-        : topicButton("Home", async () => { noteReturnView = ""; showView("home"); });
+        : topicButton("Home", navigateHome);
       const addNote = topicButton("Add Note", () => createTimelineNote(timeline.id));
       addNote.classList.add("primary");
       const header = topicWelcome((timeline.name === scope ? "Timeline" : timeline.name) + " (" + scope + ")", [addNote, back]);
@@ -3039,6 +3054,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         noteReturnView = "";
         showView("home");
       } else if (result === "save") {
+        const previousView = currentNavigationView();
         const name = $("topic-name").value.trim();
         const sections = [...options.querySelectorAll("input:checked")].map(input => input.value);
         if (!name || name.length > 120 || !sections.length) throw new Error("Enter a view name and choose at least one section.");
@@ -3064,6 +3080,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         noteReturnView = "topic";
         renderTopicView();
         showView("topic");
+        beginNavigation(previousView, navigationView("topic"));
       }
     }
 
@@ -3167,6 +3184,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
           showView("topic");
         } else showView("home");
       } else if (result === "save") {
+        const previousView = currentNavigationView();
         const name = $("timeline-name").value.trim();
         const viewId = $("timeline-topic").value;
         if (!name || name.length > 120) throw new Error("Enter a timeline name of up to 120 characters.");
@@ -3181,6 +3199,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         noteReturnView = "timeline";
         renderTimelineView();
         showView("timeline");
+        beginNavigation(previousView, navigationView("timeline"));
       }
     }
 
@@ -3290,6 +3309,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     }
 
     async function convertLegacyTimelineEvent(timelineId, eventId) {
+      const previousView = currentNavigationView();
       const timeline = topicTimelines.find(item => item.id === timelineId);
       const event = timeline && timeline.events.find(item => item.id === eventId);
       if (!event || (event.note && notes.some(note => noteReference(note) === noteReference(event.note)))) {
@@ -3332,6 +3352,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       if (!created) throw new Error("The note was created but could not be found. Refresh and check the selected section.");
       noteReturnView = "timeline";
       await openNote(created, true);
+      beginNavigation(previousView, navigationView("browser"));
     }
 
     $("add-topic-view").addEventListener("click", () => run(() => editTopicView("")));
@@ -4245,15 +4266,19 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       message("");
     }));
 
-    ui["home-nav"].addEventListener("click", () => run(async () => {
+    async function navigateHome() {
       if (!await canDiscard()) return;
+      const previousView = currentNavigationView();
       if (isDirty()) {
         clearEditor();
         renderList();
       }
       noteReturnView = "";
       showView("home");
-    }));
+      beginNavigation(previousView, navigationView("home"));
+    }
+
+    ui["home-nav"].addEventListener("click", () => run(navigateHome));
     ui["app-settings"].hidden = location.protocol !== "https:";
     ui["check-updates"].addEventListener("click", () => run(async () => {
       if (settingsFolder || ui.theme.value !== settingsTheme || ui["color-mode"].value !== settingsMode || homeLayoutSelect.value !== settingsHomeLayout ||
@@ -4587,6 +4612,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
 
     async function createNote(defaultPath) {
       if (!await canDiscard()) return;
+      const previousView = currentNavigationView();
       const input = await askName("New note", "Note name", "Enter a name (extension optional).", defaultPath, "Section", true);
       if (input === null) return;
       const name = /\.md$/i.test(input) ? input : input + ".md";
@@ -4615,6 +4641,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       const note = notes.find(item => item.path === path && item.name === created.name);
       if (!note) throw new Error("The note was created but could not be found. Refresh and check the folder.");
       await openNote(note, true);
+      beginNavigation(previousView, navigationView("browser"));
       message("");
     }
 
