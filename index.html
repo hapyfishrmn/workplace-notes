@@ -407,7 +407,7 @@
     </aside>
     <div id="sidebar-resizer" class="sidebar-resizer" role="separator" aria-label="Resize sidebar" aria-controls="notes-sidebar" aria-orientation="vertical" aria-valuemin="240" aria-valuemax="480" aria-valuenow="300" tabindex="0" title="Drag or use arrow keys to resize the sidebar"></div>
     <main>
-      <p class="location" id="location">Temporary setup: open Settings and choose C:\work\_temp as your notes folder. Your browser will ask for access.</p>
+      <p class="location" id="location" hidden></p>
       <div id="message-toast" class="message-toast" hidden><p id="message" role="status" aria-live="polite"></p><button id="dismiss-message" type="button" aria-label="Dismiss message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
       <p id="home-move-status" class="visually-hidden" role="status" aria-live="polite"></p>
       <div class="content-column">
@@ -417,6 +417,7 @@
               <div class="home-actions">
                 <button id="start-note" class="primary" disabled>Add Note</button>
                 <button id="add-home-group" type="button" disabled>Add Group</button>
+                <button id="choose-home-folder" type="button">Choose notes folder</button>
                 <button id="reconnect" type="button" class="primary" hidden>Reconnect notes folder</button>
               </div>
               <p id="home-group-error" class="hint" role="status" hidden></p>
@@ -775,7 +776,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
   <script>
     "use strict";
     const $ = id => document.getElementById(id);
-    const ui = Object.fromEntries(["choose", "home-nav", "refresh", "settings", "settings-dialog", "settings-message", "settings-close", "current-folder", "theme", "retention", "new-section", "location", "message", "home", "browser", "start-note", "reconnect", "recent-empty", "recent-list", "filter-toggle", "filter-panel", "search", "section", "list", "editor-title", "path", "file-dates", "modified-date", "content", "pictures", "picture-files", "add-picture", "save", "dirty", "destination", "move", "name-dialog", "name-title", "name-description", "name-label", "name-input", "name-section-field", "name-section-label", "name-section", "name-cancel", "discard-dialog", "trash-dialog", "trash-description"].map(id => [id, $(id)]));
+    const ui = Object.fromEntries(["choose", "choose-home-folder", "home-nav", "refresh", "settings", "settings-dialog", "settings-message", "settings-close", "current-folder", "theme", "retention", "new-section", "location", "message", "home", "browser", "start-note", "reconnect", "recent-empty", "recent-list", "filter-toggle", "filter-panel", "search", "section", "list", "editor-title", "path", "file-dates", "modified-date", "content", "pictures", "picture-files", "add-picture", "save", "dirty", "destination", "move", "name-dialog", "name-title", "name-description", "name-label", "name-input", "name-section-field", "name-section-label", "name-section", "name-cancel", "discard-dialog", "trash-dialog", "trash-description"].map(id => [id, $(id)]));
     Object.assign(ui, Object.fromEntries(["sidebar-toggle", "notes-sidebar", "sidebar-resizer", "note-tooltip", "drop-hint", "import-dialog", "import-description", "import-section", "message-toast", "dismiss-message", "settings-toast", "dismiss-settings-message", "tag-filter", "sort-notes", "favorites-empty", "favorites-list", "follow-up-heading", "follow-up-empty", "follow-up-list", "follow-up-date", "follow-up-complete", "tags", "favorite", "insert-link", "preview", "template-field", "template", "app-settings", "check-updates"].map(id => [id, $(id)])));
     const sortOptions = [
       { value: "name", label: "Name A–Z", shortLabel: "A–Z" },
@@ -1402,6 +1403,8 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       $("add-home-group").disabled = !root || busy || Boolean(homeGroupProblem);
       for (const button of ui.home.querySelectorAll(".manage-home-group")) button.disabled = !root || busy || Boolean(homeGroupProblem);
       ui.choose.disabled = busy || !("showDirectoryPicker" in window);
+      ui["choose-home-folder"].hidden = Boolean(root);
+      ui["choose-home-folder"].disabled = busy || !("showDirectoryPicker" in window);
       ui.reconnect.disabled = busy;
       ui["home-nav"].disabled = busy;
       ui["check-updates"].disabled = busy;
@@ -2675,6 +2678,21 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       ui.reconnect.hidden = true;
     }
 
+    async function rememberFolder(chosen) {
+      await folderStorage(chosen);
+      rememberedFolder = chosen;
+    }
+
+    ui["choose-home-folder"].addEventListener("click", () => run(async () => {
+      const chosen = await window.showDirectoryPicker({ id: "workplace-notes-folder", mode: "readwrite" });
+      await connectFolder(chosen);
+      try {
+        await rememberFolder(chosen);
+      } catch (error) {
+        message("The folder is open for this session but could not be remembered. A previously saved folder may reopen next time: " + errorText(error), true);
+      }
+    }));
+
     function offerReconnect() {
       ui.reconnect.hidden = false;
       ui.location.hidden = false;
@@ -2766,8 +2784,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
           throw new Error((daysSaved ? "Trash days were saved, but the folder could not be opened: " : "The folder could not be opened: ") + errorText(error));
         }
         try {
-          await folderStorage(settingsFolder);
-          rememberedFolder = settingsFolder;
+          await rememberFolder(settingsFolder);
         } catch (error) {
           warnings.push("The folder is open for this session but could not be remembered. A previously saved folder may reopen next time: " + errorText(error));
         }

@@ -6,7 +6,7 @@ A private, local, single-user place to find and organize Markdown notes. No serv
 
 1. Save this folder somewhere you can keep it, such as your Documents folder. Do not put your notes inside this program folder.
 2. Double-click **Open Workplace Notes.cmd**. Use a current version of Microsoft Edge or Google Chrome. If it opens in another browser, open `index.html` in Edge or Chrome instead.
-3. Open **Settings** using the gear icon in the top-right corner, select **...** beside the current folder, choose `C:\work\_temp` for this temporary setup, and select **Save and close**. Windows may ask you to allow access. The browser does not allow the app to preselect this path.
+3. On the home page, select **Choose notes folder** and choose an organization-approved folder for your notes. Windows may ask you to allow access. To change folders later, open **Settings**, select **...** beside the current folder, choose a folder, and select **Save and close**.
 4. On the home page, choose **Add Note** or select a recent note to read it. You can also add existing `.md` files to the chosen folder using File Explorer or your approved Copilot workflow. Select the **Refresh** icon in the sidebar to update the list without closing your current note or losing edits. Reopen a note to see changes made to it outside the app.
 
 To add a Copilot summary, save it as a Markdown (`.md`) file in your notes
