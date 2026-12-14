@@ -2421,9 +2421,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
           section.textContent = sectionName(note.path);
           button.append(name, section);
           attachNoteTooltip(button, note);
-          button.addEventListener("click", () => run(async () => {
-            if (await canDiscard()) await openNote(note);
-          }));
+          button.addEventListener("click", () => run(() => openNavigatedNote(note, "")));
           item.append(button);
           list.append(item);
         }
@@ -2766,7 +2764,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       beginNavigation(previousView, navigationView("timeline"));
     }
 
-    async function openTopicNote(note, returnView) {
+    async function openNavigatedNote(note, returnView = noteReturnView) {
       if (!await canDiscard()) return;
       const previousView = currentNavigationView();
       noteReturnView = returnView;
@@ -2784,7 +2782,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       list.className = "topic-list";
       for (const note of items) {
         const item = document.createElement("li");
-        const button = topicButton(note.name, () => openTopicNote(note, returnView), note.name + " in " + sectionName(note.path));
+        const button = topicButton(note.name, () => openNavigatedNote(note, returnView), note.name + " in " + sectionName(note.path));
         const section = document.createElement("small");
         section.textContent = sectionName(note.path);
         button.append(section);
@@ -3141,7 +3139,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
           ? event.title.replace(/^(?:\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})\s*[:\-–—]?\s*/, "") || event.title
           : event.title;
         const note = event.note && notes.find(item => item.path === event.note.path && item.name === event.note.name);
-        const card = topicButton("", note ? () => openTopicNote(note, "timeline") :
+        const card = topicButton("", note ? () => openNavigatedNote(note, "timeline") :
           () => convertLegacyTimelineEvent(timeline.id, event.id),
           note ? "Open " + note.name + ": " + heading.textContent + " (" + event.date + ")" :
             "Create note for older entry: " + heading.textContent + " (" + event.date + ")");
@@ -3718,9 +3716,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         button.setAttribute("aria-label", note.name + " in " + sectionName(note.path));
         button.append(name, section);
         attachNoteTooltip(button, note);
-        button.addEventListener("click", () => run(async () => {
-          if (await canDiscard()) await openNote(note);
-        }));
+        button.addEventListener("click", () => run(() => openNavigatedNote(note, "")));
         li.append(button);
         ui["favorites-list"].append(li);
       }
@@ -3736,10 +3732,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         const small = document.createElement("small");
         small.textContent = sectionName(note.path) + " | Changed " + new Date(note.modified).toLocaleString();
         button.append(small);
-        button.addEventListener("click", () => run(async () => {
-          if (!await canDiscard()) return;
-          await openNote(note);
-        }));
+        button.addEventListener("click", () => run(() => openNavigatedNote(note, "")));
         li.append(button);
         ui["recent-list"].append(li);
       }
@@ -3768,9 +3761,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         const details = document.createElement("small");
         details.textContent = note.name + " — " + sectionName(note.path);
         button.append(label, details);
-        button.addEventListener("click", () => run(async () => {
-          if (await canDiscard()) await openNote(note);
-        }));
+        button.addEventListener("click", () => run(() => openNavigatedNote(note, "")));
         const complete = document.createElement("button");
         complete.type = "button";
         complete.className = "complete-follow-up";
@@ -3972,10 +3963,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
             }
           }
           button.setAttribute("aria-current", String(isCurrentNote(note)));
-          button.addEventListener("click", () => run(async () => {
-            if (!await canDiscard()) return;
-            await openNote(note);
-          }));
+          button.addEventListener("click", () => run(() => openNavigatedNote(note, ui.home.hidden ? noteReturnView : "")));
           const trashButton = document.createElement("button");
           trashButton.type = "button";
           trashButton.className = "trash-note icon-button";
@@ -4692,7 +4680,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         }
         const note = notes.find(item => noteKey(item) === key);
         if (!note) throw new Error("The linked note could not be found. It may have been moved or deleted.");
-        if (await canDiscard()) await openNote(note);
+        await openNavigatedNote(note);
       });
     });
     ui["add-picture"].addEventListener("click", () => ui["picture-files"].click());

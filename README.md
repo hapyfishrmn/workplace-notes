@@ -76,6 +76,10 @@ resized so small that its first available note is cut off. The column setting,
 column positions, order, and sizes are saved in this browser on this computer;
 clearing site data may reset them.
 
+Browser or mouse Back returns from a note opened on Home to Home; Forward opens
+it again. This also works for notes opened from the sidebar or note links.
+Unsaved changes still require confirmation.
+
 Select **Add Group** on Home, enter a name, and choose the notes to show in the
 group. Use the pencil button on a group to rename it, change its notes, or delete the
 group. Deleting a group does not delete its notes, and a note can appear in
