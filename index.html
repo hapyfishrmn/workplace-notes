@@ -2098,7 +2098,6 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       renderRecent();
       setNoteEditing(editing);
       showView("browser");
-      message("Note opened.");
     }
 
     let tooltipOwner = null;
@@ -2826,7 +2825,13 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       ui["filter-toggle"].setAttribute("aria-expanded", String(expanded));
       ui["filter-panel"].classList.toggle("open", expanded);
       ui["filter-panel"].inert = !expanded;
-      if (expanded && !ui.search.disabled) ui.search.focus();
+      if (expanded && !ui.search.disabled) {
+        ui.search.focus();
+      } else if (!expanded && ui.search.value) {
+        ui.search.value = "";
+        renderList();
+        queuePreview();
+      }
     });
 
     ui.refresh.addEventListener("click", () => run(async () => {
