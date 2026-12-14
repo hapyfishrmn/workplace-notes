@@ -30,15 +30,8 @@
       --welcome: #e9f0fa; --welcome-border: #cbd9ed; --divider: #e2e7ef;
       --selected: #e4edf9; --notice: #eaf2ff; --error-bg: #ffeded; --error-text: #8b2020;
     }
-    :root[data-theme="dark"] {
-      color-scheme: dark;
-      --text: #edf2fb; --background: #141d2a; --surface: #202c3c; --header: #101927;
-      --border: #43536a; --input-border: #78899e; --button-border: #78899e;
-      --muted: #c0cbda; --hover: #33465e; --accent: #376db4; --accent-hover: #295991;
-      --welcome: #273b55; --welcome-border: #496381; --divider: #43536a;
-      --selected: #354d6c; --notice: #293d59; --error-bg: #582b32; --error-text: #ffe2e2;
-    }
     :root[data-theme="green"] {
+      --theme-tint: #326d4e;
       --text: #1b3028; --background: #f1f5f0; --surface: #fff; --header: #284a3c;
       --border: #cdded3; --input-border: #9ab3a4; --button-border: #829e8c;
       --muted: #4d6758; --hover: #e8f2e9; --accent: #326d4e; --accent-hover: #28583f;
@@ -46,6 +39,7 @@
       --selected: #dbecdf; --notice: #e6f4e9; --error-bg: #ffeded; --error-text: #8b2020;
     }
     :root[data-theme="purple"] {
+      --theme-tint: #6b4685;
       --text: #30243c; --background: #f6f3f8; --surface: #fff; --header: #4b365e;
       --border: #ddd2e5; --input-border: #b7a4c2; --button-border: #a38caf;
       --muted: #64536f; --hover: #f0e9f5; --accent: #6b4685; --accent-hover: #56386c;
@@ -53,6 +47,7 @@
       --selected: #e9dcef; --notice: #f1eaf8; --error-bg: #ffeded; --error-text: #8b2020;
     }
     :root[data-theme="rose"] {
+      --theme-tint: #94465c;
       --text: #3c272c; --background: #faf4f5; --surface: #fff; --header: #663b47;
       --border: #ead4d9; --input-border: #c8a7ae; --button-border: #b68b95;
       --muted: #76565e; --hover: #f8eaed; --accent: #94465c; --accent-hover: #78384a;
@@ -60,6 +55,7 @@
       --selected: #f3dfe4; --notice: #faebef; --error-bg: #ffeded; --error-text: #8b2020;
     }
     :root[data-theme="amber"] {
+      --theme-tint: #875522;
       --text: #3a2c1c; --background: #faf6ef; --surface: #fff; --header: #62472d;
       --border: #e8dccb; --input-border: #c6b39a; --button-border: #ad967a;
       --muted: #705c46; --hover: #f7ede0; --accent: #875522; --accent-hover: #6d441b;
@@ -67,6 +63,7 @@
       --selected: #f3e6d3; --notice: #fbf0df; --error-bg: #ffeded; --error-text: #8b2020;
     }
     :root[data-theme="teal"] {
+      --theme-tint: #246c66;
       --text: #183432; --background: #f0f7f6; --surface: #fff; --header: #24514e;
       --border: #cce0de; --input-border: #96b9b6; --button-border: #7da5a2;
       --muted: #496963; --hover: #e4f2f0; --accent: #246c66; --accent-hover: #1d5752;
@@ -74,6 +71,7 @@
       --selected: #d8ece9; --notice: #e5f4f2; --error-bg: #ffeded; --error-text: #8b2020;
     }
     :root[data-theme="red"] {
+      --theme-tint: #974842;
       --text: #3e2525; --background: #faf3f2; --surface: #fff; --header: #693837;
       --border: #ead4d2; --input-border: #c8a7a4; --button-border: #b68b87;
       --muted: #765652; --hover: #f8eae8; --accent: #974842; --accent-hover: #7a3934;
@@ -81,6 +79,7 @@
       --selected: #f3dfdc; --notice: #faecea; --error-bg: #ffeded; --error-text: #8b2020;
     }
     :root[data-theme="slate"] {
+      --theme-tint: #4a626f;
       --text: #282e34; --background: #f3f5f6; --surface: #fff; --header: #414c56;
       --border: #d6dde1; --input-border: #a7b3bb; --button-border: #8e9da8;
       --muted: #58656e; --hover: #e9eef1; --accent: #4a626f; --accent-hover: #394d58;
@@ -88,17 +87,41 @@
       --selected: #dfe8eb; --notice: #eaf1f3; --error-bg: #ffeded; --error-text: #8b2020;
     }
     :root[data-theme="indigo"] {
+      --theme-tint: #4d5996;
       --text: #272a43; --background: #f3f4fa; --surface: #fff; --header: #3a416e;
       --border: #d6d9eb; --input-border: #a6acca; --button-border: #8b94b5;
       --muted: #555d79; --hover: #e9ecf8; --accent: #4d5996; --accent-hover: #3c467c;
       --welcome: #eceefa; --welcome-border: #d1d6ef; --divider: #e0e3f2;
       --selected: #dfe3f6; --notice: #eceefa; --error-bg: #ffeded; --error-text: #8b2020;
     }
+    :root[data-mode="dark"] {
+      color-scheme: dark;
+      --text: #edf2fb; --background: #141d2a; --surface: #202c3c; --header: #101927;
+      --border: #43536a; --input-border: #78899e; --button-border: #78899e;
+      --muted: #c0cbda; --hover: #33465e; --accent: #376db4; --accent-hover: #295991;
+      --welcome: #273b55; --welcome-border: #496381; --divider: #43536a;
+      --selected: #354d6c; --notice: #293d59; --error-bg: #582b32; --error-text: #ffe2e2;
+      --accent-text: color-mix(in srgb, var(--accent) 45%, white);
+    }
+    :root[data-mode="dark"][data-theme]:not([data-theme="light"]) {
+      --background: color-mix(in srgb, var(--theme-tint) 18%, #111722);
+      --surface: color-mix(in srgb, var(--theme-tint) 18%, #1c2633);
+      --header: color-mix(in srgb, var(--theme-tint) 18%, #0c111a);
+      --border: color-mix(in srgb, var(--theme-tint) 30%, #4b5663);
+      --hover: color-mix(in srgb, var(--theme-tint) 30%, #293442);
+      --accent: var(--theme-tint); --accent-hover: color-mix(in srgb, var(--theme-tint) 80%, black);
+      --welcome: color-mix(in srgb, var(--theme-tint) 32%, #1c2938);
+      --welcome-border: color-mix(in srgb, var(--theme-tint) 40%, #4a5b6b);
+      --divider: var(--border);
+      --selected: color-mix(in srgb, var(--theme-tint) 38%, #293746);
+      --notice: color-mix(in srgb, var(--theme-tint) 26%, #202d3b);
+    }
     * { box-sizing: border-box; }
     body { margin: 0; }
     header { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: linear-gradient(110deg, var(--header), var(--accent-hover)); color: white; padding: 14px 24px; box-shadow: 0 3px 14px #17243b24; }
     .header-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .header-actions { display: flex; align-items: center; gap: 8px; }
+    #sidebar-toggle { flex: none; }
     h1 { font-size: 1.25rem; letter-spacing: -.02em; margin: 0; }
     .workspace { --sidebar-width: 300px; display: grid; grid-template-columns: var(--sidebar-width) 10px minmax(0, 1fr); }
     .workspace.sidebar-collapsed { grid-template-columns: minmax(0, 1fr); }
@@ -117,8 +140,8 @@
     .icon-button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     #sort-notes { width: auto; min-width: 0; gap: 4px; padding: 0 4px; font-size: .75rem; font-weight: 600; }
     #sort-notes svg { width: 15px; height: 15px; }
-    #settings, #sidebar-toggle, #home-nav { background: transparent; border-color: #ffffff55; color: white; }
-    #settings:hover:enabled, #sidebar-toggle:hover:enabled, #home-nav:hover:enabled, #home-nav[aria-pressed="true"] { background: #ffffff24; color: white; }
+    #settings, #sidebar-toggle, #home-nav, #refresh { background: transparent; border-color: #ffffff55; color: white; }
+    #settings:hover:enabled, #sidebar-toggle:hover:enabled, #home-nav:hover:enabled, #refresh:hover:enabled, #home-nav[aria-pressed="true"] { background: #ffffff24; color: white; }
     #sidebar-toggle[aria-expanded="false"] svg { transform: scaleX(-1); }
     main { min-width: 0; width: 100%; padding: 20px 24px; max-width: 1500px; margin: 0 auto; }
     button, input, select, textarea { font: inherit; }
@@ -129,7 +152,7 @@
     button.primary { color: white; background: var(--accent); border-color: var(--accent); font-weight: 600; }
     button.primary:hover:enabled { background: var(--accent-hover); }
     input, select, textarea { border: 1px solid var(--input-border); border-radius: 8px; padding: 8px; background: var(--surface); color: var(--text); }
-    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, .sidebar-resizer:focus-visible, .home-column-resizer:focus-visible, .home-height-resizer:focus-visible, #preview:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, .sidebar-resizer:focus-visible, .home-column-resizer:focus-visible, .home-height-resizer:focus-visible, #preview:focus-visible { outline: 3px solid var(--accent-text, var(--accent)); outline-offset: 2px; }
     header button:focus-visible { outline-color: white; }
     label { display: block; font-size: .88rem; font-weight: 600; margin-bottom: 5px; }
     .actions, .move { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
@@ -260,7 +283,7 @@
     #preview img { max-width: 100%; height: auto; }
     #preview table { border-collapse: collapse; display: block; overflow-x: auto; }
     #preview th, #preview td { border: 1px solid var(--border); padding: 4px 8px; }
-    #preview a { color: var(--accent); cursor: pointer; }
+    #preview a { color: var(--accent-text, var(--accent)); cursor: pointer; }
     #preview a:not([href]) { color: inherit; cursor: default; }
     #preview mark, #list mark { background: #ffe684; color: #17243b; }
     .search-snippet { display: block; margin-top: 3px; color: var(--muted); font-size: .82rem; font-weight: normal; }
@@ -289,7 +312,7 @@
     .home-height-set > #favorites-list, .home-height-set > #follow-up-list, .home-height-set > #recent-list, .home-height-set > .home-group-list { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; }
     #follow-up-list small, .follow-up-status { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #follow-up-list small { color: var(--muted); margin-top: 4px; }
-    .follow-up-status { font-weight: 700; color: var(--accent); }
+    .follow-up-status { font-weight: 700; color: var(--accent-text, var(--accent)); }
     .follow-up-status.overdue { color: var(--error-text); }
     .follow-up-status.upcoming { color: var(--muted); }
     #note-tooltip { position: fixed; z-index: 20; width: min(300px, calc(100vw - 24px)); max-height: min(180px, calc(100vh - 24px)); overflow: hidden; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); box-shadow: 0 8px 24px #17243b35; font-size: .85rem; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; pointer-events: none; }
@@ -317,6 +340,10 @@
     .settings-row + .settings-row { margin-top: 10px; }
     .settings-row > label, .settings-row .label-row { margin: 0; }
     .settings-row input, .settings-row select { min-width: 0; }
+    .theme-options { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .theme-options select { flex: 1 1 auto; width: 0; }
+    .theme-options button { flex: none; }
+    #color-mode[aria-pressed="false"] .mode-sun, #color-mode[aria-pressed="true"] .mode-moon { display: none; }
     #settings-dialog h2 { margin-bottom: 4px; }
     #settings-dialog .dialog-actions { margin-top: 12px; }
     dialog::backdrop { background: #14243bb3; }
@@ -371,6 +398,8 @@
       .home-layout { grid-template-rows: max-content minmax(12rem, 1fr); }
     }
     @media (max-width: 700px) {
+      header { padding: 14px; }
+      header h1 { font-size: clamp(.875rem, 4vw, 1.25rem); }
       .workspace { grid-template-columns: 1fr; }
       .sidebar-resizer { display: none; }
       .sidebar { border-right: 0; border-bottom: 1px solid var(--border); }
@@ -378,6 +407,25 @@
       #list { max-height: 30vh; }
       .editor-layout { grid-template-columns: 1fr; }
       #preview { height: 16rem; }
+    }
+    @media (max-width: 430px) {
+      .settings-row:has(.theme-options) { grid-template-columns: minmax(0, 1fr) minmax(160px, 60%); gap: 8px; }
+    }
+    @media print {
+      :root:has(#browser:not([hidden])) {
+        color-scheme: light;
+        --text: #111; --muted: #444; --background: white; --surface: white;
+        --border: #777; --hover: white; --accent-text: #111;
+      }
+      :root:has(#browser:not([hidden])) :is(header, #notes-sidebar, #sidebar-resizer, #location, #message-toast, #home-move-status, #note-tooltip, #drop-hint, dialog, .editor-heading .actions, #path, #file-dates, #note-summary, .editor-pane, .preview-label, .note-tools, #pictures, .editor-actions, .move) { display: none !important; }
+      :root:has(#browser:not([hidden])) :is(body, .workspace, main, .content-column, #browser, .editor-layout, .preview-pane) { display: block; width: auto; height: auto; min-height: 0; max-height: none; overflow: visible; margin: 0; padding: 0; border: 0; box-shadow: none; }
+      :root:has(#browser:not([hidden])) #browser { container-type: normal; }
+      :root:has(#browser:not([hidden])) .editor-heading { display: block; margin: 0 0 16px; padding: 0; border: 0; }
+      :root:has(#browser:not([hidden])) #preview { display: block; height: auto; min-height: 0; max-height: none; overflow: visible; margin: 0; padding: 0; border: 0; color: #111; background: white; }
+      :root:has(#browser:not([hidden])) #preview pre { white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid #999; }
+      :root:has(#browser:not([hidden])) #preview table { display: table; }
+      :root:has(#browser:not([hidden])) #preview img { max-height: 9in; break-inside: avoid; }
+      :root:has(#browser:not([hidden])) #preview mark { color: inherit; background: transparent; }
     }
   </style>
 </head>
@@ -389,14 +437,14 @@
     </div>
     <div class="header-actions">
       <button id="home-nav" class="icon-button" type="button" aria-label="Home" title="Home" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5M9 21v-7h6v7"/></svg></button>
+      <button id="refresh" class="icon-button" type="button" aria-label="Refresh" title="Refresh" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg></button>
       <button id="settings" class="icon-button" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.7 3.5 10 2h4l.3 1.5a8.6 8.6 0 0 1 1.7.7l1.3-.8 2.8 2.8-.8 1.3c.3.5.5 1.1.7 1.7l1.5.3v4l-1.5.3a8.6 8.6 0 0 1-.7 1.7l.8 1.3-2.8 2.8-1.3-.8c-.5.3-1.1.5-1.7.7L14 21h-4l-.3-1.5a8.6 8.6 0 0 1-1.7-.7l-1.3.8-2.8-2.8.8-1.3a8.6 8.6 0 0 1-.7-1.7l-1.5-.3v-4L4 9.2c.2-.6.4-1.2.7-1.7l-.8-1.3 2.8-2.8 1.3.8c.5-.3 1.1-.5 1.7-.7Z"/><circle cx="12" cy="11.5" r="3"/></svg></button>
     </div>
   </header>
   <div class="workspace">
     <aside id="notes-sidebar" class="sidebar" aria-label="Notes menu">
       <div class="sidebar-actions">
-        <button id="refresh" class="icon-button" type="button" aria-label="Refresh" title="Refresh" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg></button>
-        <button id="filter-toggle" class="icon-button" type="button" aria-label="Search and filter" title="Search and filter" aria-expanded="false" aria-controls="filter-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+        <button id="filter-toggle" class="icon-button" type="button" aria-label="Search and filter" title="Search and filter (Ctrl+Shift+F or Ctrl+F)" aria-keyshortcuts="Control+Shift+F Control+F" aria-expanded="false" aria-controls="filter-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
         <button id="sort-notes" class="icon-button" type="button" value="name" aria-label="Sort: Name A–Z; select for Name Z–A" title="Sort: Name A–Z; select for Name Z–A" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h14M3 12h10M3 17h6"/></svg><span id="sort-label" aria-hidden="true">A–Z</span></button>
         <button id="new-section" class="icon-button" type="button" aria-label="Add section" title="Add section" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v3M3 19h8M17 14v7M13.5 17.5h7"/></svg></button>
       </div>
@@ -419,7 +467,7 @@
           <div class="home-primary home-column" data-home-column="0">
             <section class="panel welcome">
               <div class="home-actions">
-                <button id="start-note" class="primary" disabled>Add Note</button>
+                <button id="start-note" class="primary" title="Add Note (Ctrl+Shift+N or Ctrl+Alt+N)" aria-keyshortcuts="Control+Shift+N Control+Alt+N" disabled>Add Note</button>
                 <button id="add-home-group" type="button" disabled>Add Group</button>
                 <button id="choose-home-folder" type="button" aria-label="Choose notes folder">Choose folder</button>
                 <button id="reconnect" type="button" class="primary" aria-label="Reconnect notes folder" hidden>Reconnect</button>
@@ -475,6 +523,7 @@
             <div class="actions">
               <button id="favorite" type="button" aria-pressed="false" disabled>☆ Favorite</button>
               <button id="edit-note" type="button">Edit note</button>
+              <button id="print-note" class="icon-button" type="button" aria-label="Print note" title="Print note, including unsaved edits" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6zM18 11h1"/></svg></button>
               <button id="save" class="primary" title="Save (Ctrl+S)" aria-keyshortcuts="Control+S" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3zM7 3v6h9V3M7 21v-8h10v8"/></svg>Save</button>
             </div>
           </div>
@@ -520,7 +569,7 @@
                   </div>
                 </div>
               </div>
-              <div class="source-details-field"><label for="source-details">Source details</label><input id="source-details" type="text" placeholder="Sender, date, subject or reference" disabled></div>
+              <div class="source-details-field"><label for="source-details">Details</label><input id="source-details" type="text" placeholder="Sender, date, subject or reference" disabled></div>
               <div id="source-other-field" hidden><input id="source" type="text" aria-label="Other source" placeholder="Other source" disabled></div>
             </div>
             <div id="pictures" aria-label="Pictures in this note"></div>
@@ -576,18 +625,20 @@
           <h3>Appearance</h3>
           <div class="settings-row">
             <label for="theme">Color theme</label>
-            <select id="theme">
-              <option value="light">Light blue</option>
-              <option value="dark">Dark</option>
-              <option value="green">Green</option>
-              <option value="purple">Purple</option>
-              <option value="rose">Rose</option>
-              <option value="amber">Amber</option>
-              <option value="teal">Teal</option>
-              <option value="red">Red</option>
-              <option value="slate">Slate</option>
-              <option value="indigo">Indigo</option>
-            </select>
+            <div class="theme-options">
+              <select id="theme">
+                <option value="light">Light blue</option>
+                <option value="green">Green</option>
+                <option value="purple">Purple</option>
+                <option value="rose">Rose</option>
+                <option value="amber">Amber</option>
+                <option value="teal">Teal</option>
+                <option value="red">Red</option>
+                <option value="slate">Slate</option>
+                <option value="indigo">Indigo</option>
+              </select>
+              <button id="color-mode" class="icon-button" type="button" value="light" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode"><svg class="mode-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg><svg class="mode-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
+            </div>
           </div>
           <div class="settings-row">
             <label for="home-single-column">Home layout columns</label>
@@ -781,7 +832,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     "use strict";
     const $ = id => document.getElementById(id);
     const ui = Object.fromEntries(["choose", "choose-home-folder", "home-nav", "refresh", "settings", "settings-dialog", "settings-message", "settings-close", "current-folder", "theme", "retention", "new-section", "location", "message", "home", "browser", "start-note", "reconnect", "recent-empty", "recent-list", "filter-toggle", "filter-panel", "search", "section", "list", "editor-title", "path", "file-dates", "modified-date", "content", "pictures", "picture-files", "add-picture", "save", "dirty", "destination", "move", "name-dialog", "name-title", "name-description", "name-label", "name-input", "name-section-field", "name-section-label", "name-section", "name-cancel", "discard-dialog", "trash-dialog", "trash-description"].map(id => [id, $(id)]));
-    Object.assign(ui, Object.fromEntries(["sidebar-toggle", "notes-sidebar", "sidebar-resizer", "note-tooltip", "drop-hint", "import-dialog", "import-description", "import-section", "message-toast", "dismiss-message", "settings-toast", "dismiss-settings-message", "tag-filter", "sort-notes", "favorites-empty", "favorites-list", "follow-up-heading", "follow-up-empty", "follow-up-list", "follow-up-date", "follow-up-complete", "tags", "favorite", "insert-link", "preview", "template-field", "template", "app-settings", "check-updates"].map(id => [id, $(id)])));
+    Object.assign(ui, Object.fromEntries(["sidebar-toggle", "notes-sidebar", "sidebar-resizer", "note-tooltip", "drop-hint", "import-dialog", "import-description", "import-section", "message-toast", "dismiss-message", "settings-toast", "dismiss-settings-message", "tag-filter", "sort-notes", "favorites-empty", "favorites-list", "follow-up-heading", "follow-up-empty", "follow-up-list", "follow-up-date", "follow-up-complete", "tags", "favorite", "insert-link", "preview", "template-field", "template", "color-mode", "app-settings", "check-updates"].map(id => [id, $(id)])));
     const sortOptions = [
       { value: "name", label: "Name A–Z", shortLabel: "A–Z" },
       { value: "name-desc", label: "Name Z–A", shortLabel: "Z–A" },
@@ -808,6 +859,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     let trashExpanded = false;
     let settingsFolder = null;
     let settingsTheme = "light";
+    let settingsMode = "light";
     let settingsHomeLayout = "two";
     let settingsDays = 30;
     let settingsTrashProblem = "";
@@ -1416,9 +1468,11 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       ui.settings.disabled = busy;
       ui["settings-close"].disabled = busy;
       ui.theme.disabled = busy;
+      ui["color-mode"].disabled = busy;
       homeLayoutSelect.disabled = busy;
       ui.retention.disabled = busy || !(settingsFolder || root) || Boolean(settingsTrashProblem);
       $("edit-note").disabled = !selected || busy;
+      $("print-note").disabled = !selected || busy;
       ui.content.disabled = !editable || busy;
       for (const button of document.querySelectorAll(".format-toolbar button")) button.disabled = !editable || busy;
       $("source").disabled = !editable || busy;
@@ -1670,6 +1724,14 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       clearTimeout(previewTimer);
       previewTimer = setTimeout(renderPreview, 100);
     }
+
+    window.addEventListener("beforeprint", () => {
+      if (current && !ui.browser.hidden) renderPreview();
+    });
+    $("print-note").addEventListener("click", () => {
+      renderPreview();
+      window.print();
+    });
 
     function renderPictures() {
       ui.pictures.replaceChildren();
@@ -2125,15 +2187,32 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         const text = note.searchText.trim().replace(/\s+/g, " ");
         const excerpt = text.length > 180 ? text.slice(0, 180) + "…" : text;
         ui["note-tooltip"].textContent = note.name + " — " + sectionName(note.path) + "\n" + (excerpt || "No note text.");
+        ui["note-tooltip"].style.width = "";
+        ui["note-tooltip"].style.maxHeight = "";
         ui["note-tooltip"].hidden = false;
         tooltipOwner = button;
         button.setAttribute("aria-describedby", "note-tooltip");
         const anchor = button.getBoundingClientRect();
-        const tip = ui["note-tooltip"].getBoundingClientRect();
-        const right = anchor.right + 8;
-        const left = right + tip.width <= window.innerWidth - 12 ? right : anchor.left - tip.width - 8;
-        ui["note-tooltip"].style.left = Math.max(12, Math.min(left, window.innerWidth - tip.width - 12)) + "px";
-        ui["note-tooltip"].style.top = Math.max(12, Math.min(anchor.top, window.innerHeight - tip.height - 12)) + "px";
+        const row = button.closest(".note-row, #follow-up-list li");
+        const bounds = row ? row.getBoundingClientRect() : anchor;
+        let tip = ui["note-tooltip"].getBoundingClientRect();
+        const right = bounds.right + 8;
+        const left = bounds.left - tip.width - 8;
+        if (row && right + tip.width > window.innerWidth - 12 && left < 12) {
+          ui["note-tooltip"].style.width = Math.min(anchor.width, window.innerWidth - 24) + "px";
+          tip = ui["note-tooltip"].getBoundingClientRect();
+          const below = Math.max(0, window.innerHeight - bounds.bottom - 20);
+          const above = Math.max(0, bounds.top - 20);
+          const useBelow = below >= tip.height || below >= above;
+          const height = Math.min(tip.height, useBelow ? below : above);
+          ui["note-tooltip"].style.maxHeight = height + "px";
+          ui["note-tooltip"].style.left = Math.max(12, Math.min(anchor.left, window.innerWidth - tip.width - 12)) + "px";
+          ui["note-tooltip"].style.top = (useBelow ? bounds.bottom + 8 : bounds.top - height - 8) + "px";
+        } else {
+          const horizontal = right + tip.width <= window.innerWidth - 12 ? right : left;
+          ui["note-tooltip"].style.left = Math.max(12, Math.min(horizontal, window.innerWidth - tip.width - 12)) + "px";
+          ui["note-tooltip"].style.top = Math.max(12, Math.min(anchor.top, window.innerHeight - tip.height - 12)) + "px";
+        }
       }
       button.addEventListener("pointerenter", event => { if (event.pointerType !== "touch") show(); });
       button.addEventListener("pointerleave", () => { if (document.activeElement !== button) hideNoteTooltip(button); });
@@ -2711,6 +2790,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       clearMessage(true);
       settingsFolder = null;
       settingsTheme = ui.theme.value;
+      settingsMode = ui["color-mode"].value;
       settingsHomeLayout = ui.home.classList.contains("single-column") ? "single" :
         ui.home.classList.contains("three-columns") ? "three" : "two";
       homeLayoutSelect.value = settingsHomeLayout;
@@ -2727,6 +2807,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     function cancelSettings() {
       ui.theme.value = settingsTheme;
       document.documentElement.dataset.theme = settingsTheme;
+      setColorMode(settingsMode);
       homeLayoutSelect.value = settingsHomeLayout;
       settingsFolder = null;
       ui["settings-dialog"].close();
@@ -2743,6 +2824,15 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     });
     ui.theme.addEventListener("change", () => {
       document.documentElement.dataset.theme = ui.theme.value;
+    });
+    function setColorMode(mode) {
+      ui["color-mode"].value = mode;
+      ui["color-mode"].setAttribute("aria-pressed", String(mode === "dark"));
+      ui["color-mode"].title = mode === "dark" ? "Switch to light mode" : "Switch to dark mode";
+      document.documentElement.dataset.mode = mode;
+    }
+    ui["color-mode"].addEventListener("click", () => {
+      setColorMode(ui["color-mode"].value === "dark" ? "light" : "dark");
     });
     ui.choose.addEventListener("click", () => run(async () => {
       const chosen = await window.showDirectoryPicker({ id: "workplace-notes-folder", mode: "readwrite" });
@@ -2798,11 +2888,12 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         }
         settingsFolder = null;
       }
-      if (ui.theme.value !== settingsTheme) {
+      if (ui.theme.value !== settingsTheme || ui["color-mode"].value !== settingsMode) {
         try {
           localStorage.setItem("workplace-notes-theme", ui.theme.value);
+          localStorage.setItem("workplace-notes-color-mode", ui["color-mode"].value);
         } catch (error) {
-          warnings.push("The theme changed for this session but could not be saved: " + errorText(error));
+          warnings.push("The appearance changed for this session but could not be saved: " + errorText(error));
         }
       }
       const homeLayout = homeLayoutSelect.value;
@@ -2836,7 +2927,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     }));
     ui["app-settings"].hidden = location.protocol !== "https:";
     ui["check-updates"].addEventListener("click", () => run(async () => {
-      if (settingsFolder || ui.theme.value !== settingsTheme || homeLayoutSelect.value !== settingsHomeLayout ||
+      if (settingsFolder || ui.theme.value !== settingsTheme || ui["color-mode"].value !== settingsMode || homeLayoutSelect.value !== settingsHomeLayout ||
           ((settingsFolder || root) && !settingsTrashProblem && Number(ui.retention.value) !== settingsDays)) {
         throw new Error("Save or discard your Settings changes before checking for app updates.");
       }
@@ -3254,10 +3345,22 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     ui["start-note"].addEventListener("click", () => run(() => createNote("")));
 
     document.addEventListener("keydown", event => {
-      if (!event.ctrlKey || event.altKey || event.shiftKey || event.metaKey || event.key.toLowerCase() !== "s" ||
-          !current || !editingNote || ui.browser.hidden || document.querySelector("dialog[open]")) return;
-      event.preventDefault();
-      if (!event.repeat && !ui.save.disabled) ui.save.click();
+      if (!event.ctrlKey || event.metaKey || document.querySelector("dialog[open]")) return;
+      const key = event.key.toLowerCase();
+      if (key === "n" && ((event.shiftKey && !event.altKey) ||
+          (event.altKey && !event.shiftKey && !event.getModifierState("AltGraph"))) && !ui["start-note"].disabled) {
+        event.preventDefault();
+        if (!event.repeat) ui["start-note"].click();
+      } else if (key === "s" && !event.altKey && !event.shiftKey && current && editingNote && !ui.browser.hidden) {
+        event.preventDefault();
+        if (!event.repeat && !ui.save.disabled) ui.save.click();
+      } else if (key === "f" && !event.altKey && !ui.search.disabled && !ui["filter-toggle"].disabled) {
+        event.preventDefault();
+        if (event.repeat) return;
+        if (ui["notes-sidebar"].hidden) ui["sidebar-toggle"].click();
+        if (ui["filter-toggle"].getAttribute("aria-expanded") !== "true") ui["filter-toggle"].click();
+        else ui.search.focus();
+      }
     });
 
     ui.save.addEventListener("click", () => run(async () => {
@@ -3364,12 +3467,23 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
 
     try {
       const savedTheme = localStorage.getItem("workplace-notes-theme");
-      if (savedTheme && [...ui.theme.options].some(option => option.value === savedTheme)) {
+      if (savedTheme === "dark") {
+        ui.theme.value = "light";
+      } else if (savedTheme && [...ui.theme.options].some(option => option.value === savedTheme)) {
         ui.theme.value = savedTheme;
-        document.documentElement.dataset.theme = savedTheme;
       } else if (savedTheme) {
         message("The saved theme is not recognized. Choose a color theme in Settings.", true);
       }
+      const savedMode = localStorage.getItem("workplace-notes-color-mode");
+      if (savedMode === "light" || savedMode === "dark") {
+        setColorMode(savedMode);
+      } else if (savedMode) {
+        message("The saved display mode is not recognized. Choose a display mode in Settings.", true);
+      } else if (savedTheme === "dark") {
+        setColorMode("dark");
+      }
+      document.documentElement.dataset.theme = ui.theme.value;
+      setColorMode(ui["color-mode"].value);
     } catch (error) {
       message("The saved theme could not be loaded in this browser: " + errorText(error), true);
     }

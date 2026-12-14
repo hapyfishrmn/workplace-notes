@@ -7,7 +7,7 @@ A private, local, single-user place to find and organize Markdown notes. No serv
 1. Save this folder somewhere you can keep it, such as your Documents folder. Do not put your notes inside this program folder.
 2. Double-click **Open Workplace Notes.cmd**. Use a current version of Microsoft Edge or Google Chrome. If it opens in another browser, open `index.html` in Edge or Chrome instead.
 3. On the home page, select **Choose folder** and choose an organization-approved folder for your notes. Windows may ask you to allow access. To change folders later, open **Settings**, select **...** beside the current folder, choose a folder, and select **Save and close**.
-4. On the home page, choose **Add Note** or select a recent note to read it. You can also add existing `.md` files to the chosen folder using File Explorer or your approved Copilot workflow. Select the **Refresh** icon in the sidebar to update the list without closing your current note or losing edits. Reopen a note to see changes made to it outside the app.
+4. On the home page, choose **Add Note** or select a recent note to read it. You can also add existing `.md` files to the chosen folder using File Explorer or your approved Copilot workflow. Select the **Refresh** icon beside Home to update the list without closing your current note or losing edits. Reopen a note to see changes made to it outside the app.
 
 To add a Copilot summary, save it as a Markdown (`.md`) file in your notes
 folder or one of its section subfolders, then select **Refresh**. If Copilot
@@ -25,7 +25,14 @@ an open note, continue to drop them onto the editor or use **Add picture**.
 
 The home page shows up to eight notes, ordered by when their files were last changed. The sidebar groups notes by section; select the folder-plus icon to add a section, select a section heading to expand or collapse it, and select a note to open it. Select the **Home** icon to return to the home page. Sections are folders, including existing nested folders. When creating a note, choose its section; **Home** is the notes folder itself and the default when starting from the home page. Select the search icon to open or close search and section filters. Closing clears the search text, but section and tag filters remain active; the icon is highlighted while open or filtering. Search checks file names, section names, note contents, tags, and source fields. Existing notes open in a read-only view. Select **Edit note** to change the Markdown text, metadata, or pictures, then save changes and select **Preview** to return to reading. Preview does not save changes; it asks before discarding unsaved changes. New notes open in the editor. To move a note, select **Edit note**, choose a destination under **Move to**, and select **Move**. The note stays open in its new section.
 
-While editing, select **Save** or press **Ctrl+S** to save changes.
+Press **Ctrl+Shift+F** or **Ctrl+F** to open note search. Press **Ctrl+Shift+N**
+or **Ctrl+Alt+N** to start a new note. Edge and Chrome may use Ctrl+Shift+N to
+open a private browser window instead; if so, use Ctrl+Alt+N or **Add Note**.
+While editing, select **Save** or press **Ctrl+S** to save changes. Shortcuts do
+not override open dialogs.
+Select the printer icon on an open note to print it or save it as a PDF. The
+printout includes the note title and formatted text, including unsaved edits,
+but not the app controls or note details.
 
 Use the formatting toolbar above Note text for H1, H2, and H3 headings, bold, italic, underline, lists,
 and links. Select text first to format it; list and heading buttons apply
@@ -129,7 +136,7 @@ or other files. Confirm your organization's retention and legal-hold rules
 before using automatic deletion.
 Moving a note, or restoring it from Trash, can change its filesystem timestamps.
 
-Open **Settings** to choose a color theme. The theme is stored in this browser on this computer; clearing browser site data may reset it.
+Open **Settings** to choose a color theme. Select the moon or sun icon beside it to switch between Light and Dark modes. Both settings are stored in this browser on this computer; clearing browser site data may reset them. The previous Dark theme becomes Light blue in Dark mode.
 Changes in Settings are saved with **Save and close**. Press **Escape** to
 discard changes, including a newly selected folder.
 
