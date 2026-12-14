@@ -23,7 +23,12 @@ keep editing, the imported note remains in the selected section.
 Separately linked pictures or other files are not imported. To add pictures to
 an open note, continue to drop them onto the editor or use **Add picture**.
 
-The home page shows up to eight notes, ordered by when their files were last changed. The sidebar groups notes by section; select the folder-plus icon to add a section, select a section heading to expand or collapse it, and select a note to open it. Select the **Home** icon to return to the home page. Sections are folders, including existing nested folders. When creating a note, choose its section; **Home** is the notes folder itself and the default when starting from the home page. Select the search icon to open or close search and section filters. Closing clears the search text, but section and tag filters remain active; the icon is highlighted while open or filtering. Search checks file names, section names, note contents, tags, and source fields. Existing notes open in a read-only view. Select **Edit note** to change the Markdown text, metadata, or pictures, then save changes and select **Preview** to return to reading. Preview does not save changes; it asks before discarding unsaved changes. New notes open in the editor. To move a note, select **Edit note**, choose a destination under **Move to**, and select **Move**. The note stays open in its new section.
+The home page shows up to eight notes, ordered by when their files were last changed. The sidebar groups notes by section and shows nested sections beneath their parent. Subsections start collapsed; select a heading to expand or collapse it and its subsections. Select the folder-plus icon to add a section, and select a note to open it. The sidebar hides the `.md` extension, but the file name on disk is unchanged. Select the **Home** icon to return to the home page. Sections are folders, including existing nested folders. When creating a note, choose its section; **Home** is the notes folder itself and the default when starting from the home page. Select the search icon to open or close search and section filters. Closing clears the search text, but section and tag filters remain active; the icon is highlighted while open or filtering. Search checks file names, section names, note contents, tags, and source fields. Existing notes open in a read-only view. Select **Edit note** to change the Markdown text, metadata, or pictures, then save changes and select **Preview** to return to reading. Preview does not save changes; it asks before discarding unsaved changes. New notes open in the editor. To move a note, select **Edit note**, choose a destination under **Move to**, and select **Move**. The note stays open in its new section.
+
+The sidebar calls the notes folder **Main**. Empty sections have no expand
+triangle; a section containing subsections can still be expanded. In section
+selectors, the notes folder is called **Home**. A section actually named
+`Main` appears as `Main\` in the sidebar.
 
 Press **Ctrl+Shift+F** or **Ctrl+F** to open note search. Press **Ctrl+Shift+N**
 or **Ctrl+Alt+N** to start a new note. Edge and Chrome may use Ctrl+Shift+N to
@@ -58,7 +63,8 @@ later within its column. In Settings under **Appearance**, choose 1, 2, or 3
 under **Home layout columns**. Narrow windows stack the columns. Drag
 the handle at the bottom of a section to change its height; on wider screens,
 drag the divider between the columns in the two-column layout to change their widths. The resize handles
-also support arrow keys; Home resets the selected size. The column setting,
+also support arrow keys; Home resets the selected size. A group cannot be
+resized so small that its first available note is cut off. The column setting,
 column positions, order, and sizes are saved in this browser on this computer;
 clearing site data may reset them.
 
@@ -76,6 +82,73 @@ remain in their groups as unavailable until restored or removed from the group.
 If group information changes outside the app, refresh before saving group
 changes. The check cannot prevent another program changing the file at exactly
 the same time.
+
+Select **Add View** on Home to make a workspace for one or more sections and
+their subsections. Home includes every section. A view has its own Favorites,
+Follow-ups, Recent notes, groups, and timelines. A new view gets a timeline
+for all its selected sections and separate timelines for included subfolders.
+When multiple sections are selected, each selected section also gets its own
+timeline. Timeline lists show the section name without parent names; hover over
+it to see the full path. Custom timeline names remain unchanged. These timelines
+are created when the view is added; adding folders later does not create more
+timelines automatically.
+Existing timelines and their names do not change. Add notes, groups, or more timelines from the view. View groups
+do not change Home groups or move notes. Deleting a view leaves its notes
+untouched and keeps its timelines as standalone timelines.
+To change a view or timeline, hover over its name and select the pencil; the
+pencil is also available by keyboard and on touch screens. Press Enter in the
+view name field to save, or Escape to cancel. A view's name and
+sections appear separately below its Add controls.
+Saved views share one Views panel on Home, and standalone timelines share one
+Timelines panel, apart from the Add buttons. Drag a panel's grip to reorder
+it or move it between columns; the same keyboard controls used for other
+Home panels work here.
+Views follow Home's one-, two-, or three-column setting and the Home positions
+and order for Favorites, Follow-ups, Recent notes, and Timelines. View groups
+appear in the last column. Drag a view panel's bottom handle or use its arrow
+keys to change its height; Home resets it. Sizes are saved in this browser for
+each view. Narrow windows stack the columns, as on Home.
+
+You can add another timeline inside a view. Existing standalone timelines remain
+available on Home. A subsection timeline shows notes in that section and its
+subsections; other view timelines use the view's sections. Standalone timelines
+use all notes in the selected folder unless they retain a subsection scope from
+a view. If a scoped section is missing or no longer included in its view, the
+timeline shows a warning. Its heading shows the included sections
+in parentheses, or "All sections" when it includes every section. Timelines automatically show lines in
+saved notes containing valid dates such as `2026-03-05` or `3/5/2026`, including
+the year. A dated line can be a date reference rather than a separate occurrence.
+Select a timeline item to read its context. Edit the note to change an
+automatic entry; refresh after changes made
+outside the app. The horizontal axis is spaced by date and labeled with months
+and years. Scroll vertically within the timeline; zoom and scroll controls stay
+visible. The bottom scrollbar is hidden; drag **Scroll timeline**, use its
+arrow keys, or hold **Shift** and turn the mouse wheel to move sideways.
+Use the zoom buttons or hold **Alt** and
+turn the mouse wheel up to zoom in or down to zoom out, down to 10%. No AI or outside
+service is used to find the dates.
+
+Use **Add Note** on a timeline to create a Markdown note with a date, title, and optional
+details. Choose its section; the file name is made from the date and title, and
+an existing file will not be overwritten. Select the timeline item to open and
+edit the note. Changing or removing its dated line changes or removes the
+automatic timeline entry. Deleting a timeline does not delete its notes.
+
+Views, their groups, timelines, and older manual events are stored in
+`.workplace-notes-views.json` in the selected notes folder. Include it in an
+approved backup and protect it like the notes: it can contain event details
+and note paths. Subsection timelines add a `sectionPath` field. Older copies
+of the app may reject a views file containing that field, so use the updated
+app when opening that folder. New event notes and automatic dated entries are not copied
+into this file. Older events with a related note still open that note, but keep
+their original event details separately. Select an older event without an
+available note to create a note from its saved details; cancel to leave it
+unchanged. Moving a note in the app updates related view-group and older-event
+references when possible. A moved note outside a view's sections is shown
+as unavailable in that view's group. If a note is moved or renamed outside the
+app, edit affected groups to choose its new location. Refresh if
+the views file changes externally; the conflict check cannot prevent another
+program changing it at exactly the same time.
 
 Use the sidebar button beside the title to collapse or expand the sidebar. On
 wider screens, drag its right edge to resize it, or focus the edge and use the
@@ -102,7 +175,8 @@ The editor shows the file's last-modified date and time. The browser does not
 provide the file's creation date.
 To add a subsection, select the folder-plus icon, enter its name, and choose
 the parent section under **Create in**. Choose **Home** for a top-level
-section. The app shows nested sections by their folder paths.
+section. The sidebar shows nested sections under their parent; hover over a
+section name to see its full path.
 
 To add a picture, open a note and drop a picture file onto the editor, or select
 the **Add picture** icon on the formatting toolbar. Select **Save** to keep it. Pictures appear below the
@@ -119,9 +193,9 @@ To delete a note, hover over it in the sidebar and select its trash icon (on a
 touch screen, the icon is always visible). Or, while editing a note, choose
 **Trash (deleted notes)** under **Move to** and select **Move**. Confirm to move the note to the
 collapsed **Trash** section. If you have unsaved edits, you can keep editing
-instead of discarding them. Expand Trash and select **Restore** to return a
+instead of discarding them. Expand Trash and select the restore icon to return a
 note to its original section, provided that section exists and no file with
-the same name is there. Hover over **Restore** to see the destination section.
+the same name is there. Hover over the restore icon to see the destination section.
 
 Trashed notes are kept for 30 days by default. Change the number of days in
 **Settings** and select **Save and close**. The setting is stored with the notes

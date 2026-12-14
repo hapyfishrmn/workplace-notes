@@ -168,6 +168,7 @@
     .home-layout.three-columns .welcome { grid-column: 1 / -1; }
     .home-layout.three-columns .home-column-resizer { display: none; }
     .home-primary, .home-secondary, .home-tertiary { display: flex; flex-direction: column; gap: 16px; min-height: 0; min-width: 0; }
+    .home-group { flex-shrink: 0; }
     .home-dragging .home-column { min-height: 90px; outline: 2px dashed var(--border); outline-offset: -2px; border-radius: 14px; }
     .home-dragging .home-column.home-column-target { outline-color: var(--accent); }
     .home-column-resizer { cursor: col-resize; touch-action: none; position: relative; }
@@ -191,9 +192,82 @@
     .recent p, .favorites p, .followups p, .home-group p { color: var(--muted); line-height: 1.5; }
     .home-actions { display: flex; gap: 6px; overflow-x: auto; padding: 4px; margin: -4px; }
     .home-actions button { flex: 0 0 auto; padding: 7px 8px; font-size: .875rem; white-space: nowrap; scroll-margin-inline: 4px; }
+    .topic-link { display: inline-flex; align-items: center; gap: 6px; }
+    .topic-link svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .home-topic .home-panel-heading { margin: 0; }
+    .home-topic .topic-link { max-width: 100%; text-align: left; overflow-wrap: anywhere; }
+    .home-topic .topic-link svg { flex: none; }
+    .home-topic-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .topic-workspace { display: flex; flex-direction: column; gap: 16px; }
+    .topic-welcome { width: 100%; align-self: flex-start; }
+    :is(.topic-welcome, .topic-title) h2 { display: flex; align-items: center; gap: 6px; margin: 14px 0 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+    .topic-title h2 { margin: 0; font-size: 1.35rem; }
+    :is(.topic-welcome, .topic-title) .topic-edit { width: 28px; min-height: 28px; flex: none; border-color: transparent; background: transparent; color: var(--muted); opacity: 0; }
+    :is(.topic-welcome, .topic-title) h2:hover .topic-edit, :is(.topic-welcome, .topic-title) h2:focus-within .topic-edit { opacity: 1; }
+    :is(.topic-welcome, .topic-title) .topic-edit:hover, :is(.topic-welcome, .topic-title) .topic-edit:focus-visible { color: var(--text); }
+    :is(.topic-welcome, .topic-title) .hint { margin: 8px 0 0; }
+    .topic-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .topic-heading h2 { flex: 1 1 180px; margin: 0; overflow-wrap: anywhere; }
+    .topic-heading .hint { flex-basis: 100%; margin: 0; }
+    .topic-panels { --home-left-width: 41%; display: grid; grid-template-columns: minmax(240px, min(var(--home-left-width), calc(100% - 316px))) minmax(300px, 1fr); gap: 16px; align-items: start; }
+    .topic-panels.single-column { grid-template-columns: minmax(0, 1fr); }
+    .topic-panels.three-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .topic-column { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .topic-panel { display: flex; flex-direction: column; min-height: 0; }
+    .topic-panel h3 { margin: 0 0 10px; }
+    .topic-list { list-style: none; margin: 0; padding: 0; max-height: 18rem; overflow-y: auto; }
+    .topic-panel.home-height-set > .topic-list { flex: 1 1 auto; min-height: 0; max-height: none; }
+    .topic-list li { display: flex; gap: 6px; margin-top: 6px; }
+    .topic-list li > button:first-child { flex: 1; min-width: 0; text-align: left; overflow-wrap: anywhere; }
+    .topic-list small { display: block; color: var(--muted); }
+    .timeline-controls { flex: none; padding: 8px 0; background: var(--surface); }
+    .timeline-zoom { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .timeline-zoom output { min-width: 4em; text-align: center; color: var(--muted); }
+    .timeline-navigation { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; }
+    .timeline-navigation label { flex: none; margin: 0; }
+    .timeline-navigation input { appearance: none; flex: 1 1 0; min-width: 0; height: 32px; margin: 0; padding: 0; border: 0; background: transparent; accent-color: var(--accent); }
+    .timeline-navigation input::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: var(--border); }
+    .timeline-navigation input::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; margin-top: -7px; border: 2px solid var(--surface); border-radius: 50%; background: var(--accent); }
+    .timeline-navigation input::-moz-range-track { height: 10px; border-radius: 5px; background: var(--border); }
+    .timeline-navigation input::-moz-range-thumb { width: 20px; height: 20px; border: 2px solid var(--surface); border-radius: 50%; background: var(--accent); }
+    .timeline-navigation input:disabled { opacity: .5; }
+    @media (forced-colors: active) {
+      .timeline-navigation input::-webkit-slider-runnable-track { background: CanvasText; }
+      .timeline-navigation input::-webkit-slider-thumb { border-color: Canvas; background: CanvasText; }
+      .timeline-navigation input::-moz-range-track { background: CanvasText; }
+      .timeline-navigation input::-moz-range-thumb { border-color: Canvas; background: CanvasText; }
+    }
+    .timeline-panel { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+    .timeline-strip { flex: 1; min-height: 0; overflow: auto; padding: 8px 0; }
+    .timeline-strip::-webkit-scrollbar:horizontal { display: none; }
+    .timeline-canvas { position: relative; min-width: 100%; }
+    .timeline-axis { position: absolute; top: 48px; left: 0; right: 0; height: 2px; background: var(--accent); }
+    .timeline-tick { position: absolute; top: 4px; white-space: nowrap; color: var(--muted); font-size: .85rem; }
+    .timeline-tick::after { content: ""; position: absolute; top: 34px; left: 0; height: 17px; border-left: 1px solid var(--accent); }
+    .timeline-event { position: absolute; width: 190px; overflow-wrap: anywhere; }
+    .timeline-connector { position: absolute; z-index: 0; width: 1px; background: var(--accent); pointer-events: none; }
+    .timeline-connector::before { content: ""; position: absolute; top: -3px; left: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .timeline-card { position: relative; z-index: 1; display: block; width: 100%; min-height: 0; text-align: left; background: var(--surface); padding: 7px 8px; font-size: .82rem; line-height: 1.3; }
+    .timeline-card time, .timeline-card small { display: block; color: var(--muted); font-size: .75rem; }
+    .timeline-card strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: 3px 0 0; font-weight: 600; }
+    .timeline-card .timeline-details { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: pre-wrap; margin: 4px 0; }
+    .timeline-card small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    html:has(#timeline-view:not([hidden])), html:has(#timeline-view:not([hidden])) body { height: 100%; overflow: hidden; }
+    html:has(#timeline-view:not([hidden])) body { display: flex; flex-direction: column; }
+    html:has(#timeline-view:not([hidden])) .workspace { flex: 1; min-height: 0; }
+    html:has(#timeline-view:not([hidden])) .sidebar { min-height: 0; overflow-y: auto; }
+    html:has(#timeline-view:not([hidden])) main { display: flex; flex-direction: column; min-height: 0; }
+    html:has(#timeline-view:not([hidden])) .content-column { flex: 1; min-height: 0; }
+    #timeline-view { height: 100%; min-height: 0; }
+    .topic-dialog form { display: flex; flex-direction: column; max-height: calc(100vh - 34px); padding: 20px; }
+    .topic-dialog-content { overflow-y: auto; min-height: 0; padding: 4px; }
+    .topic-dialog-content .field { margin-bottom: 12px; }
+    .topic-dialog-content textarea { height: 6rem; min-height: 4rem; }
+    .topic-dialog-content .group-note-options { max-height: 30vh; }
+    .topic-dialog .dialog-actions { flex-wrap: wrap; }
     #recent-list { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
     #recent-list button { width: 100%; text-align: left; margin-top: 8px; overflow-wrap: anywhere; }
-    #recent-list small { display: block; color: var(--muted); margin-top: 4px; }
+    #recent-list small { display: block; color: var(--muted); margin-top: 4px; font-size: .72rem; line-height: 1.3; }
     .content-column { min-width: 0; }
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; min-width: 0; box-shadow: 0 6px 20px #17243b0d; }
     .field { margin-bottom: 14px; }
@@ -202,7 +276,10 @@
     #list { list-style: none; margin: 0; padding: 0; max-height: 55vh; overflow-y: auto; }
     #list details { border-top: 1px solid var(--divider); }
     #list summary { cursor: pointer; padding: 10px 4px; font-size: .92rem; font-weight: 600; overflow-wrap: anywhere; }
+    #list summary.empty-section-heading { display: block; cursor: default; }
+    #list summary.empty-section-heading::-webkit-details-marker { display: none; }
     #list ul { list-style: none; padding: 0 0 6px 12px; margin: 0; }
+    #list .section-children { padding: 0 0 2px 10px; margin-left: 8px; border-left: 1px solid var(--divider); }
     #list button { display: block; text-align: left; width: 100%; border: 0; border-radius: 8px; margin-bottom: 3px; overflow-wrap: anywhere; }
     #list button[aria-current="true"] { background: var(--selected); font-weight: 600; }
     #list .empty-section { color: var(--muted); padding: 4px 8px; font-size: .87rem; }
@@ -218,8 +295,9 @@
     #list .note-row:hover .trash-note, #list .note-row:focus-within .trash-note { opacity: 1; }
     #list .trash-row { display: flex; align-items: center; gap: 4px; padding: 4px 0; }
     #list .trash-row span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-    #list .trash-row button { width: auto; margin: 0; }
-    @media (hover: none) { #list .note-row .trash-note { opacity: 1; } }
+    #list .trash-row .restore-note { flex: none; width: 34px; display: inline-flex; margin: 0; color: var(--muted); }
+    #list .trash-row .restore-note:hover:enabled, #list .trash-row .restore-note:focus-visible { color: var(--text); }
+    @media (hover: none) { #list .note-row .trash-note, .topic-welcome .topic-edit, .topic-title .topic-edit { opacity: 1; } }
     .hint { color: var(--muted); font-size: .87rem; }
     #browser { container-type: inline-size; }
     .editor-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px 16px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--divider); }
@@ -373,7 +451,11 @@
     @media (max-width: 1100px) {
       .home-layout { grid-template-columns: 1fr; gap: 16px; }
       .home-layout.three-columns { grid-template-columns: 1fr; grid-template-rows: none; }
+      .topic-panels, .topic-panels.three-columns { grid-template-columns: minmax(0, 1fr); }
       .home-column-resizer { display: none; }
+    }
+    @media (min-width: 1101px) {
+      .topic-welcome.two-columns { width: min(var(--home-left-width, 41%), calc(100% - 326px)); min-width: 240px; }
     }
     @container (max-width: 520px) {
       .editor-heading { grid-template-columns: minmax(0, 1fr) auto; }
@@ -407,6 +489,8 @@
       #list { max-height: 30vh; }
       .editor-layout { grid-template-columns: 1fr; }
       #preview { height: 16rem; }
+      html:has(#timeline-view:not([hidden])) .workspace { grid-template-rows: minmax(0, min(30%, 210px)) minmax(0, 1fr); }
+      html:has(#timeline-view:not([hidden])) .workspace.sidebar-collapsed { grid-template-rows: minmax(0, 1fr); }
     }
     @media (max-width: 430px) {
       .settings-row:has(.theme-options) { grid-template-columns: minmax(0, 1fr) minmax(160px, 60%); gap: 8px; }
@@ -469,10 +553,12 @@
               <div class="home-actions">
                 <button id="start-note" class="primary" title="Add Note (Ctrl+Shift+N or Ctrl+Alt+N)" aria-keyshortcuts="Control+Shift+N Control+Alt+N" disabled>Add Note</button>
                 <button id="add-home-group" type="button" disabled>Add Group</button>
+                <button id="add-topic-view" type="button" disabled>Add View</button>
                 <button id="choose-home-folder" type="button" aria-label="Choose notes folder">Choose folder</button>
                 <button id="reconnect" type="button" class="primary" aria-label="Reconnect notes folder" hidden>Reconnect</button>
               </div>
               <p id="home-group-error" class="hint" role="status" hidden></p>
+              <p id="topic-error" class="hint" role="status" hidden></p>
             </section>
             <section id="home-favorites" class="panel favorites" data-home-panel="favorites">
               <div class="home-panel-heading">
@@ -513,6 +599,8 @@
           </div>
           <div class="home-tertiary home-column" data-home-column="2" hidden></div>
         </div>
+        <section id="topic-view" class="topic-workspace" aria-label="Topic view" hidden></section>
+        <section id="timeline-view" class="topic-workspace" aria-label="Timeline" hidden></section>
         <section id="browser" class="panel reading" aria-label="Note" hidden>
           <div class="editor-heading">
             <div class="editor-identity">
@@ -522,6 +610,7 @@
             <p id="file-dates" class="hint" hidden>Last modified <time id="modified-date"></time></p>
             <div class="actions">
               <button id="favorite" type="button" aria-pressed="false" disabled>☆ Favorite</button>
+              <button id="return-to-topic" type="button" hidden>Back to view</button>
               <button id="edit-note" type="button">Edit note</button>
               <button id="print-note" class="icon-button" type="button" aria-label="Print note" title="Print note, including unsaved edits" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6zM18 11h1"/></svg></button>
               <button id="save" class="primary" title="Save (Ctrl+S)" aria-keyshortcuts="Control+S" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3zM7 3v6h9V3M7 21v-8h10v8"/></svg>Save</button>
@@ -582,6 +671,61 @@
   </div>
   <div id="note-tooltip" role="tooltip" hidden></div>
   <div id="drop-hint" hidden>Drop a Markdown note or picture onto an open note's editor.</div>
+  <dialog id="topic-dialog" class="topic-dialog" aria-labelledby="topic-dialog-title">
+    <form method="dialog">
+      <h2 id="topic-dialog-title">View</h2>
+      <div class="topic-dialog-content">
+        <div class="field"><label for="topic-name">View name</label><input id="topic-name" maxlength="120" required></div>
+        <p>Choose sections for this topic. Subsections are included; choosing Home includes all sections.</p>
+        <div id="topic-sections" class="group-note-options"></div>
+        <p id="topic-validation" role="alert" hidden></p>
+      </div>
+      <div class="dialog-actions"><button type="button" value="delete" hidden>Delete view</button><button type="button" value="cancel">Cancel</button><button class="primary" type="submit" value="save">Save</button></div>
+    </form>
+  </dialog>
+  <dialog id="topic-group-dialog" class="topic-dialog" aria-labelledby="topic-group-title">
+    <form method="dialog">
+      <h2 id="topic-group-title">Group</h2>
+      <div class="topic-dialog-content">
+        <div class="field"><label for="topic-group-name">Group name</label><input id="topic-group-name" maxlength="120" required></div>
+        <p>Choose notes for this group. Notes stay in their sections.</p>
+        <div id="topic-group-options" class="group-note-options"></div>
+        <p id="topic-group-validation" role="alert" hidden></p>
+      </div>
+      <div class="dialog-actions"><button type="submit" value="delete" formnovalidate hidden>Delete group</button><button type="submit" value="cancel" formnovalidate>Cancel</button><button class="primary" type="submit" value="save">Save</button></div>
+    </form>
+  </dialog>
+  <dialog id="timeline-dialog" class="topic-dialog" aria-labelledby="timeline-dialog-title">
+    <form method="dialog">
+      <h2 id="timeline-dialog-title">Timeline</h2>
+      <div class="topic-dialog-content">
+        <div class="field"><label for="timeline-name">Timeline name</label><input id="timeline-name" maxlength="120" required></div>
+        <div class="field"><label for="timeline-topic">View</label><select id="timeline-topic"></select></div>
+        <p id="timeline-validation" role="alert" hidden></p>
+      </div>
+      <div class="dialog-actions"><button type="submit" value="delete" formnovalidate hidden>Delete timeline</button><button type="submit" value="cancel" formnovalidate>Cancel</button><button class="primary" type="submit" value="save">Save</button></div>
+    </form>
+  </dialog>
+  <dialog id="timeline-event-dialog" class="topic-dialog" aria-labelledby="timeline-event-title">
+    <form method="dialog">
+      <h2 id="timeline-event-title">Timeline event</h2>
+      <div class="topic-dialog-content">
+        <div class="field"><label for="event-date">Date</label><input id="event-date" type="date" min="0001-01-01" max="9999-12-31" required></div>
+        <div class="field"><label for="event-title">Title</label><input id="event-title" maxlength="120" required></div>
+        <div class="field"><label for="event-description">Details (optional)</label><textarea id="event-description" maxlength="4000"></textarea></div>
+        <div class="field"><label for="event-section">Save note in</label><select id="event-section"></select></div>
+        <p id="event-validation" role="alert" hidden></p>
+      </div>
+      <div class="dialog-actions"><button type="submit" value="cancel" formnovalidate>Cancel</button><button class="primary" type="submit" value="save">Create note</button></div>
+    </form>
+  </dialog>
+  <dialog id="topic-confirm-dialog" aria-labelledby="topic-confirm-title">
+    <form method="dialog">
+      <h2 id="topic-confirm-title">Confirm deletion</h2>
+      <p id="topic-confirm-message"></p>
+      <div class="dialog-actions"><button type="submit" value="cancel">Cancel</button><button class="primary" type="submit" value="confirm">Delete</button></div>
+    </form>
+  </dialog>
   <dialog id="format-link-dialog" aria-labelledby="format-link-title">
     <form method="dialog">
       <h2 id="format-link-title">Insert link</h2>
@@ -866,7 +1010,15 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     let homeGroups = [];
     let homeGroupText = null;
     let homeGroupProblem = "";
+    let topicViews = [];
+    let topicTimelines = [];
+    let topicDataText = null;
+    let topicProblem = "";
+    let activeTopicId = "";
+    let activeTimelineId = "";
+    let noteReturnView = "";
     const collapsedSections = new Set();
+    const knownSections = new Set();
     let current = null;
     let editingNote = false;
     let savedText = "";
@@ -1035,7 +1187,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         if (!positions || typeof positions !== "object" || Array.isArray(positions) ||
             !["two", "three"].every(layout => positions[layout] && typeof positions[layout] === "object" &&
               !Array.isArray(positions[layout]) && Object.entries(positions[layout]).every(([key, column]) =>
-                (homePanels.has(key) || /^group-[a-f0-9-]+$/.test(key)) &&
+                (homePanels.has(key) || /^(?:group-[a-f0-9-]+|topic-(?:view|timeline)-[a-z]+-[a-f0-9-]+|topic-(?:views|timelines))$/.test(key)) &&
                 Number.isInteger(column) && column >= 0 && column < (layout === "two" ? 2 : 3)))) {
           message("The saved Home column positions are not recognized. Move the sections to choose them again.", true);
         } else homeColumnPositions = positions;
@@ -1097,7 +1249,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       if (saved !== null) {
         const order = JSON.parse(saved);
         if (Array.isArray(order) && new Set(order).size === order.length &&
-            order.every(key => typeof key === "string" && (homePanels.has(key) || /^group-[a-f0-9-]+$/.test(key))) &&
+            order.every(key => typeof key === "string" && (homePanels.has(key) || /^(?:group-[a-f0-9-]+|topic-(?:view|timeline)-[a-z]+-[a-f0-9-]+|topic-(?:views|timelines))$/.test(key))) &&
             [...homePanels.keys()].every(key => order.includes(key))) {
           preferredHomeOrder = order;
           homeOrder = order.filter(key => homePanels.has(key));
@@ -1182,21 +1334,45 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     const homeHeightMin = 140;
     const homeHeightMax = 1600;
     let homeHeights = {};
+    let viewHeights = {};
     let homeColumnWidth = null;
     const homeColumnResizer = ui.home.querySelector(".home-column-resizer");
 
-    function saveHomeSize(key, value) {
+    function saveHomeSize(key, value, area = "Home") {
       try {
         localStorage.setItem(key, value);
       } catch (error) {
-        message("The Home size changed for this session but could not be saved: " + errorText(error), true);
+        message("The " + area + " size changed for this session but could not be saved: " + errorText(error), true);
       }
     }
 
     function setHomeHeight(panel, height) {
-      panel.style.height = height === null ? "" : Math.round(Math.max(homeHeightMin, Math.min(homeHeightMax, height))) + "px";
+      const resizer = panel.querySelector(".home-height-resizer");
+      const list = panel.querySelector(".home-group-list, .topic-list");
+      const first = list && list.firstElementChild;
+      let minimum = homeHeightMin;
+      if (first && panel.getBoundingClientRect().width) {
+        const panelStyle = getComputedStyle(panel);
+        const resizerStyle = getComputedStyle(resizer);
+        const firstHeight = first.getBoundingClientRect().bottom - list.getBoundingClientRect().top + list.scrollTop;
+        list.style.minHeight = Math.ceil(firstHeight) + "px";
+        minimum = Math.max(minimum, Math.ceil(first.getBoundingClientRect().bottom - panel.getBoundingClientRect().top +
+          list.scrollTop + resizer.getBoundingClientRect().height + parseFloat(resizerStyle.marginBottom) +
+          parseFloat(panelStyle.paddingBottom) + parseFloat(panelStyle.borderBottomWidth)));
+      }
+      const maximum = Math.max(homeHeightMax, minimum);
+      panel.style.height = height === null ? "" : Math.round(Math.max(minimum, Math.min(maximum, height))) + "px";
       panel.classList.toggle("home-height-set", height !== null);
-      panel.querySelector(".home-height-resizer").setAttribute("aria-valuenow", String(Math.round(panel.getBoundingClientRect().height)));
+      resizer.setAttribute("aria-valuemin", String(minimum));
+      resizer.setAttribute("aria-valuemax", String(maximum));
+      resizer.setAttribute("aria-valuenow", String(Math.round(panel.getBoundingClientRect().height)));
+    }
+
+    function clampHomeGroups() {
+      if (ui.home.hidden) return;
+      for (const [key, panel] of homePanels) {
+        if (key.startsWith("group-")) setHomeHeight(panel, panel.style.height ? parseFloat(panel.style.height) : null);
+      }
     }
 
     function applyHomeColumnWidth() {
@@ -1207,6 +1383,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         homeColumnResizer.setAttribute("aria-valuenow", String(Math.round(width)));
         homeColumnResizer.setAttribute("aria-valuemax", String(Math.max(240, Math.round(ui.home.clientWidth - 326))));
       }
+      clampHomeGroups();
     }
 
     try {
@@ -1214,7 +1391,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       if (saved !== null) {
         const heights = JSON.parse(saved);
         if (!heights || typeof heights !== "object" || Array.isArray(heights) ||
-            Object.entries(heights).some(([key, height]) => (!homePanels.has(key) && !/^group-[a-f0-9-]+$/.test(key)) || !Number.isInteger(height) || height < homeHeightMin || height > homeHeightMax)) {
+            Object.entries(heights).some(([key, height]) => (!homePanels.has(key) && !/^group-[a-f0-9-]+$/.test(key)) || !Number.isInteger(height) || height < homeHeightMin || height > (key.startsWith("group-") ? 10000 : homeHeightMax))) {
           message("The saved Home section sizes are not recognized. Resize the sections to choose them again.", true);
         } else {
           homeHeights = heights;
@@ -1236,9 +1413,23 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     } catch (error) {
       message("The saved Home column width could not be loaded: " + errorText(error), true);
     }
+    try {
+      const saved = localStorage.getItem("workplace-notes-view-heights");
+      if (saved !== null) {
+        const heights = JSON.parse(saved);
+        if (!heights || typeof heights !== "object" || Array.isArray(heights) ||
+            Object.entries(heights).some(([key, height]) =>
+              !/^view-[a-f0-9-]+:(?:favorites|followups|recent|timelines|group-[a-f0-9-]+)$/.test(key) ||
+              !Number.isInteger(height) || height < homeHeightMin || height > 10000)) {
+          message("The saved view section sizes are not recognized. Resize the sections to choose them again.", true);
+        } else viewHeights = heights;
+      }
+    } catch (error) {
+      message("The saved view section sizes could not be loaded: " + errorText(error), true);
+    }
     applyHomeColumnWidth();
 
-    function setupHomePanelHeight(key, panel) {
+    function setupHomePanelHeight(key, panel, heights = homeHeights, storageKey = "workplace-notes-home-heights", area = "Home") {
       const resizer = panel.querySelector(".home-height-resizer");
       let drag = null;
       resizer.addEventListener("focus", () => resizer.setAttribute("aria-valuenow", String(Math.round(panel.getBoundingClientRect().height))));
@@ -1254,9 +1445,9 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       resizer.addEventListener("pointerup", event => {
         if (!drag || drag.id !== event.pointerId) return;
         drag = null;
-        homeHeights[key] = Math.round(parseFloat(panel.style.height) || panel.getBoundingClientRect().height);
-        setHomeHeight(panel, homeHeights[key]);
-        saveHomeSize("workplace-notes-home-heights", JSON.stringify(homeHeights));
+        heights[key] = Math.round(parseFloat(panel.style.height) || panel.getBoundingClientRect().height);
+        setHomeHeight(panel, heights[key]);
+        saveHomeSize(storageKey, JSON.stringify(heights), area);
       });
       resizer.addEventListener("lostpointercapture", event => {
         if (!drag || drag.id !== event.pointerId) return;
@@ -1272,9 +1463,9 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         else return;
         event.preventDefault();
         setHomeHeight(panel, height);
-        if (height === null) delete homeHeights[key];
-        else homeHeights[key] = parseFloat(panel.style.height);
-        saveHomeSize("workplace-notes-home-heights", JSON.stringify(homeHeights));
+        if (height === null) delete heights[key];
+        else heights[key] = parseFloat(panel.style.height);
+        saveHomeSize(storageKey, JSON.stringify(heights), area);
       });
     }
     for (const [key, panel] of homePanels) setupHomePanelHeight(key, panel);
@@ -1338,6 +1529,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       applyHomeOrder();
       homeLayoutSelect.value = layout;
       applyHomeColumnWidth();
+      if (!$("topic-view").hidden) renderTopicView();
     }
     try {
       const saved = localStorage.getItem("workplace-notes-home-single-column");
@@ -1443,7 +1635,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     }
 
     ui["name-cancel"].addEventListener("click", () => ui["name-dialog"].close("cancel"));
-    for (const dialog of [ui["name-dialog"], ui["import-dialog"], ui["discard-dialog"], ui["trash-dialog"], $("format-link-dialog"), $("home-group-dialog"), $("delete-home-group-dialog")]) {
+    for (const dialog of [ui["name-dialog"], ui["import-dialog"], ui["discard-dialog"], ui["trash-dialog"], $("format-link-dialog"), $("home-group-dialog"), $("delete-home-group-dialog"), $("topic-dialog"), $("topic-group-dialog"), $("timeline-dialog"), $("timeline-event-dialog"), $("topic-confirm-dialog")]) {
       dialog.addEventListener("keydown", event => {
         if (event.key === "Escape") {
           event.preventDefault();
@@ -1457,6 +1649,8 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       const editable = selected && editingNote;
       for (const id of ["refresh", "new-section", "start-note", "search", "section", "tag-filter", "sort-notes"]) ui[id].disabled = !root || busy;
       $("add-home-group").disabled = !root || busy || Boolean(homeGroupProblem);
+      $("add-topic-view").disabled = !root || busy || Boolean(topicProblem);
+      for (const button of document.querySelectorAll("[data-topic-action]")) button.disabled = !root || busy || Boolean(topicProblem);
       for (const button of ui.home.querySelectorAll(".manage-home-group")) button.disabled = !root || busy || Boolean(homeGroupProblem);
       ui.choose.disabled = busy || !("showDirectoryPicker" in window);
       ui["choose-home-folder"].hidden = Boolean(root);
@@ -1473,6 +1667,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       ui.retention.disabled = busy || !(settingsFolder || root) || Boolean(settingsTrashProblem);
       $("edit-note").disabled = !selected || busy;
       $("print-note").disabled = !selected || busy;
+      $("return-to-topic").disabled = busy;
       ui.content.disabled = !editable || busy;
       for (const button of document.querySelectorAll(".format-toolbar button")) button.disabled = !editable || busy;
       $("source").disabled = !editable || busy;
@@ -1512,8 +1707,13 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     function showView(view) {
       const home = view === "home";
       ui.home.hidden = !home;
-      ui.browser.hidden = home;
+      ui.browser.hidden = view !== "browser";
+      $("topic-view").hidden = view !== "topic";
+      $("timeline-view").hidden = view !== "timeline";
+      $("return-to-topic").hidden = view !== "browser" || !noteReturnView;
       ui["home-nav"].setAttribute("aria-pressed", String(home));
+      if (home) clampHomeGroups();
+      if (view === "topic") clampViewPanels();
     }
 
     function setNoteEditing(editing) {
@@ -1979,6 +2179,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       for (const group of homeGroups) {
         if (Object.hasOwn(homeHeights, group.id)) setHomeHeight(homePanels.get(group.id), homeHeights[group.id]);
       }
+      clampHomeGroups();
     }
 
     async function editHomeGroup(id) {
@@ -2082,12 +2283,972 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       await editHomeGroup(id);
     }));
 
+    const topicFile = ".workplace-notes-views.json";
+    const topicFormat = "workplace-notes-views-v1";
+
+    function validTopicReference(reference) {
+      return hasOnlyKeys(reference, ["path", "name"]) && typeof reference.path === "string" &&
+        typeof reference.name === "string" && Boolean(reference.name);
+    }
+
+    function validateTopicData(data) {
+      const validId = id => typeof id === "string" && /^[a-z]+-[a-f0-9-]+$/.test(id);
+      const validTitle = name => typeof name === "string" && Boolean(name.trim()) && name.length <= 120;
+      if (!hasOnlyKeys(data, ["format", "views", "timelines"]) || data.format !== topicFormat ||
+          !Array.isArray(data.views) || !Array.isArray(data.timelines) ||
+          data.views.some(view => !hasOnlyKeys(view, ["id", "name", "sections", "groups"]) ||
+            !validId(view.id) || !validTitle(view.name) || !Array.isArray(view.sections) || !view.sections.length ||
+            view.sections.some(path => typeof path !== "string") || new Set(view.sections).size !== view.sections.length ||
+            !Array.isArray(view.groups) || view.groups.some(group => !hasOnlyKeys(group, ["id", "name", "notes"]) ||
+              !validId(group.id) || !validTitle(group.name) || !Array.isArray(group.notes) ||
+              group.notes.some(note => !validTopicReference(note)) ||
+              new Set(group.notes.map(noteReference)).size !== group.notes.length) ||
+            new Set(view.groups.map(group => group.id)).size !== view.groups.length) ||
+          new Set(data.views.map(view => view.id)).size !== data.views.length ||
+          data.timelines.some(timeline => !hasOnlyKeys(timeline, ["id", "name", "viewId", "events", "sectionPath"]) ||
+            !validId(timeline.id) || !validTitle(timeline.name) || typeof timeline.viewId !== "string" ||
+            (timeline.viewId && !data.views.some(view => view.id === timeline.viewId)) ||
+            (Object.hasOwn(timeline, "sectionPath") && (typeof timeline.sectionPath !== "string" || !timeline.sectionPath)) ||
+            !Array.isArray(timeline.events) || timeline.events.some(event =>
+              !hasOnlyKeys(event, ["id", "date", "title", "description", "note"]) ||
+              !validId(event.id) || !validFollowUpDate(event.date) || !validTitle(event.title) ||
+              typeof event.description !== "string" || event.description.length > 4000 ||
+              (event.note !== null && !validTopicReference(event.note))) ||
+            new Set(timeline.events.map(event => event.id)).size !== timeline.events.length) ||
+          new Set(data.timelines.map(timeline => timeline.id)).size !== data.timelines.length) {
+        throw new Error("The views file has an unrecognized format. It was not changed.");
+      }
+    }
+
+    async function readTopicData() {
+      let handle;
+      try {
+        handle = await root.getFileHandle(topicFile);
+      } catch (error) {
+        if (error.name === "NotFoundError") return { text: null, views: [], timelines: [] };
+        throw error;
+      }
+      const text = await (await handle.getFile()).text();
+      const data = JSON.parse(text);
+      validateTopicData(data);
+      return { text, views: data.views, timelines: data.timelines };
+    }
+
+    async function saveTopicData(views, timelines) {
+      const data = { format: topicFormat, views, timelines };
+      validateTopicData(data);
+      const latest = await readTopicData();
+      if (latest.text !== topicDataText) throw new Error("Views changed outside the app. Refresh before trying again.");
+      const text = JSON.stringify(data, null, 2);
+      const handle = await root.getFileHandle(topicFile, { create: true });
+      await writeFile(handle, text);
+      if (await (await handle.getFile()).text() !== text) throw new Error("The views file could not be verified. Refresh and check your views.");
+      topicViews = views;
+      topicTimelines = timelines;
+      topicDataText = text;
+      renderTopicLinks();
+    }
+
+    function topicNotes(view) {
+      return notes.filter(note => view.sections.some(path => !path || note.path === path || note.path.startsWith(path + "/")));
+    }
+
+    function sectionContains(section, path) {
+      return !section || path === section || path.startsWith(section + "/");
+    }
+
+    function timelineContainsPath(timeline, path) {
+      const view = topicViews.find(item => item.id === timeline.viewId);
+      return (!view || view.sections.some(section => sectionContains(section, path))) &&
+        (!timeline.sectionPath || sectionContains(timeline.sectionPath, path));
+    }
+
+    function timelineDefaultName(name) {
+      return name.length <= 120 ? name : name.slice(0, 117).replace(/[\uD800-\uDBFF]$/, "") + "...";
+    }
+
+    function timelineListName(timeline, view) {
+      const shortSection = path => path.split("/").pop();
+      if (timeline.sectionPath && timeline.name === timelineDefaultName(sectionName(timeline.sectionPath))) {
+        return shortSection(timeline.sectionPath);
+      }
+      if (!timeline.sectionPath && view && !view.sections.includes("") &&
+          timeline.name === timelineDefaultName(view.sections.map(sectionName).join(", "))) {
+        return view.sections.map(shortSection).join(", ");
+      }
+      return timeline.name;
+    }
+
+    function topicButton(text, action, label = "") {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = text;
+      if (label) button.setAttribute("aria-label", label);
+      button.dataset.topicAction = "";
+      button.addEventListener("click", () => run(action));
+      return button;
+    }
+
+    async function confirmTopicDeletion(text) {
+      $("topic-confirm-message").textContent = text;
+      return await showDialog($("topic-confirm-dialog")) === "confirm";
+    }
+
+    function renderTopicLinks() {
+      for (const [key, panel] of homePanels) {
+        if (key.startsWith("topic-view-") || key.startsWith("topic-timeline-") || key === "topic-views" || key === "topic-timelines") {
+          panel.remove();
+          homePanels.delete(key);
+        }
+      }
+      const makeLink = (name, label, action, path) => {
+        const button = topicButton(name, action, label + ": " + name);
+        button.classList.add("topic-link");
+        const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        icon.setAttribute("viewBox", "0 0 24 24");
+        icon.setAttribute("aria-hidden", "true");
+        const shape = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        shape.setAttribute("d", path);
+        icon.append(shape);
+        button.prepend(icon);
+        return button;
+      };
+      const addPanel = (key, title, gripName) => {
+        const panel = document.createElement("section");
+        panel.className = "panel home-topic";
+        panel.dataset.homePanel = key;
+        const heading = document.createElement("div");
+        heading.className = "home-panel-heading";
+        const controls = document.createElement("div");
+        controls.className = "home-panel-controls";
+        const grip = document.createElement("button");
+        grip.type = "button";
+        grip.className = "home-drag";
+        grip.draggable = true;
+        grip.textContent = "⠿";
+        grip.setAttribute("aria-label", "Drag " + gripName + " to reorder; use arrow keys to change columns or activate to move later");
+        grip.title = "Drag to reorder; use arrow keys to change columns";
+        controls.append(grip);
+        heading.append(title, controls);
+        panel.append(heading);
+        homePanels.set(key, panel);
+        setupHomePanelOrder(key, panel);
+        return panel;
+      };
+      const addCollection = (items, key, headingText, label, iconPath, open) => {
+        if (!items.length) return;
+        const legacyKeys = new Set(items.map(item => "topic-" + label.toLowerCase() + "-" + item.id));
+        const oldKey = preferredHomeOrder.find(item => legacyKeys.has(item));
+        if (oldKey && !preferredHomeOrder.includes(key)) preferredHomeOrder.splice(preferredHomeOrder.indexOf(oldKey), 0, key);
+        for (const layout of ["two", "three"]) {
+          const previous = oldKey && Object.hasOwn(homeColumnPositions[layout], oldKey) ? oldKey :
+            [...legacyKeys].find(item => Object.hasOwn(homeColumnPositions[layout], item));
+          if (previous && !Object.hasOwn(homeColumnPositions[layout], key)) {
+            homeColumnPositions[layout][key] = homeColumnPositions[layout][previous];
+          }
+        }
+        const title = document.createElement("h2");
+        title.textContent = headingText;
+        const panel = addPanel(key, title, headingText.toLowerCase());
+        const links = document.createElement("div");
+        links.className = "home-topic-links";
+        for (const item of items) {
+          const name = label === "Timeline" ? timelineListName(item) : item.name;
+          const button = makeLink(name, label, () => open(item.id), iconPath);
+          if (name !== item.name) {
+            button.title = item.sectionPath;
+            button.setAttribute("aria-label", label + ": " + name + " (" + item.sectionPath + ")");
+          }
+          links.append(button);
+        }
+        panel.append(links);
+      };
+      addCollection(topicViews, "topic-views", "Views", "View", "M4 5h16v14H4zM10 5v14M10 12h10", openTopicView);
+      addCollection(topicTimelines.filter(item => !item.viewId), "topic-timelines", "Timelines", "Timeline", "M3 12h18M6 8v8M12 8v8M18 8v8", openTimeline);
+      homeOrder = preferredHomeOrder.filter(key => homePanels.has(key));
+      for (const key of homePanels.keys()) if (!homeOrder.includes(key)) homeOrder.push(key);
+      applyHomeOrder();
+    }
+
+    async function openTopicView(id) {
+      if (!topicViews.some(view => view.id === id)) throw new Error("This view is no longer available. Refresh and try again.");
+      if (!await canDiscard()) return;
+      if (isDirty()) clearEditor();
+      activeTopicId = id;
+      noteReturnView = "topic";
+      renderTopicView();
+      showView("topic");
+    }
+
+    async function openTimeline(id) {
+      const timeline = topicTimelines.find(item => item.id === id);
+      if (!timeline) throw new Error("This timeline is no longer available. Refresh and try again.");
+      if (!await canDiscard()) return;
+      if (isDirty()) clearEditor();
+      activeTimelineId = id;
+      activeTopicId = timeline.viewId;
+      noteReturnView = "timeline";
+      renderTimelineView();
+      showView("timeline");
+    }
+
+    async function openTopicNote(note, returnView) {
+      if (!await canDiscard()) return;
+      noteReturnView = returnView;
+      await openNote(note);
+    }
+
+    $("return-to-topic").addEventListener("click", () => run(async () => {
+      if (!await canDiscard()) return;
+      if (isDirty()) clearEditor();
+      if (noteReturnView === "timeline") await openTimeline(activeTimelineId);
+      else await openTopicView(activeTopicId);
+    }));
+
+    function topicNoteList(items, empty, returnView) {
+      const list = document.createElement("ul");
+      list.className = "topic-list";
+      for (const note of items) {
+        const item = document.createElement("li");
+        const button = topicButton(note.name, () => openTopicNote(note, returnView), note.name + " in " + sectionName(note.path));
+        const section = document.createElement("small");
+        section.textContent = sectionName(note.path);
+        button.append(section);
+        attachNoteTooltip(button, note);
+        item.append(button);
+        list.append(item);
+      }
+      if (!items.length) {
+        const item = document.createElement("li");
+        item.className = "hint";
+        item.textContent = empty;
+        list.append(item);
+      }
+      return list;
+    }
+
+    function topicPanel(name, content, action = null) {
+      const panel = document.createElement("section");
+      panel.className = "panel topic-panel";
+      const heading = document.createElement("div");
+      heading.className = "topic-heading";
+      const title = document.createElement("h3");
+      title.textContent = name;
+      heading.append(title);
+      if (action) heading.append(action);
+      panel.append(heading, content);
+      return panel;
+    }
+
+    function topicWelcome(name, buttons, description = "") {
+      const header = document.createElement("section");
+      header.className = "panel welcome topic-welcome";
+      header.classList.toggle("two-columns", activeHomeLayout === "two");
+      if (homeColumnWidth !== null) header.style.setProperty("--home-left-width", homeColumnWidth + "px");
+      const actions = document.createElement("div");
+      actions.className = "home-actions";
+      actions.append(...buttons);
+      const title = document.createElement("h2");
+      const nameText = document.createElement("span");
+      nameText.textContent = name;
+      title.append(nameText);
+      header.append(actions, title);
+      if (description) {
+        const scope = document.createElement("p");
+        scope.className = "hint";
+        scope.textContent = description;
+        header.append(scope);
+      }
+      return header;
+    }
+
+    function addTopicEdit(header, action, label) {
+      const edit = topicButton("", action, label);
+      edit.className = "topic-edit icon-button";
+      edit.title = label;
+      edit.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4M15 5l2-2 4 4-2 2"/></svg>';
+      header.querySelector("h2").append(edit);
+    }
+
+    function clampViewPanels() {
+      const host = $("topic-view");
+      if (host.hidden) return;
+      for (const panel of host.querySelectorAll("[data-view-height]")) {
+        setHomeHeight(panel, panel.style.height ? parseFloat(panel.style.height) : null);
+      }
+    }
+    window.addEventListener("resize", clampViewPanels);
+
+    function forgetViewHeights(viewId, groupId = "") {
+      const prefix = viewId + ":";
+      const keys = Object.keys(viewHeights).filter(key => groupId ? key === prefix + groupId : key.startsWith(prefix));
+      if (!keys.length) return;
+      for (const key of keys) delete viewHeights[key];
+      saveHomeSize("workplace-notes-view-heights", JSON.stringify(viewHeights), "View");
+    }
+
+    function renderTopicView() {
+      const view = topicViews.find(item => item.id === activeTopicId);
+      if (!view) return;
+      const host = $("topic-view");
+      host.replaceChildren();
+      const addNote = topicButton("Add Note", async () => {
+          const path = view.sections.find(section => folders.has(section));
+          if (path === undefined) throw new Error("The sections for this view are unavailable. Edit the view to choose a section.");
+          noteReturnView = "topic";
+          await createNote(path);
+        });
+      addNote.classList.add("primary");
+      const header = topicWelcome(view.name, [
+        addNote,
+        topicButton("Add Group", () => editTopicGroup(view.id, "")),
+        topicButton("Add Timeline", () => editTimeline("", view.id))
+      ], "Sections: " + view.sections.map(sectionName).join(", ") + " (including subsections)");
+      const title = document.createElement("section");
+      title.className = "topic-title";
+      title.append(header.querySelector("h2"), header.querySelector(".hint"));
+      addTopicEdit(title, () => editTopicView(view.id), "Edit view");
+      const panels = document.createElement("div");
+      panels.className = "topic-panels";
+      panels.classList.toggle("single-column", activeHomeLayout === "single");
+      panels.classList.toggle("three-columns", activeHomeLayout === "three");
+      if (homeColumnWidth !== null) panels.style.setProperty("--home-left-width", homeColumnWidth + "px");
+      const count = activeHomeLayout === "single" ? 1 : activeHomeLayout === "three" ? 3 : 2;
+      const columns = Array.from({ length: count }, () => {
+        const column = document.createElement("div");
+        column.className = "topic-column";
+        panels.append(column);
+        return column;
+      });
+      const scoped = topicNotes(view);
+      const builtins = new Map();
+      const makeViewPanel = (key, name, content, action = null) => {
+        const panel = topicPanel(name, content, action);
+        const sizeKey = view.id + ":" + key;
+        panel.id = "view-panel-" + view.id + "-" + key;
+        panel.dataset.viewHeight = sizeKey;
+        const resizer = document.createElement("div");
+        resizer.className = "home-height-resizer";
+        resizer.setAttribute("role", "separator");
+        resizer.setAttribute("aria-label", "Resize " + name + " height");
+        resizer.setAttribute("aria-controls", panel.id);
+        resizer.setAttribute("aria-orientation", "horizontal");
+        resizer.setAttribute("aria-valuemin", String(homeHeightMin));
+        resizer.setAttribute("aria-valuemax", String(homeHeightMax));
+        resizer.tabIndex = 0;
+        resizer.title = "Drag or use arrow keys to resize; Home resets";
+        panel.append(resizer);
+        setupHomePanelHeight(sizeKey, panel, viewHeights, "workplace-notes-view-heights", "View");
+        if (Object.hasOwn(viewHeights, sizeKey)) setHomeHeight(panel, viewHeights[sizeKey]);
+        return panel;
+      };
+      builtins.set("favorites", makeViewPanel("favorites", "Favorites", topicNoteList(scoped.filter(note => note.favorite), "No favorites in this view.", "topic")));
+      const followups = scoped.filter(note => note.followUp && !note.followUp.completed)
+        .sort((a, b) => a.followUp.date.localeCompare(b.followUp.date) || a.name.localeCompare(b.name));
+      const followList = topicNoteList(followups, "No follow-ups in this view.", "topic");
+      for (let i = 0; i < followups.length; i++) {
+        const note = followups[i];
+        const date = document.createElement("small");
+        date.textContent = "Follow-up: " + note.followUp.date;
+        followList.children[i].firstElementChild.append(date);
+        followList.children[i].append(topicButton("Completed", async () => { await completeFollowUp(note); renderTopicView(); }, "Mark follow-up for " + note.name + " complete"));
+      }
+      builtins.set("followups", makeViewPanel("followups", "Follow-ups", followList));
+      const recent = [...scoped].sort((a, b) => b.modified - a.modified || a.name.localeCompare(b.name)).slice(0, 8);
+      builtins.set("recent", makeViewPanel("recent", "Recent notes", topicNoteList(recent, "No notes in these sections.", "topic")));
+      const timelineList = document.createElement("ul");
+      timelineList.className = "topic-list";
+      for (const timeline of topicTimelines.filter(item => item.viewId === view.id)) {
+        const item = document.createElement("li");
+        const legacyName = timeline.name === view.name.slice(0, 110) + " timeline";
+        const label = legacyName ? view.name : timelineListName(timeline, view);
+        const button = topicButton(label, () => openTimeline(timeline.id));
+        if (!legacyName && label !== timeline.name) {
+          const scope = timeline.sectionPath || view.sections.map(sectionName).join(", ");
+          button.title = scope;
+          button.setAttribute("aria-label", label + " (" + scope + ")");
+        }
+        item.append(button);
+        timelineList.append(item);
+      }
+      if (!timelineList.children.length) {
+        const item = document.createElement("li");
+        item.className = "hint";
+        item.textContent = "Add a timeline to view dated notes.";
+        timelineList.append(item);
+      }
+      const timelinePanel = makeViewPanel("timelines", "Timelines", timelineList);
+      builtins.set("topic-timelines", timelinePanel);
+      homeOrder.forEach((key, index) => {
+        if (builtins.has(key)) columns[homePanelColumn(key, index)].append(builtins.get(key));
+      });
+      if (!homeOrder.includes("topic-timelines")) {
+        columns[homePanelColumn("topic-timelines", homeOrder.length)].append(timelinePanel);
+      }
+      for (const group of view.groups) {
+        const members = group.notes.map(ref => scoped.find(note => note.path === ref.path && note.name === ref.name)).filter(Boolean);
+        const list = topicNoteList(members, "No available notes in this group.", "topic");
+        if (members.length !== group.notes.length) {
+          const warning = document.createElement("li");
+          warning.className = "hint";
+          warning.textContent = (group.notes.length - members.length) + " note(s) unavailable or outside this view.";
+          list.append(warning);
+        }
+        const column = columns[count - 1];
+        column.insertBefore(makeViewPanel(group.id, group.name, list, topicButton("Edit", () => editTopicGroup(view.id, group.id), "Edit group " + group.name)),
+          timelinePanel.parentElement === column ? timelinePanel : null);
+      }
+      host.append(header, title, panels);
+      clampViewPanels();
+    }
+
+    const timelineZoomSteps = [0.1, 0.25, 0.5, 1, 2, 4, 8];
+    let timelineZoomIndex = 3;
+    let lastTimelineWheel = 0;
+
+    function syncTimelineScroll() {
+      const strip = $("timeline-view").querySelector(".timeline-strip");
+      const slider = $("timeline-view").querySelector(".timeline-navigation input");
+      if (!strip || !slider || !strip.clientWidth) return;
+      const maximum = Math.max(0, Math.ceil(strip.scrollWidth - strip.clientWidth));
+      slider.max = String(maximum);
+      slider.value = String(Math.round(strip.scrollLeft));
+      slider.disabled = maximum === 0;
+    }
+    window.addEventListener("resize", syncTimelineScroll);
+
+    function renderTimelineView() {
+      const timeline = topicTimelines.find(item => item.id === activeTimelineId);
+      if (!timeline) return;
+      const host = $("timeline-view");
+      host.replaceChildren();
+      const view = topicViews.find(item => item.id === timeline.viewId);
+      const scope = timeline.sectionPath ? sectionName(timeline.sectionPath) :
+        view && !view.sections.includes("") ? view.sections.map(sectionName).join(", ") : "All sections";
+      const back = timeline.viewId
+        ? topicButton("Back to view", () => openTopicView(timeline.viewId))
+        : topicButton("Home", async () => { noteReturnView = ""; showView("home"); });
+      const addNote = topicButton("Add Note", () => createTimelineNote(timeline.id));
+      addNote.classList.add("primary");
+      const header = topicWelcome((timeline.name === scope ? "Timeline" : timeline.name) + " (" + scope + ")", [addNote, back]);
+      addTopicEdit(header, () => editTimeline(timeline.id, timeline.viewId), "Edit timeline");
+      const panel = document.createElement("section");
+      panel.className = "panel timeline-panel";
+      const controls = document.createElement("div");
+      controls.className = "timeline-controls";
+      const strip = document.createElement("div");
+      strip.className = "timeline-strip";
+      strip.tabIndex = 0;
+      strip.setAttribute("aria-label", "Dated notes; scroll horizontally or vertically to explore");
+      const zoom = document.createElement("div");
+      zoom.className = "timeline-zoom";
+      const zoomLabel = document.createElement("output");
+      zoomLabel.textContent = Math.round(timelineZoomSteps[timelineZoomIndex] * 100) + "%";
+      zoomLabel.setAttribute("aria-live", "polite");
+      const changeZoom = (direction, focusControl = true, clientX = null) => {
+        const next = Math.max(0, Math.min(timelineZoomSteps.length - 1, timelineZoomIndex + direction));
+        if (next === timelineZoomIndex) return;
+        const anchor = clientX === null ? strip.clientWidth / 2 :
+          Math.max(0, Math.min(strip.clientWidth, clientX - strip.getBoundingClientRect().left));
+        const center = (strip.scrollLeft + anchor) / strip.scrollWidth;
+        const verticalPosition = strip.scrollTop;
+        timelineZoomIndex = next;
+        renderTimelineView();
+        const updated = host.querySelector(".timeline-strip");
+        updated.scrollLeft = center * updated.scrollWidth - anchor;
+        if (focusControl) host.querySelector(direction < 0 ? '[aria-label="Zoom out"]' : '[aria-label="Zoom in"]').focus({ preventScroll: true });
+        requestAnimationFrame(() => {
+          if (updated.isConnected && !host.hidden) updated.scrollTop = verticalPosition;
+        });
+      };
+      host.onwheel = event => {
+        if (event.shiftKey && !event.altKey && event.deltaY) {
+          event.preventDefault();
+          strip.scrollLeft += event.deltaY;
+          return;
+        }
+        if (!event.altKey) return;
+        event.preventDefault();
+        const now = performance.now();
+        if (!event.deltaY || now - lastTimelineWheel < 120) return;
+        lastTimelineWheel = now;
+        changeZoom(event.deltaY < 0 ? 1 : -1, false, event.clientX);
+      };
+      const zoomOut = topicButton("−", () => changeZoom(-1), "Zoom out");
+      zoomOut.title = "Zoom out (Alt + mouse wheel down)";
+      const zoomIn = topicButton("+", () => changeZoom(1), "Zoom in");
+      zoomIn.title = "Zoom in (Alt + mouse wheel up)";
+      zoom.append(zoomOut, zoomLabel, zoomIn);
+      const navigation = document.createElement("div");
+      navigation.className = "timeline-navigation";
+      const scrollLabel = document.createElement("label");
+      scrollLabel.textContent = "Scroll timeline";
+      scrollLabel.htmlFor = "timeline-scroll";
+      const slider = document.createElement("input");
+      slider.id = "timeline-scroll";
+      slider.type = "range";
+      slider.min = "0";
+      slider.max = "0";
+      slider.value = "0";
+      slider.disabled = true;
+      slider.addEventListener("input", () => { strip.scrollLeft = Number(slider.value); });
+      strip.addEventListener("scroll", syncTimelineScroll);
+      navigation.append(scrollLabel, slider);
+      const available = !timeline.sectionPath || timelineSections(timeline).includes(timeline.sectionPath);
+      if (!available) {
+        const warning = document.createElement("p");
+        warning.className = "hint";
+        warning.textContent = "This timeline's section is unavailable or outside its view. Check the section and view settings.";
+        panel.append(warning);
+      }
+      const events = [...timeline.events.map(event => ({ ...event, automatic: false })),
+        ...datedNoteEvents(available ? notes.filter(note => timelineContainsPath(timeline, note.path)) : [], timeline.events)]
+        .sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
+      controls.append(zoom, navigation);
+      panel.append(controls, strip);
+      host.append(header, panel);
+      if (!events.length) {
+        strip.textContent = "No dated notes yet. Select Add Note to begin.";
+        return;
+      }
+
+      const day = 86400000;
+      const start = Date.parse(events[0].date.slice(0, 7) + "-01T00:00:00Z");
+      const endMonth = new Date(Date.parse(events[events.length - 1].date.slice(0, 7) + "-01T00:00:00Z"));
+      endMonth.setUTCMonth(endMonth.getUTCMonth() + 1);
+      const spanDays = (endMonth.getTime() - start) / day;
+      const scale = Math.min(5 * timelineZoomSteps[timelineZoomIndex], 200000 / spanDays);
+      const width = Math.max(800, Math.ceil(spanDays * scale + 240));
+      const canvas = document.createElement("div");
+      canvas.className = "timeline-canvas";
+      canvas.style.width = width + "px";
+      canvas.style.minHeight = "100px";
+      const axis = document.createElement("div");
+      axis.className = "timeline-axis";
+      axis.setAttribute("aria-hidden", "true");
+      canvas.append(axis);
+      let step = Math.max(1, Math.ceil(90 / (30 * scale)));
+      if (step > 6) step = Math.ceil(step / 12) * 12;
+      const tickDate = new Date(start);
+      while (tickDate < endMonth) {
+        const tick = document.createElement("span");
+        tick.className = "timeline-tick";
+        tick.style.left = (120 + (tickDate.getTime() - start) / day * scale) + "px";
+        tick.textContent = tickDate.toLocaleDateString(undefined, { month: "short", year: "numeric", timeZone: "UTC" });
+        tick.setAttribute("aria-hidden", "true");
+        canvas.append(tick);
+        tickDate.setUTCMonth(tickDate.getUTCMonth() + step);
+      }
+      const lanes = [];
+      const placed = [];
+      const cardWidth = 190;
+      for (const event of events) {
+        const position = 120 + (Date.parse(event.date + "T00:00:00Z") - start) / day * scale;
+        const left = Math.max(0, Math.min(width - cardWidth, position - cardWidth / 2));
+        let lane = lanes.findIndex(right => left >= right + 16);
+        if (lane < 0) lane = lanes.length;
+        lanes[lane] = left + cardWidth;
+        const item = document.createElement("article");
+        item.className = "timeline-event";
+        item.style.left = left + "px";
+        item.style.visibility = "hidden";
+        const connector = document.createElement("span");
+        connector.className = "timeline-connector";
+        connector.style.left = (position - left) + "px";
+        connector.setAttribute("aria-hidden", "true");
+        const date = document.createElement("time");
+        date.dateTime = event.date;
+        date.textContent = event.date;
+        const heading = document.createElement("strong");
+        heading.textContent = event.automatic
+          ? event.title.replace(/^(?:\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})\s*[:\-–—]?\s*/, "") || event.title
+          : event.title;
+        const note = event.note && notes.find(item => item.path === event.note.path && item.name === event.note.name);
+        const card = topicButton("", note ? () => openTopicNote(note, "timeline") :
+          () => convertLegacyTimelineEvent(timeline.id, event.id),
+          note ? "Open " + note.name + ": " + heading.textContent + " (" + event.date + ")" :
+            "Create note for older entry: " + heading.textContent + " (" + event.date + ")");
+        card.className = "timeline-card";
+        card.append(date, heading);
+        if (event.description) {
+          const description = document.createElement("small");
+          description.className = "timeline-details";
+          description.textContent = event.description;
+          card.append(description);
+        }
+        if (!event.automatic) {
+          const source = document.createElement("small");
+          source.textContent = event.note && !note ? "Note unavailable; select to create a note" :
+            note ? "Older entry" : "Select to create a note";
+          card.append(source);
+        }
+        item.append(connector, card);
+        canvas.append(item);
+        placed.push({ item, connector, lane });
+      }
+      strip.append(canvas);
+      requestAnimationFrame(() => {
+        if (!canvas.isConnected) return;
+        const heights = Array(lanes.length).fill(0);
+        for (const entry of placed) heights[entry.lane] = Math.max(heights[entry.lane], entry.item.getBoundingClientRect().height);
+        const tops = [];
+        let top = 88;
+        for (const height of heights) {
+          tops.push(top);
+          top += height + 24;
+        }
+        canvas.style.height = top + "px";
+        for (const entry of placed) {
+          const y = tops[entry.lane];
+          entry.item.style.top = y + "px";
+          entry.connector.style.top = (48 - y) + "px";
+          entry.connector.style.height = (y - 48) + "px";
+          entry.item.style.visibility = "";
+        }
+        syncTimelineScroll();
+      });
+    }
+
+    async function editTopicView(id) {
+      const view = topicViews.find(item => item.id === id);
+      if (id && !view) throw new Error("This view is no longer available. Refresh and try again.");
+      $("topic-dialog-title").textContent = view ? "Edit view" : "Add view";
+      $("topic-dialog").dataset.editing = id;
+      $("topic-name").value = view ? view.name : "";
+      $("topic-validation").hidden = true;
+      $("topic-dialog").querySelector('button[value="delete"]').hidden = !view;
+      const selected = view ? view.sections : [];
+      const paths = [...new Set([...folders.keys(), ...selected])].sort((a, b) => a.localeCompare(b));
+      const options = $("topic-sections");
+      options.replaceChildren();
+      for (const path of paths) {
+        const label = document.createElement("label");
+        label.className = "group-note-option";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = path;
+        checkbox.checked = selected.includes(path);
+        const text = document.createElement("span");
+        text.textContent = sectionName(path) + (folders.has(path) ? "" : " (unavailable)");
+        label.append(checkbox, text);
+        options.append(label);
+      }
+      const result = await showDialog($("topic-dialog"));
+      if (result === "delete") {
+        if (!await confirmTopicDeletion("Delete this view and its groups? Notes are not deleted; its timelines become standalone.")) return;
+        await saveTopicData(topicViews.filter(item => item.id !== id),
+          topicTimelines.map(item => item.viewId === id ? { ...item, viewId: "" } : item));
+        forgetViewHeights(id);
+        noteReturnView = "";
+        showView("home");
+      } else if (result === "save") {
+        const name = $("topic-name").value.trim();
+        const sections = [...options.querySelectorAll("input:checked")].map(input => input.value);
+        if (!name || name.length > 120 || !sections.length) throw new Error("Enter a view name and choose at least one section.");
+        if (topicViews.some(item => item.id !== id && item.name.toLocaleLowerCase() === name.toLocaleLowerCase())) throw new Error("A view with that name already exists.");
+        const next = view ? { ...view, name, sections } : { id: "view-" + crypto.randomUUID(), name, sections, groups: [] };
+        const views = view ? topicViews.map(item => item.id === id ? next : item) : [...topicViews, next];
+        const scopeName = sections.includes("") ? "All sections" : sections.map(sectionName).join(", ");
+        const timelineName = timelineDefaultName(scopeName);
+        const subfolders = view ? [] : [...folders.keys()].filter(path => path &&
+          (sections.some(section => section !== path && sectionContains(section, path)) ||
+           (sections.length > 1 && !sections.includes("") && sections.includes(path))))
+          .sort((a, b) => a.localeCompare(b));
+        const timelines = view ? topicTimelines : [
+          ...topicTimelines,
+          { id: "timeline-" + crypto.randomUUID(), name: timelineName, viewId: next.id, events: [] },
+          ...subfolders.map(sectionPath => ({
+            id: "timeline-" + crypto.randomUUID(), name: timelineDefaultName(sectionName(sectionPath)),
+            viewId: next.id, events: [], sectionPath
+          }))
+        ];
+        await saveTopicData(views, timelines);
+        activeTopicId = next.id;
+        noteReturnView = "topic";
+        renderTopicView();
+        showView("topic");
+      }
+    }
+
+    for (const action of ["cancel", "delete"]) {
+      $("topic-dialog").querySelector(`button[value="${action}"]`).addEventListener("click", () => $("topic-dialog").close(action));
+    }
+
+    $("topic-dialog").querySelector("form").addEventListener("submit", event => {
+      if (!event.submitter || event.submitter.value !== "save") return;
+      const name = $("topic-name").value.trim();
+      const error = !name ? "Enter a view name." :
+        topicViews.some(item => item.id !== $("topic-dialog").dataset.editing && item.name.toLocaleLowerCase() === name.toLocaleLowerCase())
+          ? "A view with that name already exists." :
+          !$("topic-sections").querySelector("input:checked") ? "Choose at least one section." : "";
+      if (!error) return;
+      event.preventDefault();
+      $("topic-validation").textContent = error;
+      $("topic-validation").hidden = false;
+    });
+
+    async function editTopicGroup(viewId, groupId) {
+      const view = topicViews.find(item => item.id === viewId);
+      if (!view) throw new Error("This view is no longer available. Refresh and try again.");
+      const group = view.groups.find(item => item.id === groupId);
+      if (groupId && !group) throw new Error("This group is no longer available. Refresh and try again.");
+      $("topic-group-title").textContent = group ? "Edit group" : "Add group";
+      $("topic-group-dialog").dataset.view = viewId;
+      $("topic-group-dialog").dataset.editing = groupId;
+      $("topic-group-validation").hidden = true;
+      $("topic-group-name").value = group ? group.name : "";
+      $("topic-group-dialog").querySelector('button[value="delete"]').hidden = !group;
+      const scoped = topicNotes(view);
+      const selected = group ? group.notes : [];
+      const available = new Set(scoped.map(noteReference));
+      const choices = [...scoped.map(note => ({ path: note.path, name: note.name })), ...selected.filter(note => !available.has(noteReference(note)))];
+      const options = $("topic-group-options");
+      options.replaceChildren();
+      for (const ref of choices) {
+        const label = document.createElement("label");
+        label.className = "group-note-option";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = noteReference(ref);
+        checkbox.checked = selected.some(note => noteReference(note) === checkbox.value);
+        const text = document.createElement("span");
+        text.textContent = ref.name + " — " + sectionName(ref.path) + (available.has(checkbox.value) ? "" : " (unavailable or outside view)");
+        label.append(checkbox, text);
+        options.append(label);
+      }
+      if (!choices.length) options.textContent = "No notes in this view yet.";
+      const result = await showDialog($("topic-group-dialog"));
+      let groups = view.groups;
+      if (result === "delete") {
+        if (!await confirmTopicDeletion("Delete this group? Notes are not deleted.")) return;
+        groups = groups.filter(item => item.id !== groupId);
+      } else if (result === "save") {
+        const name = $("topic-group-name").value.trim();
+        if (!name || name.length > 120) throw new Error("Enter a group name of up to 120 characters.");
+        if (groups.some(item => item.id !== groupId && item.name.toLocaleLowerCase() === name.toLocaleLowerCase())) throw new Error("A group with that name already exists in this view.");
+        const refs = [...options.querySelectorAll("input:checked")].map(input => {
+          const [path, name] = JSON.parse(input.value);
+          return { path, name };
+        });
+        const next = { id: group ? group.id : "group-" + crypto.randomUUID(), name, notes: refs };
+        groups = group ? groups.map(item => item.id === groupId ? next : item) : [...groups, next];
+      } else return;
+      await saveTopicData(topicViews.map(item => item.id === viewId ? { ...item, groups } : item), topicTimelines);
+      if (result === "delete") forgetViewHeights(viewId, groupId);
+      renderTopicView();
+    }
+
+    $("topic-group-dialog").querySelector("form").addEventListener("submit", event => {
+      if (!event.submitter || event.submitter.value !== "save") return;
+      const name = $("topic-group-name").value.trim();
+      const view = topicViews.find(item => item.id === $("topic-group-dialog").dataset.view);
+      const error = !name ? "Enter a group name." :
+        view && view.groups.some(item => item.id !== $("topic-group-dialog").dataset.editing && item.name.toLocaleLowerCase() === name.toLocaleLowerCase())
+          ? "A group with that name already exists in this view." : "";
+      if (!error) return;
+      event.preventDefault();
+      $("topic-group-validation").textContent = error;
+      $("topic-group-validation").hidden = false;
+    });
+
+    async function editTimeline(id, defaultViewId = "") {
+      const timeline = topicTimelines.find(item => item.id === id);
+      if (id && !timeline) throw new Error("This timeline is no longer available. Refresh and try again.");
+      $("timeline-dialog-title").textContent = timeline ? "Edit timeline" : "Add timeline";
+      $("timeline-validation").hidden = true;
+      $("timeline-name").value = timeline ? timeline.name : "";
+      $("timeline-dialog").querySelector('button[value="delete"]').hidden = !timeline;
+      $("timeline-topic").replaceChildren(option("", "None (standalone)"), ...topicViews.map(view => option(view.id, view.name)));
+      $("timeline-topic").value = timeline ? timeline.viewId : defaultViewId;
+      const result = await showDialog($("timeline-dialog"));
+      if (result === "delete") {
+        if (!await confirmTopicDeletion("Delete this timeline? Notes are not deleted. Older timeline-only entries are deleted.")) return;
+        await saveTopicData(topicViews, topicTimelines.filter(item => item.id !== id));
+        if (timeline.viewId) {
+          activeTopicId = timeline.viewId;
+          renderTopicView();
+          showView("topic");
+        } else showView("home");
+      } else if (result === "save") {
+        const name = $("timeline-name").value.trim();
+        const viewId = $("timeline-topic").value;
+        if (!name || name.length > 120) throw new Error("Enter a timeline name of up to 120 characters.");
+        const target = topicViews.find(item => item.id === viewId);
+        if (timeline && timeline.sectionPath && target && !target.sections.some(section => sectionContains(section, timeline.sectionPath))) {
+          throw new Error("The timeline's section is outside the selected view. Choose a view that includes it.");
+        }
+        const next = timeline ? { ...timeline, name, viewId } : { id: "timeline-" + crypto.randomUUID(), name, viewId, events: [] };
+        await saveTopicData(topicViews, timeline ? topicTimelines.map(item => item.id === id ? next : item) : [...topicTimelines, next]);
+        activeTimelineId = next.id;
+        activeTopicId = next.viewId;
+        noteReturnView = "timeline";
+        renderTimelineView();
+        showView("timeline");
+      }
+    }
+
+    $("timeline-dialog").querySelector("form").addEventListener("submit", event => {
+      if (event.submitter && event.submitter.value === "save" && !$("timeline-name").value.trim()) {
+        event.preventDefault();
+        $("timeline-validation").textContent = "Enter a timeline name.";
+        $("timeline-validation").hidden = false;
+      }
+    });
+
+    function timelineSections(timeline) {
+      return [...folders.keys()].filter(path => timelineContainsPath(timeline, path))
+        .sort((a, b) => a.localeCompare(b));
+    }
+
+    async function createTimelineNote(timelineId) {
+      const timeline = topicTimelines.find(item => item.id === timelineId);
+      if (!timeline) throw new Error("This timeline is no longer available. Refresh and try again.");
+      const paths = timelineSections(timeline);
+      if (!paths.length || (timeline.sectionPath && !paths.includes(timeline.sectionPath))) {
+        throw new Error("The timeline's section is unavailable or outside its view. Check the section and view settings.");
+      }
+      $("timeline-event-title").textContent = "Add timeline note";
+      $("event-validation").hidden = true;
+      $("event-date").value = "";
+      $("event-title").value = "";
+      $("event-description").value = "";
+      const view = topicViews.find(item => item.id === timeline.viewId);
+      $("event-section").replaceChildren(...paths.map(path => option(path, sectionName(path))));
+      $("event-section").value = timeline.sectionPath && paths.includes(timeline.sectionPath) ? timeline.sectionPath :
+        view ? paths.find(path => view.sections.includes(path)) || paths[0] : paths.includes("") ? "" : paths[0];
+      while (await showDialog($("timeline-event-dialog")) === "save") {
+        const date = $("event-date").value;
+        const title = $("event-title").value.trim();
+        const description = $("event-description").value;
+        if (!validFollowUpDate(date) || !title || title.length > 120 || description.length > 4000) throw new Error("Enter a valid date and note title.");
+        const path = $("event-section").value;
+        const folder = folders.get(path);
+        if (!folder || !paths.includes(path)) throw new Error("The selected section is no longer available. Refresh and try again.");
+        const safeTitle = title.replace(/[<>:"/\\|?*\x00-\x1f]/g, "-").replace(/[. ]+$/, "").trim();
+        const name = date + (safeTitle ? " - " + safeTitle : "") + ".md";
+        const latest = await readTopicData();
+        if (latest.text !== topicDataText) throw new Error("Views and timelines changed outside the app. Refresh before trying again.");
+        try {
+          await ensureAbsent(folder, name, "file");
+        } catch (error) {
+          $("event-validation").textContent = errorText(error);
+          $("event-validation").hidden = false;
+          continue;
+        }
+        const handle = await folder.getFileHandle(name, { create: true });
+        const text = "# " + date + ": " + title + "\n\n" + description + "\n";
+        try {
+          await writeFile(handle, text);
+          if (await (await handle.getFile()).text() !== text) throw new Error("The note could not be verified.");
+        } catch (error) {
+          throw new Error("The note could not be saved: " + errorText(error) + ". A file may have been created in the selected section; check it before retrying.");
+        }
+        try {
+          await refresh();
+          if (topicProblem || !topicTimelines.some(item => item.id === timelineId)) {
+            throw new Error(topicProblem || "The timeline is no longer available.");
+          }
+          renderTimelineView();
+        } catch (error) {
+          throw new Error("The note was created, but the timeline could not be refreshed: " + errorText(error) + ". Check the selected section before retrying.");
+        }
+        message("Note created.");
+        return;
+      }
+    }
+
+    $("timeline-event-dialog").querySelector("form").addEventListener("submit", event => {
+      if (!event.submitter || event.submitter.value !== "save") return;
+      const error = !$("event-title").value.trim() ? "Enter a note title." :
+        !validFollowUpDate($("event-date").value) ? "Enter a valid note date." : "";
+      if (!error) return;
+      event.preventDefault();
+      $("event-validation").textContent = error;
+      $("event-validation").hidden = false;
+    });
+
+    function datedNoteEvents(candidates, manualEvents) {
+      const seen = new Set();
+      const events = [];
+      for (const note of candidates) {
+        for (const line of note.searchText.split(/\r?\n/)) {
+          const title = line.trim().replace(/^(?:#{1,6}\s+|[-*+]\s+)/, "").replace(/\s+/g, " ").slice(0, 120);
+          if (!title) continue;
+          const dates = /\b(?:(\d{4})-(\d{2})-(\d{2})|(\d{1,2})\/(\d{1,2})\/(\d{4}))\b/g;
+          let match;
+          while ((match = dates.exec(line))) {
+            const date = match[1] ? match[1] + "-" + match[2] + "-" + match[3] :
+              match[6] + "-" + match[4].padStart(2, "0") + "-" + match[5].padStart(2, "0");
+            if (!validFollowUpDate(date)) continue;
+            if (/^Date:\s*\d{4}-\d{2}-\d{2}$/i.test(title) &&
+                manualEvents.some(event => event.date === date && event.note && event.note.path === note.path && event.note.name === note.name)) continue;
+            const key = JSON.stringify([date, title, note.path, note.name]);
+            if (seen.has(key)) continue;
+            seen.add(key);
+            events.push({ date, title, description: "", note: { path: note.path, name: note.name }, automatic: true });
+          }
+        }
+      }
+      return events;
+    }
+
+    async function convertLegacyTimelineEvent(timelineId, eventId) {
+      const timeline = topicTimelines.find(item => item.id === timelineId);
+      const event = timeline && timeline.events.find(item => item.id === eventId);
+      if (!event || (event.note && notes.some(note => noteReference(note) === noteReference(event.note)))) {
+        throw new Error("This entry is no longer available. Refresh and try again.");
+      }
+      const latest = await readTopicData();
+      if (latest.text !== topicDataText) throw new Error("Views and timelines changed outside the app. Refresh before trying again.");
+      const view = topicViews.find(item => item.id === timeline.viewId);
+      const allowed = timelineSections(timeline);
+      if (!allowed.length || (timeline.sectionPath && !allowed.includes(timeline.sectionPath))) {
+        throw new Error("The timeline's section is unavailable or outside its view. Check the section and view settings.");
+      }
+      const defaultPath = timeline.sectionPath || (view ? allowed.find(path => view.sections.includes(path)) || allowed[0] :
+        allowed.includes("") ? "" : allowed[0]);
+      const prompt = askName("Create note from older entry", "Note name", "Create a note from this older entry. The original related note, if any, is not changed.", defaultPath);
+      for (const option of [...ui["name-section"].options]) if (!allowed.includes(option.value)) option.remove();
+      ui["name-section"].value = defaultPath;
+      ui["name-input"].value = event.title;
+      ui["name-input"].select();
+      const input = await prompt;
+      if (input === null) return;
+      const name = /\.md$/i.test(input) ? input : input + ".md";
+      if (!validName(name) || !input || input === "." || input === "..") throw new Error("Enter a valid Windows file name.");
+      const path = ui["name-section"].value;
+      const folder = folders.get(path);
+      if (!folder) throw new Error("The selected section is no longer available. Refresh and try again.");
+      await ensureAbsent(folder, name, "file");
+      const handle = await folder.getFileHandle(name, { create: true });
+      const text = "# " + event.date + ": " + event.title + "\n\n" + event.description + "\n";
+      try {
+        await writeFile(handle, text);
+        if (await (await handle.getFile()).text() !== text) throw new Error("The note could not be verified.");
+        const events = timeline.events.filter(item => item.id !== eventId);
+        await saveTopicData(topicViews, topicTimelines.map(item => item.id === timelineId ? { ...item, events } : item));
+      } catch (error) {
+        throw new Error("The note may have been created, but the older entry could not be converted: " + errorText(error) + ". Check the selected section and timeline before retrying.");
+      }
+      await refresh();
+      const created = notes.find(note => note.path === path && note.name === name);
+      if (!created) throw new Error("The note was created but could not be found. Refresh and check the selected section.");
+      noteReturnView = "timeline";
+      await openNote(created, true);
+    }
+
+    $("add-topic-view").addEventListener("click", () => run(() => editTopicView("")));
+
     async function refresh() {
       const oldSection = ui.section.value;
       const oldDestination = ui.destination.value;
       const foundFolders = new Map();
       const foundNotes = [];
       await scanFolder(root, "", foundFolders, foundNotes);
+      for (const path of foundFolders.keys()) {
+        if (path.includes("/") && !knownSections.has(path)) collapsedSections.add(path);
+        knownSections.add(path);
+      }
       try {
         const trash = await readTrash(true);
         trashedNotes = trash.entries;
@@ -2113,6 +3274,29 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       $("home-group-error").textContent = homeGroupProblem;
       $("home-group-error").hidden = !homeGroupProblem;
       renderHomeGroups();
+      try {
+        const savedTopics = await readTopicData();
+        topicViews = savedTopics.views;
+        topicTimelines = savedTopics.timelines;
+        topicDataText = savedTopics.text;
+        topicProblem = "";
+      } catch (error) {
+        topicViews = [];
+        topicTimelines = [];
+        topicDataText = null;
+        topicProblem = "Views and timelines could not be loaded: " + errorText(error);
+      }
+      $("topic-error").textContent = topicProblem;
+      $("topic-error").hidden = !topicProblem;
+      renderTopicLinks();
+      if (!$("topic-view").hidden) {
+        if (topicViews.some(view => view.id === activeTopicId)) renderTopicView();
+        else { noteReturnView = ""; showView("home"); message(topicProblem || "This view is no longer available.", true); }
+      }
+      if (!$("timeline-view").hidden) {
+        if (topicTimelines.some(timeline => timeline.id === activeTimelineId)) renderTimelineView();
+        else { noteReturnView = ""; showView("home"); message(topicProblem || "This timeline is no longer available.", true); }
+      }
       const paths = [...folders.keys()].sort((a, b) => a.localeCompare(b));
       ui.section.replaceChildren(option("*", "All sections"), ...paths.map(path => option(path, sectionName(path))));
       ui.destination.replaceChildren(...paths.map(path => option(path, sectionName(path))),
@@ -2166,7 +3350,13 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       if (!searchableNote(note).includes(term)) ui.search.value = "";
       if (ui["tag-filter"].value && !note.tags.some(tag => tag.toLocaleLowerCase() === ui["tag-filter"].value)) ui["tag-filter"].value = "";
       renderPreview();
-      collapsedSections.delete(note.path);
+      let expandedPath = note.path;
+      while (expandedPath) {
+        collapsedSections.delete(expandedPath);
+        const separator = expandedPath.lastIndexOf("/");
+        expandedPath = separator < 0 ? "" : expandedPath.slice(0, separator);
+      }
+      if (!note.path) collapsedSections.delete("");
       renderList();
       renderRecent();
       setNoteEditing(editing);
@@ -2186,7 +3376,8 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         hideNoteTooltip();
         const text = note.searchText.trim().replace(/\s+/g, " ");
         const excerpt = text.length > 180 ? text.slice(0, 180) + "…" : text;
-        ui["note-tooltip"].textContent = note.name + " — " + sectionName(note.path) + "\n" + (excerpt || "No note text.");
+        const name = button.classList.contains("note-open") ? note.name.replace(/\.md$/i, "") : note.name;
+        ui["note-tooltip"].textContent = name + " — " + sectionName(note.path) + "\n" + (excerpt || "No note text.");
         ui["note-tooltip"].style.width = "";
         ui["note-tooltip"].style.maxHeight = "";
         ui["note-tooltip"].hidden = false;
@@ -2439,27 +3630,44 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         if (!groups.has(note.path)) groups.set(note.path, []);
         groups.get(note.path).push(note);
       }
-      const paths = [...folders.keys()].filter(path => (section === "*" || path === section) &&
-        ((!term && !tag) || groups.has(path))).sort((a, b) => a.localeCompare(b));
+      const visiblePaths = new Set([...folders.keys()].filter(path => (section === "*" || path === section) &&
+        ((!term && !tag) || groups.has(path))));
+      for (const path of [...visiblePaths]) {
+        let parent = path;
+        while (parent.includes("/")) {
+          parent = parent.slice(0, parent.lastIndexOf("/"));
+          if (folders.has(parent)) visiblePaths.add(parent);
+        }
+      }
+      const paths = [...visiblePaths].sort((a, b) => {
+        const depth = a.split("/").length - b.split("/").length;
+        return depth || a.localeCompare(b);
+      });
+      const childrenByPath = new Map();
       for (const path of paths) {
         const groupNotes = groups.get(path) || [];
+        const hasChildren = Boolean(path) && paths.some(child => child.startsWith(path + "/"));
+        const empty = groupNotes.length === 0 && !hasChildren;
+        const sidebarName = !path ? "Main" : /^main$/i.test(path) ? path + "\\" : sectionName(path);
         const group = document.createElement("li");
         group.className = "section-group";
         const details = document.createElement("details");
-        details.open = Boolean(term || tag) || !collapsedSections.has(path);
+        details.open = !empty && (Boolean(term || tag || section !== "*") || !collapsedSections.has(path));
         const summary = document.createElement("summary");
-        summary.append(document.createTextNode(sectionName(path)));
-        summary.addEventListener("click", () => {
+        summary.textContent = path.includes("/") ? path.slice(path.lastIndexOf("/") + 1) : sidebarName;
+        summary.title = sidebarName;
+        summary.setAttribute("aria-label", sidebarName);
+        summary.classList.toggle("empty-section-heading", empty);
+        if (empty) summary.setAttribute("aria-disabled", "true");
+        summary.addEventListener("click", event => {
+          if (empty) {
+            event.preventDefault();
+            return;
+          }
           if (details.open) collapsedSections.add(path);
           else collapsedSections.delete(path);
         });
         const list = document.createElement("ul");
-        if (groupNotes.length === 0) {
-          const empty = document.createElement("li");
-          empty.className = "empty-section";
-          empty.textContent = "No notes";
-          list.append(empty);
-        }
         for (const note of groupNotes) {
           const li = document.createElement("li");
           li.className = "note-row";
@@ -2467,7 +3675,8 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
           button.type = "button";
           button.className = "note-open";
           attachNoteTooltip(button, note);
-          appendHighlighted(button, note.name, term);
+          const displayName = note.name.replace(/\.md$/i, "");
+          appendHighlighted(button, displayName, term);
           if (term) {
             const index = note.searchText.toLocaleLowerCase().indexOf(term);
             if (index >= 0) {
@@ -2487,23 +3696,30 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
           const trashButton = document.createElement("button");
           trashButton.type = "button";
           trashButton.className = "trash-note icon-button";
-          trashButton.setAttribute("aria-label", "Move " + note.name + " to Trash");
+          trashButton.setAttribute("aria-label", "Move " + displayName + " to Trash");
           trashButton.title = "Move to Trash";
           trashButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
           trashButton.addEventListener("click", () => run(() => trashNote(note)));
           li.append(button, trashButton);
           list.append(li);
         }
-        details.append(summary, list);
+        const children = document.createElement("ul");
+        children.className = "section-children";
+        details.append(summary, list, children);
         const add = document.createElement("button");
         add.type = "button";
         add.className = "section-add icon-button";
-        add.setAttribute("aria-label", "Add note to " + sectionName(path));
-        add.title = "Add note to " + sectionName(path);
+        add.setAttribute("aria-label", "Add note to " + sidebarName);
+        add.title = "Add note to " + sidebarName;
         add.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v4M5 3v18h7M14 3v5h5M17 14v7M13.5 17.5h7"/></svg>';
         add.addEventListener("click", () => run(() => createNote(path)));
         group.append(details, add);
-        ui.list.append(group);
+        const separator = path.lastIndexOf("/");
+        const parent = separator < 0 ? null : path.slice(0, separator);
+        const parentList = childrenByPath.get(parent);
+        if (parentList) parentList.append(group);
+        else ui.list.append(group);
+        childrenByPath.set(path, children);
       }
       if (root) renderTrash();
     }
@@ -2646,7 +3862,8 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         name.title = sectionName(entry.path) + " | Moved to Trash " + new Date(entry.deletedAt).toLocaleString();
         const restore = document.createElement("button");
         restore.type = "button";
-        restore.textContent = "Restore";
+        restore.className = "restore-note icon-button";
+        restore.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>';
         restore.setAttribute("aria-label", "Restore " + entry.name + " to " + sectionName(entry.path));
         restore.title = "Restore to " + sectionName(entry.path);
         restore.addEventListener("click", () => run(() => restoreNote(entry)));
@@ -2751,15 +3968,26 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
 
     async function connectFolder(chosen) {
       const previous = root;
+      const previousCollapsed = [...collapsedSections];
+      const previousKnown = [...knownSections];
+      collapsedSections.clear();
+      knownSections.clear();
       root = chosen;
       try {
         await refresh();
       } catch (error) {
         root = previous;
+        collapsedSections.clear();
+        knownSections.clear();
+        for (const path of previousCollapsed) collapsedSections.add(path);
+        for (const path of previousKnown) knownSections.add(path);
         throw error;
       }
       clearEditor();
-      collapsedSections.clear();
+      noteReturnView = "";
+      activeTopicId = "";
+      activeTimelineId = "";
+      if (!$("topic-view").hidden || !$("timeline-view").hidden) showView("home");
       renderList();
       ui.location.hidden = true;
       ui.reconnect.hidden = true;
@@ -2923,6 +4151,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         clearEditor();
         renderList();
       }
+      noteReturnView = "";
       showView("home");
     }));
     ui["app-settings"].hidden = location.protocol !== "https:";
@@ -3453,6 +4682,27 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
           groupWarning = "Home groups could not be updated: " + errorText(error) + ". Edit affected groups to select the moved note.";
         }
       }
+      let topicWarning = "";
+      if (topicProblem) {
+        topicWarning = "Views and timelines could not be updated because their file could not be loaded.";
+      } else {
+        const matches = note => note && note.path === sourcePath && note.name === name;
+        const affected = topicViews.some(view => view.groups.some(group => group.notes.some(matches))) ||
+          topicTimelines.some(timeline => timeline.events.some(event => matches(event.note)));
+        if (affected) {
+          const replace = note => matches(note) ? { path: destinationPath, name } : note;
+          const views = topicViews.map(view => ({ ...view, groups: view.groups.map(group => {
+            const unique = new Map(group.notes.map(note => replace(note)).map(note => [noteReference(note), note]));
+            return { ...group, notes: [...unique.values()] };
+          }) }));
+          const timelines = topicTimelines.map(timeline => ({ ...timeline, events: timeline.events.map(event => ({ ...event, note: replace(event.note) })) }));
+          try {
+            await saveTopicData(views, timelines);
+          } catch (error) {
+            topicWarning = "Views and timelines could not be updated: " + errorText(error) + ". Edit affected groups and events to select the moved note.";
+          }
+        }
+      }
       clearEditor();
       try {
         await refresh();
@@ -3462,7 +4712,8 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       } catch (error) {
         throw new Error("The note was moved, but could not be reopened: " + errorText(error));
       }
-      message("Note moved to " + sectionName(destinationPath) + "." + (groupWarning ? " " + groupWarning : ""), Boolean(groupWarning));
+      message("Note moved to " + sectionName(destinationPath) + "." + (groupWarning ? " " + groupWarning : "") +
+        (topicWarning ? " " + topicWarning : ""), Boolean(groupWarning || topicWarning));
     }));
 
     try {
