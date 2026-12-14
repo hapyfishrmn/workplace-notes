@@ -67,7 +67,7 @@ On Home, drag a section's grip onto another section to reorder Favorites,
 Follow-ups, Recent notes, and your groups. Drop a section into a column to move
 it there, including an empty column. To use the keyboard, focus a grip and
 press the left or right arrow to change columns, or Enter or Space to move it
-later within its column. In Settings under **Appearance**, choose 1, 2, or 3
+later within its column. In Settings under **Appearance**, choose 1, 2, 3, 4, or 5
 under **Home layout columns**. Narrow windows stack the columns. Drag
 the handle at the bottom of a section to change its height; on wider screens,
 drag the divider between the columns in the two-column layout to change their widths. The resize handles
@@ -80,8 +80,8 @@ Select **Add Group** on Home, enter a name, and choose the notes to show in the
 group. Use the pencil button on a group to rename it, change its notes, or delete the
 group. Deleting a group does not delete its notes, and a note can appear in
 more than one group. Group membership is saved in
-`.workplace-notes-home.json` in the selected notes folder; include it in your
-approved notes-folder backup. The file contains group names and note paths, not
+`.workplace-notes-settings\.workplace-notes-home.json` in the selected notes
+folder; include it in your approved notes-folder backup. The file contains group names and note paths, not
 note contents, and needs the same privacy protections as your notes. Moving a
 note within the app updates its group entries. If a note is moved or renamed
 outside the app, its old group entry is shown as unavailable; edit the group
@@ -90,6 +90,16 @@ remain in their groups as unavailable until restored or removed from the group.
 If group information changes outside the app, refresh before saving group
 changes. The check cannot prevent another program changing the file at exactly
 the same time.
+
+The app keeps these organization files in the reserved
+`.workplace-notes-settings` folder, which is not shown as a section. Existing
+files in the notes folder are checked and copied there automatically; the old
+copy is removed only after the new copy is verified. If old and new copies
+differ, or the reserved folder contains other items, the app leaves them
+untouched and reports the problem. Check the files in File Explorer before
+continuing. The checks cannot prevent simultaneous changes by another program.
+Older versions of the app look for the files in the old location, so use the
+updated app on every computer. Theme and layout preferences remain in the browser.
 
 Select **Add View** on Home to make a workspace for one or more sections and
 their subsections. Home includes every section. A view has its own Favorites,
@@ -110,8 +120,9 @@ sections appear separately below its Add controls.
 Saved views share one Views panel on Home, and standalone timelines share one
 Timelines panel, apart from the Add buttons. Drag a panel's grip to reorder
 it or move it between columns; the same keyboard controls used for other
-Home panels work here.
-Views follow Home's one-, two-, or three-column setting and the Home positions
+Home panels work here. Long timeline lists on Home and in views scroll within
+their panels; focus a list to scroll it with the keyboard.
+Views follow Home's one- through five-column setting and the Home positions
 and order for Favorites, Follow-ups, Recent notes, and Timelines. View groups
 appear in the last column. Drag a view panel's bottom handle or use its arrow
 keys to change its height; Home resets it. Sizes are saved in this browser for
@@ -146,7 +157,7 @@ edit the note. Changing or removing its dated line changes or removes the
 automatic timeline entry. Deleting a timeline does not delete its notes.
 
 Views, their groups, timelines, and older manual events are stored in
-`.workplace-notes-views.json` in the selected notes folder. Include it in an
+`.workplace-notes-settings\.workplace-notes-views.json` in the selected notes folder. Include it in an
 approved backup and protect it like the notes: it can contain event details
 and note paths. Subsection timelines add a `sectionPath` field. Older copies
 of the app may reject a views file containing that field, so use the updated
@@ -221,7 +232,11 @@ or other files. Confirm your organization's retention and legal-hold rules
 before using automatic deletion.
 Moving a note, or restoring it from Trash, can change its filesystem timestamps.
 
-Open **Settings** to choose a color theme. Select the moon or sun icon beside it to switch between Light and Dark modes. Both settings are stored in this browser on this computer; clearing browser site data may reset them. The previous Dark theme becomes Light blue in Dark mode.
+Open **Settings** to choose a color theme. Choices include Rose gold, Lavender,
+Blush, Sage, Plum, Coral, Champagne, Ocean, and Periwinkle. Select the moon or
+sun icon beside the color to switch between Light and Dark modes. Both settings
+are stored in this browser on this computer; clearing browser site data may
+reset them. The previous Dark theme becomes Light blue in Dark mode.
 Changes in Settings are saved with **Save and close**. Press **Escape** to
 discard changes, including a newly selected folder.
 
