@@ -120,7 +120,9 @@ saved notes containing valid dates such as `2026-03-05` or `3/5/2026`, including
 the year. A dated line can be a date reference rather than a separate occurrence.
 Select a timeline item to read its context. Edit the note to change an
 automatic entry; refresh after changes made
-outside the app. The horizontal axis is spaced by date and labeled with months
+outside the app. The browser or mouse Back button returns from the note to the
+timeline, and Forward reopens it. Unsaved note changes still require confirmation.
+The horizontal axis is spaced by date and labeled with months
 and years. Scroll vertically within the timeline; zoom and scroll controls stay
 visible. The bottom scrollbar is hidden; drag **Scroll timeline**, use its
 arrow keys, or hold **Shift** and turn the mouse wheel to move sideways.

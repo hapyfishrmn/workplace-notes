@@ -1017,6 +1017,11 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     let activeTopicId = "";
     let activeTimelineId = "";
     let noteReturnView = "";
+    let navigationSession = crypto.randomUUID();
+    const navigationViews = new Map();
+    let navigationPosition = null;
+    let restoringNavigation = false;
+    let undoingNavigation = false;
     const collapsedSections = new Set();
     const knownSections = new Set();
     let current = null;
@@ -1714,7 +1719,97 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       ui["home-nav"].setAttribute("aria-pressed", String(home));
       if (home) clampHomeGroups();
       if (view === "topic") clampViewPanels();
+      rememberNavigationView(view);
     }
+
+    function navigationMarker(state = history.state) {
+      const marker = state && state.workplaceNotesNavigation;
+      return marker && marker.session === navigationSession ? marker : null;
+    }
+
+    function navigationView(view) {
+      const strip = view === "timeline" && $("timeline-view").querySelector(".timeline-strip");
+      return {
+        view, topicId: activeTopicId, timelineId: activeTimelineId, returnView: noteReturnView,
+        note: view === "browser" && current ? { path: current.path, name: current.name } : null,
+        scrollLeft: strip ? strip.scrollLeft : 0, scrollTop: strip ? strip.scrollTop : 0
+      };
+    }
+
+    function rememberNavigationView(view) {
+      const marker = navigationMarker();
+      if (!restoringNavigation && marker) navigationViews.set(marker.key, { ...navigationView(view), position: marker.position });
+    }
+
+    function beginTimelineNoteNavigation(timelineView) {
+      const previous = navigationMarker();
+      const position = previous ? previous.position : 0;
+      const timelineMarker = { session: navigationSession, key: crypto.randomUUID(), position };
+      const noteMarker = { session: navigationSession, key: crypto.randomUUID(), position: position + 1 };
+      history.replaceState({ ...history.state, workplaceNotesNavigation: timelineMarker }, "");
+      navigationPosition = position;
+      history.pushState({ ...history.state, workplaceNotesNavigation: noteMarker }, "");
+      navigationPosition = noteMarker.position;
+      for (const [key, route] of navigationViews) {
+        if (route.position >= position) navigationViews.delete(key);
+      }
+      navigationViews.set(timelineMarker.key, { ...timelineView, position });
+      navigationViews.set(noteMarker.key, { ...navigationView("browser"), position: noteMarker.position });
+    }
+
+    window.addEventListener("popstate", event => {
+      if (undoingNavigation) { undoingNavigation = false; return; }
+      const marker = navigationMarker(event.state);
+      if (!marker || navigationPosition === null || marker.position === navigationPosition) return;
+      const route = navigationViews.get(marker.key);
+      const delta = navigationPosition - marker.position;
+      const undo = () => { undoingNavigation = true; history.go(delta); };
+      if (busy || document.querySelector("dialog[open]")) {
+        undo();
+        message("Finish the current action before navigating back.", true);
+        return;
+      }
+      run(async () => {
+        try {
+          if (!route) throw new Error("This navigation entry is no longer available.");
+          const timeline = route.view === "timeline" && topicTimelines.find(item => item.id === route.timelineId);
+          const view = route.view === "topic" && topicViews.find(item => item.id === route.topicId);
+          const note = route.view === "browser" && route.note &&
+            notes.find(item => item.path === route.note.path && item.name === route.note.name);
+          if ((route.view === "timeline" && !timeline) || (route.view === "topic" && !view) ||
+              (route.view === "browser" && !note)) {
+            throw new Error("The requested view or note is no longer available. Refresh and try again.");
+          }
+          if (!await canDiscard()) { undo(); return; }
+          if (isDirty()) clearEditor();
+          restoringNavigation = true;
+          activeTopicId = route.topicId;
+          activeTimelineId = route.timelineId;
+          noteReturnView = route.returnView;
+          if (route.view === "timeline") {
+            renderTimelineView();
+            showView("timeline");
+            requestAnimationFrame(() => {
+              const strip = $("timeline-view").querySelector(".timeline-strip");
+              if (strip) { strip.scrollLeft = route.scrollLeft; strip.scrollTop = route.scrollTop; }
+            });
+          } else if (route.view === "topic") {
+            renderTopicView();
+            showView("topic");
+          } else if (route.view === "browser") {
+            await openNote(note);
+          } else {
+            showView("home");
+          }
+          navigationPosition = marker.position;
+        } catch (error) {
+          undo();
+          throw error;
+        } finally {
+          restoringNavigation = false;
+        }
+      });
+    });
 
     function setNoteEditing(editing) {
       editingNote = editing;
@@ -2494,8 +2589,10 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
 
     async function openTopicNote(note, returnView) {
       if (!await canDiscard()) return;
+      const timelineView = returnView === "timeline" ? navigationView("timeline") : null;
       noteReturnView = returnView;
       await openNote(note);
+      if (timelineView) beginTimelineNoteNavigation(timelineView);
     }
 
     $("return-to-topic").addEventListener("click", () => run(async () => {
@@ -3984,6 +4081,9 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         throw error;
       }
       clearEditor();
+      navigationSession = crypto.randomUUID();
+      navigationViews.clear();
+      navigationPosition = null;
       noteReturnView = "";
       activeTopicId = "";
       activeTimelineId = "";
