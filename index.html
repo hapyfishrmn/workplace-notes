@@ -286,8 +286,11 @@
     .topic-panels.single-column { grid-template-columns: minmax(0, 1fr); }
     .topic-panels.many-columns { grid-template-columns: repeat(var(--home-column-count), minmax(0, 1fr)); }
     .topic-column { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .topic-panels.home-dragging .topic-column { min-height: 90px; outline: 2px dashed var(--border); outline-offset: -2px; border-radius: 14px; }
+    .topic-panels.home-dragging .topic-column.home-column-target { outline-color: var(--accent); }
     .topic-panel { display: flex; flex-direction: column; min-height: 0; }
-    .topic-panel h3 { margin: 0 0 10px; }
+    .topic-panel h3 { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+    .topic-panel .topic-heading { margin-bottom: 10px; }
     .topic-list { list-style: none; margin: 0; padding: 0; max-height: 18rem; overflow-y: auto; }
     .topic-list.timeline-list { max-height: min(18rem, 40vh); }
     .topic-panel.home-height-set > .topic-list { flex: 1 1 auto; min-height: 0; max-height: none; }
@@ -352,7 +355,8 @@
     #list summary.empty-section-heading { display: block; cursor: default; }
     #list summary.empty-section-heading::-webkit-details-marker { display: none; }
     #list ul { list-style: none; padding: 0 0 6px 12px; margin: 0; }
-    #list .section-children { padding: 0 0 2px 10px; margin-left: 8px; border-left: 1px solid var(--divider); }
+    #list .section-children { padding: 0 0 2px 10px; margin-left: 8px; }
+    #list .section-children .section-group > details { border-top: 0; }
     #list button { display: block; text-align: left; width: 100%; border: 0; border-radius: 8px; margin-bottom: 3px; overflow-wrap: anywhere; }
     #list button[aria-current="true"] { background: var(--selected); font-weight: 600; }
     #list .empty-section { color: var(--muted); padding: 4px 8px; font-size: .87rem; }
@@ -466,6 +470,10 @@
     .home-height-set > #favorites-list, .home-height-set > #follow-up-list, .home-height-set > #recent-list, .home-height-set > .home-group-list { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; }
     #follow-up-list small, .follow-up-status { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #follow-up-list small { color: var(--muted); margin-top: 4px; }
+    #follow-up-list small.follow-up-details { display: flex; }
+    .follow-up-details .follow-up-name { flex: 0 1 auto; max-width: 50%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .follow-up-details .follow-up-section { flex: 1 1 0; }
+    .follow-up-section { min-width: 0; overflow: hidden; white-space: nowrap; }
     .follow-up-status { font-weight: 700; color: var(--accent-text, var(--accent)); }
     .follow-up-status.overdue { color: var(--error-text); }
     .follow-up-status.upcoming { color: var(--muted); }
@@ -1287,6 +1295,56 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     let activeHomeLayout = "two";
     let homeColumnPositions = { two: {}, three: {}, four: {}, five: {} };
     const homeColumns = [...ui.home.querySelectorAll(".home-column")];
+    let viewPanelLayouts = {};
+    const makeFollowUpObserver = () => new ResizeObserver(entries => {
+      for (const { target } of entries) {
+        if (!target.clientWidth) continue;
+        const path = target.dataset.fullPath;
+        target.textContent = path;
+        if (target.scrollWidth <= target.clientWidth) continue;
+        const characters = Array.from(path);
+        let low = 0;
+        let high = characters.length;
+        while (low < high) {
+          const middle = Math.ceil((low + high) / 2);
+          target.textContent = "../" + characters.slice(-middle).join("");
+          if (target.scrollWidth <= target.clientWidth) low = middle;
+          else high = middle - 1;
+        }
+        target.textContent = "../" + (low ? characters.slice(-low).join("") : "");
+      }
+    });
+    const homeFollowUpObserver = makeFollowUpObserver();
+    const topicFollowUpObserver = makeFollowUpObserver();
+
+    function prepareFollowUpSection(element, path, observer) {
+      const name = sectionName(path);
+      element.classList.add("follow-up-section");
+      element.dataset.fullPath = name;
+      element.textContent = name;
+      element.title = name;
+      observer.observe(element);
+    }
+
+    try {
+      const saved = localStorage.getItem("workplace-notes-view-layouts");
+      if (saved !== null) {
+        const layouts = JSON.parse(saved);
+        const validKey = key => /^(?:favorites|followups|recent|topic-timelines|group-[a-f0-9-]+)$/.test(key);
+        if (!layouts || typeof layouts !== "object" || Array.isArray(layouts) ||
+            Object.entries(layouts).some(([key, columns]) => {
+              const match = /^(view-[a-f0-9-]+):(single|two|three|four|five)$/.exec(key);
+              if (!match || !Array.isArray(columns) || columns.length !== homeLayoutCounts[match[2]] ||
+                  columns.some(column => !Array.isArray(column) || column.some(item => typeof item !== "string" || !validKey(item)))) return true;
+              const items = columns.flat();
+              return new Set(items).size !== items.length;
+            })) {
+          message("The saved view positions are not recognized. Move the sections to choose them again.", true);
+        } else viewPanelLayouts = layouts;
+      }
+    } catch (error) {
+      message("The saved view positions could not be loaded: " + errorText(error), true);
+    }
 
     try {
       const saved = localStorage.getItem("workplace-notes-home-columns");
@@ -2828,10 +2886,30 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       saveHomeSize("workplace-notes-view-heights", JSON.stringify(viewHeights), "View");
     }
 
+    function forgetViewLayout(viewId, groupId = "") {
+      let changed = false;
+      for (const key of Object.keys(viewPanelLayouts)) {
+        if (!key.startsWith(viewId + ":")) continue;
+        if (groupId) {
+          const columns = viewPanelLayouts[key];
+          if (!columns.some(column => column.includes(groupId))) continue;
+          viewPanelLayouts[key] = columns.map(column => column.filter(item => item !== groupId));
+        } else delete viewPanelLayouts[key];
+        changed = true;
+      }
+      if (!changed) return;
+      try {
+        localStorage.setItem("workplace-notes-view-layouts", JSON.stringify(viewPanelLayouts));
+      } catch (error) {
+        message("The deleted view position could not be removed from browser settings: " + errorText(error), true);
+      }
+    }
+
     function renderTopicView() {
       const view = topicViews.find(item => item.id === activeTopicId);
       if (!view) return;
       const host = $("topic-view");
+      topicFollowUpObserver.disconnect();
       host.replaceChildren();
       const addNote = topicButton("Add Note", async () => {
           const path = view.sections.find(section => folders.has(section));
@@ -2889,6 +2967,8 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       const followList = topicNoteList(followups, "No follow-ups in this view.", "topic");
       for (let i = 0; i < followups.length; i++) {
         const note = followups[i];
+        const section = followList.children[i].querySelector("small");
+        prepareFollowUpSection(section, note.path, topicFollowUpObserver);
         const date = document.createElement("small");
         date.textContent = "Follow-up: " + note.followUp.date;
         followList.children[i].firstElementChild.append(date);
@@ -2921,6 +3001,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       }
       const timelinePanel = makeViewPanel("timelines", "Timelines", timelineList);
       builtins.set("topic-timelines", timelinePanel);
+      for (const [key, panel] of builtins) panel.dataset.viewPanel = key;
       homeOrder.forEach((key, index) => {
         if (builtins.has(key)) columns[homePanelColumn(key, index)].append(builtins.get(key));
       });
@@ -2937,8 +3018,121 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
           list.append(warning);
         }
         const column = columns[count - 1];
-        column.insertBefore(makeViewPanel(group.id, group.name, list, topicButton("Edit", () => editTopicGroup(view.id, group.id), "Edit group " + group.name)),
-          timelinePanel.parentElement === column ? timelinePanel : null);
+        const panel = makeViewPanel(group.id, group.name, list, topicButton("Edit", () => editTopicGroup(view.id, group.id), "Edit group " + group.name));
+        panel.dataset.viewPanel = group.id;
+        column.insertBefore(panel, timelinePanel.parentElement === column ? timelinePanel : null);
+      }
+      const layoutKey = view.id + ":" + activeHomeLayout;
+      const viewPanels = new Map([...panels.querySelectorAll("[data-view-panel]")].map(panel => [panel.dataset.viewPanel, panel]));
+      const defaultColumns = columns.map(column => [...column.children]);
+      const savedColumns = viewPanelLayouts[layoutKey];
+      if (savedColumns) {
+        const placed = new Set();
+        savedColumns.forEach((keys, index) => {
+          for (const key of keys) {
+            const panel = viewPanels.get(key);
+            if (panel) {
+              columns[index].append(panel);
+              placed.add(key);
+            }
+          }
+        });
+        defaultColumns.forEach((items, index) => {
+          for (const panel of items) if (!placed.has(panel.dataset.viewPanel)) columns[index].append(panel);
+        });
+      }
+      let dragged = null;
+      const clearDrag = () => {
+        dragged = null;
+        panels.classList.remove("home-dragging");
+        for (const panel of viewPanels.values()) panel.classList.remove("home-drop-target");
+        for (const column of columns) column.classList.remove("home-column-target");
+      };
+      const savePosition = panel => {
+        viewPanelLayouts[layoutKey] = columns.map(column => [...column.children].map(item => item.dataset.viewPanel));
+        try {
+          localStorage.setItem("workplace-notes-view-layouts", JSON.stringify(viewPanelLayouts));
+        } catch (error) {
+          message("The view section position changed for this session but could not be saved: " + errorText(error), true);
+        }
+        const column = columns.indexOf(panel.parentElement);
+        const peers = [...columns[column].children];
+        $("home-move-status").textContent = panel.querySelector("h3").textContent + " moved" +
+          (count === 1 ? "" : " to column " + (column + 1)) + ", position " + (peers.indexOf(panel) + 1) + " of " + peers.length + ".";
+      };
+      for (const panel of viewPanels.values()) {
+        const name = panel.querySelector("h3").textContent;
+        const controls = document.createElement("div");
+        controls.className = "home-panel-controls";
+        const grip = document.createElement("button");
+        grip.type = "button";
+        grip.className = "home-drag";
+        grip.draggable = true;
+        grip.textContent = "⠿";
+        grip.setAttribute("aria-label", "Drag " + name + " to reorder; use arrow keys to change columns or activate to move later");
+        grip.title = "Drag to reorder; use arrow keys to change columns";
+        controls.append(grip);
+        panel.querySelector(".topic-heading").append(controls);
+        grip.addEventListener("click", event => {
+          if (event.detail !== 0) return;
+          const column = panel.parentElement;
+          if (column.children.length < 2) return;
+          if (panel.nextElementSibling) column.insertBefore(panel, panel.nextElementSibling.nextElementSibling);
+          else column.prepend(panel);
+          savePosition(panel);
+          grip.focus();
+        });
+        grip.addEventListener("keydown", event => {
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+          const index = columns.indexOf(panel.parentElement) + (event.key === "ArrowLeft" ? -1 : 1);
+          if (index < 0 || index >= count) return;
+          event.preventDefault();
+          columns[index].append(panel);
+          savePosition(panel);
+          grip.focus();
+        });
+        grip.addEventListener("dragstart", event => {
+          dragged = panel;
+          panels.classList.add("home-dragging");
+          event.dataTransfer.effectAllowed = "move";
+          event.dataTransfer.setData("text/plain", panel.dataset.viewPanel);
+        });
+        grip.addEventListener("dragend", clearDrag);
+        panel.addEventListener("dragover", event => {
+          if (!dragged || dragged === panel) return;
+          event.preventDefault();
+          event.stopPropagation();
+          event.dataTransfer.dropEffect = "move";
+          for (const item of columns) item.classList.remove("home-column-target");
+          for (const item of viewPanels.values()) item.classList.toggle("home-drop-target", item === panel);
+        });
+        panel.addEventListener("drop", event => {
+          if (!dragged || dragged === panel) return;
+          event.preventDefault();
+          event.stopPropagation();
+          const moving = dragged;
+          const after = event.clientY >= panel.getBoundingClientRect().top + panel.getBoundingClientRect().height / 2;
+          panel.parentElement.insertBefore(moving, after ? panel.nextSibling : panel);
+          clearDrag();
+          savePosition(moving);
+        });
+      }
+      for (const column of columns) {
+        column.addEventListener("dragover", event => {
+          if (!dragged) return;
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "move";
+          for (const item of viewPanels.values()) item.classList.remove("home-drop-target");
+          for (const item of columns) item.classList.toggle("home-column-target", item === column);
+        });
+        column.addEventListener("drop", event => {
+          if (!dragged) return;
+          event.preventDefault();
+          const moving = dragged;
+          column.append(moving);
+          clearDrag();
+          savePosition(moving);
+        });
       }
       host.append(header, title, panels);
       clampViewPanels();
@@ -3164,6 +3358,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         await saveTopicData(topicViews.filter(item => item.id !== id),
           topicTimelines.map(item => item.viewId === id ? { ...item, viewId: "" } : item));
         forgetViewHeights(id);
+        forgetViewLayout(id);
         noteReturnView = "";
         showView("home");
       } else if (result === "save") {
@@ -3261,7 +3456,10 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         groups = group ? groups.map(item => item.id === groupId ? next : item) : [...groups, next];
       } else return;
       await saveTopicData(topicViews.map(item => item.id === viewId ? { ...item, groups } : item), topicTimelines);
-      if (result === "delete") forgetViewHeights(viewId, groupId);
+      if (result === "delete") {
+        forgetViewHeights(viewId, groupId);
+        forgetViewLayout(viewId, groupId);
+      }
       renderTopicView();
     }
 
@@ -3646,6 +3844,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
       const followUps = notes.filter(note => note.followUp && !note.followUp.completed)
         .sort((a, b) => a.followUp.date.localeCompare(b.followUp.date) || a.name.localeCompare(b.name) || a.path.localeCompare(b.path));
+      homeFollowUpObserver.disconnect();
       ui["follow-up-list"].replaceChildren();
       ui["follow-up-empty"].hidden = followUps.length > 0;
       ui["follow-up-empty"].textContent = root ? "No follow-ups scheduled." : "Choose a notes folder to see follow-ups.";
@@ -3655,12 +3854,21 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         const button = document.createElement("button");
         button.type = "button";
         button.className = "follow-up-open";
+        button.setAttribute("aria-label", note.name + " in " + sectionName(note.path));
         attachNoteTooltip(button, note);
         const label = document.createElement("span");
         label.className = "follow-up-status " + status.toLowerCase();
         label.textContent = status + " · " + note.followUp.date;
         const details = document.createElement("small");
-        details.textContent = note.name + " — " + sectionName(note.path);
+        details.className = "follow-up-details";
+        const name = document.createElement("span");
+        name.className = "follow-up-name";
+        name.textContent = note.name;
+        const separator = document.createElement("span");
+        separator.textContent = " — ";
+        const section = document.createElement("span");
+        prepareFollowUpSection(section, note.path, homeFollowUpObserver);
+        details.append(name, separator, section);
         button.append(label, details);
         button.addEventListener("click", () => run(() => openNavigatedNote(note, "")));
         const complete = document.createElement("button");

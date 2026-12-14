@@ -74,6 +74,11 @@ also support arrow keys; Home resets the selected size. A group cannot be
 resized so small that its first available note is cut off. The column setting,
 column positions, order, and sizes are saved in this browser on this computer;
 clearing site data may reset them.
+In a view, use the same grips to move its panels and groups independently.
+Each view starts with the Home layout; once moved, its positions are saved
+separately for the selected number of columns in this browser.
+Long Follow-up section paths show their ending with `../` at the beginning;
+hover over the path to see the full section.
 
 Browser or mouse Back returns from a note opened on Home to Home; Forward opens
 it again. This also works for notes opened from the sidebar or note links.
@@ -124,8 +129,8 @@ Timelines panel, apart from the Add buttons. Drag a panel's grip to reorder
 it or move it between columns; the same keyboard controls used for other
 Home panels work here. Long timeline lists on Home and in views scroll within
 their panels; focus a list to scroll it with the keyboard.
-Views follow Home's one- through five-column setting and the Home positions
-and order for Favorites, Follow-ups, Recent notes, and Timelines. View groups
+Views follow Home's one- through five-column setting. Until arranged separately,
+their built-in panels follow Home's positions and order, and view groups
 appear in the last column. Drag a view panel's bottom handle or use its arrow
 keys to change its height; Home resets it. Sizes are saved in this browser for
 each view. Narrow windows stack the columns, as on Home.
