@@ -212,8 +212,8 @@
     .icon-button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     #sort-notes { width: auto; min-width: 0; gap: 4px; padding: 0 4px; font-size: .75rem; font-weight: 600; }
     #sort-notes svg { width: 15px; height: 15px; }
-    #settings, #sidebar-toggle, #home-nav, #refresh { background: transparent; border-color: #ffffff55; color: white; }
-    #settings:hover:enabled, #sidebar-toggle:hover:enabled, #home-nav:hover:enabled, #refresh:hover:enabled, #home-nav[aria-pressed="true"] { background: #ffffff24; color: white; }
+    #settings, #sidebar-toggle, #home-nav, #refresh, #copy-prompt { background: transparent; border-color: #ffffff55; color: white; }
+    #settings:hover:enabled, #sidebar-toggle:hover:enabled, #home-nav:hover:enabled, #refresh:hover:enabled, #copy-prompt:hover:enabled, #home-nav[aria-pressed="true"] { background: #ffffff24; color: white; }
     #sidebar-toggle[aria-expanded="false"] svg { transform: scaleX(-1); }
     main { min-width: 0; width: 100%; padding: 20px 24px; max-width: 1500px; margin: 0 auto; }
     button, input, select, textarea { font: inherit; }
@@ -230,14 +230,11 @@
     .actions, .move { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
     .location { margin: 0 0 16px; overflow-wrap: anywhere; }
     [hidden] { display: none !important; }
-    .home-layout { --home-left-width: 41%; display: grid; grid-template-columns: minmax(240px, min(var(--home-left-width), calc(100% - 326px))) 10px minmax(300px, 1fr); gap: 8px; }
-    @media (min-width: 1101px) {
-      .home-layout:not(.single-column):not(.many-columns):has(#reconnect:not([hidden])) { grid-template-columns: minmax(240px, min(max(430px, var(--home-left-width)), calc(100% - 326px))) 10px minmax(300px, 1fr); }
-    }
+    .home-layout { --home-left-width: 41%; display: grid; grid-template-columns: minmax(240px, min(var(--home-left-width), calc(100% - 326px))) 10px minmax(300px, 1fr); grid-template-rows: max-content minmax(0, 1fr); gap: 8px; }
+    .home-layout > .welcome { grid-column: 1 / -1; }
     .home-layout.single-column { grid-template-columns: minmax(0, 1fr); grid-template-rows: max-content max-content; align-content: start; gap: 16px; }
     .home-layout.single-column .home-column-resizer { display: none; }
     .home-layout.many-columns { grid-template-columns: repeat(var(--home-column-count), minmax(0, 1fr)); grid-template-rows: max-content minmax(0, 1fr); gap: 16px; align-content: start; }
-    .home-layout.many-columns .welcome { grid-column: 1 / -1; }
     .home-layout.many-columns .home-column-resizer { display: none; }
     #home .home-column { display: flex; flex-direction: column; gap: 16px; min-height: 0; min-width: 0; }
     .home-group { flex-shrink: 0; }
@@ -397,8 +394,7 @@
     .picture img { display: block; max-width: 180px; max-height: 120px; object-fit: contain; }
     .picture-remove { position: absolute; top: 4px; right: 4px; display: inline-flex; align-items: center; justify-content: center; width: 26px; min-height: 26px; padding: 0; background: var(--surface); }
     .picture-remove svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-    .note-tools { display: grid; grid-template-columns: 190px 340px minmax(540px, 1fr); align-items: end; gap: 8px 12px; flex-shrink: 0; overflow-x: auto; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--divider); }
-    .note-tools:has(#source-other-field:not([hidden])) { grid-template-columns: 190px 340px minmax(700px, 1fr); }
+    .note-tools { display: grid; grid-template-columns: minmax(190px, 1fr) 340px max-content; align-items: end; gap: 8px 12px; flex-shrink: 0; overflow-x: auto; scroll-padding-inline: 6px; margin-top: 10px; padding: 10px 6px 6px; border-top: 1px solid var(--divider); }
     .note-tools h3 { grid-column: 1 / -1; margin: 0; font-size: .95rem; }
     .note-tool-field { min-width: 0; }
     label[for="tags"] { white-space: nowrap; }
@@ -406,6 +402,7 @@
     .note-tool-pair input { flex: 1 1 0; min-width: 140px; }
     .note-tool-pair button { flex: none; }
     .note-tools input, .note-tools select { width: 100%; }
+    .note-tool-field input, .note-tool-pair button, .source-types button { min-height: 41px; }
     .editor-actions { align-items: center; gap: 10px; margin: 0; }
     #dirty { margin-left: 10px; font-weight: normal; }
     #favorite { align-self: start; }
@@ -423,15 +420,10 @@
     .format-toolbar button { display: inline-flex; align-items: center; justify-content: center; width: 32px; min-height: 30px; padding: 4px; }
     .format-toolbar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .format-toolbar svg circle { fill: currentColor; stroke: none; }
-    .source-controls { display: flex; align-items: end; gap: 8px; min-width: 0; padding: 8px; border: 1px solid var(--border); border-radius: 8px; }
-    .source-choice-field { flex: none; }
-    .source-details-field { flex: 1 0 160px; min-width: 0; }
-    .source-type-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .source-types { display: flex; flex-wrap: wrap; gap: 4px; }
     .source-types button { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; }
     .source-types button[aria-pressed="true"] { background: var(--selected); border-color: var(--accent); }
     .source-types svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    #source-other-field { flex: 0 0 150px; }
     .preview-label { font-size: .88rem; font-weight: 600; margin-bottom: 5px; }
     #preview { min-height: 12rem; height: min(40vh, 32rem); overflow: auto; padding: 12px; border: 1px solid var(--input-border); border-radius: 8px; overflow-wrap: anywhere; }
     #preview > :first-child { margin-top: 0; }
@@ -507,6 +499,11 @@
     .theme-options button { flex: none; }
     #color-mode[aria-pressed="false"] .mode-sun, #color-mode[aria-pressed="true"] .mode-moon { display: none; }
     #settings-dialog .dialog-actions { margin-top: 12px; }
+    #copilot-note-dialog { width: min(680px, calc(100% - 32px)); max-height: calc(100vh - 32px); }
+    #copilot-note-dialog form { display: flex; flex-direction: column; max-height: calc(100vh - 34px); }
+    #copilot-note-dialog textarea { width: 100%; height: min(42vh, 28rem); min-height: 10rem; resize: vertical; font-family: Consolas, monospace; }
+    #copilot-note-dialog .dialog-actions { margin-top: 14px; }
+    #copilot-note-validation { margin: 8px 0 0; color: var(--error-text); }
     dialog::backdrop { background: #14243bb3; }
     dialog form { padding: 24px; }
     dialog form > h2 { flex: none; margin: -24px -24px 12px; padding: 14px 24px; color: white; background: linear-gradient(110deg, var(--header), var(--accent-hover)); font-size: 1.2rem; }
@@ -535,7 +532,7 @@
     .picture-action .tooltip { bottom: calc(100% + 6px); left: 0; width: min(340px, calc(100vw - 80px)); }
     .picture-action:hover .tooltip, .picture-action:focus-within .tooltip { display: block; }
     @media (max-width: 1100px) {
-      .home-layout { grid-template-columns: 1fr; gap: 16px; }
+      .home-layout { grid-template-columns: 1fr; grid-template-rows: none; gap: 16px; }
       .home-layout.many-columns { grid-template-columns: 1fr; grid-template-rows: none; }
       .topic-panels, .topic-panels.many-columns { grid-template-columns: minmax(0, 1fr); }
       .home-column-resizer { display: none; }
@@ -563,7 +560,7 @@
       #content, #preview { flex: 1; min-height: 0; height: 0; }
     }
     @media (min-width: 701px) and (max-width: 1100px) and (min-height: 740px) {
-      .home-layout { grid-template-rows: max-content minmax(12rem, 1fr); }
+      .home-layout { grid-template-rows: max-content max-content minmax(12rem, 1fr); }
     }
     @media (max-width: 700px) {
       header { padding: 14px; }
@@ -608,6 +605,7 @@
     <div class="header-actions">
       <button id="home-nav" class="icon-button" type="button" aria-label="Home" title="Home" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5M9 21v-7h6v7"/></svg></button>
       <button id="refresh" class="icon-button" type="button" aria-label="Refresh" title="Refresh" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg></button>
+      <button id="copy-prompt" class="icon-button" type="button" aria-label="Copy Copilot Prompt" title="Copy Copilot Prompt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button>
       <button id="settings" class="icon-button" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.7 3.5 10 2h4l.3 1.5a8.6 8.6 0 0 1 1.7.7l1.3-.8 2.8 2.8-.8 1.3c.3.5.5 1.1.7 1.7l1.5.3v4l-1.5.3a8.6 8.6 0 0 1-.7 1.7l.8 1.3-2.8 2.8-1.3-.8c-.5.3-1.1.5-1.7.7L14 21h-4l-.3-1.5a8.6 8.6 0 0 1-1.7-.7l-1.3.8-2.8-2.8.8-1.3a8.6 8.6 0 0 1-.7-1.7l-1.5-.3v-4L4 9.2c.2-.6.4-1.2.7-1.7l-.8-1.3 2.8-2.8 1.3.8c.5-.3 1.1-.5 1.7-.7Z"/><circle cx="12" cy="11.5" r="3"/></svg></button>
     </div>
   </header>
@@ -634,24 +632,25 @@
       <p id="home-move-status" class="visually-hidden" role="status" aria-live="polite"></p>
       <div class="content-column">
         <div id="home" class="home-layout">
+          <section class="panel welcome">
+            <div class="home-actions">
+              <button id="start-note" class="primary" title="Add Note (Ctrl+Shift+N or Ctrl+Alt+N)" aria-keyshortcuts="Control+Shift+N Control+Alt+N" disabled>Add Note</button>
+              <button id="save-copilot-note" type="button" disabled>Add Summary</button>
+              <button id="add-home-group" type="button" disabled>Add Group</button>
+              <button id="add-topic-view" type="button" disabled>Add View</button>
+              <button id="choose-home-folder" type="button" aria-label="Choose notes folder">Choose folder</button>
+              <button id="reconnect" type="button" class="primary" aria-label="Reconnect notes folder" hidden>Reconnect</button>
+            </div>
+            <details id="home-group-error" class="hint" hidden>
+              <summary>Home groups unavailable</summary>
+              <p id="home-group-error-detail"></p>
+            </details>
+            <details id="topic-error" class="hint" hidden>
+              <summary>Views unavailable</summary>
+              <p id="topic-error-detail"></p>
+            </details>
+          </section>
           <div class="home-primary home-column" data-home-column="0">
-            <section class="panel welcome">
-              <div class="home-actions">
-                <button id="start-note" class="primary" title="Add Note (Ctrl+Shift+N or Ctrl+Alt+N)" aria-keyshortcuts="Control+Shift+N Control+Alt+N" disabled>Add Note</button>
-                <button id="add-home-group" type="button" disabled>Add Group</button>
-                <button id="add-topic-view" type="button" disabled>Add View</button>
-                <button id="choose-home-folder" type="button" aria-label="Choose notes folder">Choose folder</button>
-                <button id="reconnect" type="button" class="primary" aria-label="Reconnect notes folder" hidden>Reconnect</button>
-              </div>
-              <details id="home-group-error" class="hint" hidden>
-                <summary>Home groups unavailable</summary>
-                <p id="home-group-error-detail"></p>
-              </details>
-              <details id="topic-error" class="hint" hidden>
-                <summary>Views unavailable</summary>
-                <p id="topic-error-detail"></p>
-              </details>
-            </section>
             <section id="home-favorites" class="panel favorites" data-home-panel="favorites">
               <div class="home-panel-heading">
                 <h2>Favorites</h2>
@@ -744,19 +743,14 @@
               <div class="note-tool-pair"><input id="follow-up-date" type="date" min="0001-01-01" max="9999-12-31" disabled><button id="follow-up-complete" type="button" aria-label="Mark follow-up complete" aria-pressed="false" disabled>Mark complete</button></div>
             </div>
             <div class="source-controls">
-              <div class="source-choice-field">
-                <label id="source-type-label">Source</label>
-                <div class="source-type-line">
-                  <div class="source-types" role="group" aria-labelledby="source-type-label">
-                    <button type="button" data-source-type="Email" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>Email</button>
-                    <button type="button" data-source-type="Chat" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Chat</button>
-                    <button type="button" data-source-type="Meeting" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6M18 13a5 5 0 0 1 3 5v1"/></svg>Meeting</button>
-                    <button type="button" data-source-type="Other" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM8 12h.01M12 12h.01M16 12h.01"/></svg>Other</button>
-                  </div>
-                </div>
+              <label id="source-type-label">Source</label>
+              <div class="source-types" role="group" aria-labelledby="source-type-label">
+                <button type="button" data-source-type="Email" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>Email</button>
+                <button type="button" data-source-type="Chat" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Chat</button>
+                <button type="button" data-source-type="Meeting" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6M18 13a5 5 0 0 1 3 5v1"/></svg>Meeting</button>
+                <button type="button" data-source-type="AI" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>AI</button>
+                <button type="button" data-source-type="Other" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM8 12h.01M12 12h.01M16 12h.01"/></svg>Other</button>
               </div>
-              <div class="source-details-field"><label for="source-details">Details</label><input id="source-details" type="text" placeholder="Sender, date, subject or reference" disabled></div>
-              <div id="source-other-field" hidden><input id="source" type="text" aria-label="Other source" placeholder="Other source" disabled></div>
             </div>
             <div id="pictures" aria-label="Pictures in this note"></div>
             <input id="picture-files" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp,image/avif" multiple hidden>
@@ -954,6 +948,23 @@
       </div>
     </form>
   </dialog>
+  <dialog id="copilot-note-dialog" aria-labelledby="copilot-note-title" aria-describedby="copilot-note-description">
+    <form method="dialog">
+      <h2 id="copilot-note-title">Save Copilot note</h2>
+      <p id="copilot-note-description">Paste the complete Markdown note from Copilot, including its metadata comment. The file name uses its first heading when available. Choose a section and save; the note opens in preview.</p>
+      <label for="copilot-note-content">Markdown note body</label>
+      <textarea id="copilot-note-content" spellcheck="false" placeholder="# Note title&#10;&#10;Paste the Markdown note body here."></textarea>
+      <label for="copilot-note-filename">File name</label>
+      <input id="copilot-note-filename" type="text" autocomplete="off" placeholder="Uses the first heading when available">
+      <label for="copilot-note-section">Save in section</label>
+      <select id="copilot-note-section"></select>
+      <p id="copilot-note-validation" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" autofocus>Cancel</button>
+        <button class="primary" type="submit" value="save">Save Markdown</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="discard-dialog" aria-labelledby="discard-title" aria-describedby="discard-description">
     <form method="dialog">
       <h2 id="discard-title">Discard unsaved changes?</h2>
@@ -1083,7 +1094,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
   <script>
     "use strict";
     const $ = id => document.getElementById(id);
-    const ui = Object.fromEntries(["choose", "choose-home-folder", "home-nav", "refresh", "settings", "settings-dialog", "settings-message", "settings-close", "current-folder", "theme", "retention", "new-section", "location", "message", "home", "browser", "start-note", "reconnect", "recent-empty", "recent-list", "filter-toggle", "filter-panel", "search", "section", "list", "editor-title", "path", "file-dates", "modified-date", "content", "pictures", "picture-files", "add-picture", "save", "dirty", "destination", "move", "name-dialog", "name-title", "name-description", "name-label", "name-input", "name-section-field", "name-section-label", "name-section", "name-cancel", "discard-dialog", "trash-dialog", "trash-description"].map(id => [id, $(id)]));
+    const ui = Object.fromEntries(["choose", "choose-home-folder", "home-nav", "refresh", "copy-prompt", "settings", "settings-dialog", "settings-message", "settings-close", "current-folder", "theme", "retention", "new-section", "location", "message", "home", "browser", "start-note", "save-copilot-note", "reconnect", "recent-empty", "recent-list", "filter-toggle", "filter-panel", "search", "section", "list", "editor-title", "path", "file-dates", "modified-date", "content", "pictures", "picture-files", "add-picture", "save", "dirty", "destination", "move", "name-dialog", "name-title", "name-description", "name-label", "name-input", "name-section-field", "name-section-label", "name-section", "name-cancel", "discard-dialog", "trash-dialog", "trash-description"].map(id => [id, $(id)]));
     Object.assign(ui, Object.fromEntries(["sidebar-toggle", "notes-sidebar", "sidebar-resizer", "note-tooltip", "drop-hint", "import-dialog", "import-description", "import-section", "message-toast", "dismiss-message", "settings-toast", "dismiss-settings-message", "tag-filter", "sort-notes", "favorites-empty", "favorites-list", "follow-up-heading", "follow-up-empty", "follow-up-list", "follow-up-date", "follow-up-complete", "tags", "favorite", "insert-link", "preview", "template-field", "template", "color-mode", "app-settings", "check-updates"].map(id => [id, $(id)])));
     const sortOptions = [
       { value: "name", label: "Name A–Z", shortLabel: "A–Z" },
@@ -1144,7 +1155,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     let savedFollowUp = null;
     let savedSource = null;
     let sourceChoice = "";
-    let otherSourceDraft = "";
+    let sourceName = "";
     let metadataFooter = "";
     let previewTimer;
     let busy = false;
@@ -1186,6 +1197,69 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
 
     function errorText(error) {
       return error && error.message ? error.message : String(error);
+    }
+
+    const copilotNotePrompt = `Summarize the relevant conversation in this Copilot session as one concise Workplace Notes Markdown note.
+
+Use only the conversation and materials available in this session. They may include summaries rather than original messages. Do not invent facts, dates, decisions, owners, deadlines, or quotations. Keep confirmed facts separate from proposals and unresolved questions. If something important is unclear, label it "Not specified" or put it under Open questions. Preserve names and wording accurately; do not add legal or business conclusions.
+
+Create a Markdown note with a short, searchable title. Use this structure where relevant; omit empty sections:
+# [Clear title]
+## Summary
+[Brief summary in plain language]
+## Source
+[Only known details that help identify the original material, such as sender, date, subject, or meeting name]
+## Key details
+- [Important facts, with attribution if needed]
+## Decisions
+- [Only decisions clearly stated in the material]
+## Actions
+- [Action - owner - due date; mark unspecified details as such]
+## Timeline
+- [YYYY-MM-DD - dated milestone or event, only when explicitly stated]
+## Open questions
+- [Unresolved items]
+
+Include a Timeline section only for clearly dated milestones or events, using YYYY-MM-DD. Do not invent dates or turn an undated action into a timeline item.
+
+At the end of the Markdown note, add a Workplace Notes metadata comment in exactly this format, with one blank line before it and the JSON on one line:
+<!-- workplace-notes-metadata:v1
+{"tags":["example"],"favorite":false,"followUp":{"date":"2026-01-15","completed":false},"source":{"name":"Email","details":""}}
+-->
+
+The example shows the format only; do not copy its values unless supported by the conversation. Always include "tags" as an array and "favorite":false. Use up to four relevant tags, each a nonempty string without commas or line breaks; do not repeat tags. Use an empty array if no tags apply. Include "followUp" only for an explicit next-action deadline or promised check-in with a valid YYYY-MM-DD date, and set "completed" to false. Omit it otherwise. Include "source" only when the source type is known; use "name" and "details" strings on one line, and always set "details" to an empty string. Use Email, Chat, or Meeting when the original material clearly has that type; use AI for an AI conversation or AI-generated material itself, and Other for another known type. Do not choose AI merely because Copilot wrote the summary. If there are multiple sources, choose the main source and describe the others in the note when useful. Put any known source references in the note's Source section, not in metadata. Do not guess the original source; identify a summary as a summary rather than the original conversation. Omit unknown fields rather than inventing information. Do not include any other metadata keys. The comment must be the final content of the note.
+
+Provide the complete note, including the metadata comment, in a single Markdown code block so I can copy it into Workplace Notes. Do not save a file or ask for a folder path.`;
+
+    async function copyTextToClipboard(text) {
+      let clipboardError = null;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+          await navigator.clipboard.writeText(text);
+          return;
+        } catch (error) {
+          clipboardError = error;
+        }
+      }
+
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.readOnly = true;
+      textarea.style.position = "fixed";
+      textarea.style.left = "-9999px";
+      document.body.append(textarea);
+      try {
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+        if (!document.execCommand("copy")) throw new Error("The browser did not allow clipboard access.");
+      } catch (error) {
+        if (clipboardError) {
+          throw new Error("Clipboard API failed: " + errorText(clipboardError) + "; copy fallback failed: " + errorText(error));
+        }
+        throw error;
+      } finally {
+        textarea.remove();
+      }
     }
 
     const workspace = document.querySelector(".workspace");
@@ -1690,9 +1764,6 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       ui.home.classList.toggle("many-columns", count >= 3);
       ui.home.style.setProperty("--home-column-count", count);
       homeColumns.forEach((column, index) => { column.hidden = index >= count; });
-      const welcome = ui.home.querySelector(".welcome");
-      if (count >= 3) ui.home.prepend(welcome);
-      else homeColumns[0].prepend(welcome);
       applyHomeOrder();
       homeLayoutSelect.value = layout;
       applyHomeColumnWidth();
@@ -1727,22 +1798,19 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     }
 
     function currentSource() {
-      const name = $("source").value;
-      const details = $("source-details").value;
-      return name || details ? { name, details } : null;
+      const details = savedSource ? savedSource.details : "";
+      return sourceName || details ? { name: sourceName, details } : null;
     }
 
     function updateSourceChoices() {
       for (const button of document.querySelectorAll("[data-source-type]")) {
         button.setAttribute("aria-pressed", String(button.dataset.sourceType === sourceChoice));
       }
-      $("source-other-field").hidden = sourceChoice !== "Other";
     }
 
     function loadSource(name) {
-      $("source").value = name;
-      sourceChoice = ["Email", "Chat", "Meeting"].find(type => type.toLowerCase() === name.toLowerCase()) || (name ? "Other" : "");
-      otherSourceDraft = sourceChoice === "Other" ? name : "";
+      sourceName = name;
+      sourceChoice = ["Email", "Chat", "Meeting", "AI"].find(type => type.toLowerCase() === name.toLowerCase()) || (name ? "Other" : "");
       updateSourceChoices();
     }
 
@@ -1800,7 +1868,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     }
 
     ui["name-cancel"].addEventListener("click", () => ui["name-dialog"].close("cancel"));
-    for (const dialog of [ui["name-dialog"], ui["import-dialog"], ui["discard-dialog"], ui["trash-dialog"], $("format-link-dialog"), $("home-group-dialog"), $("delete-home-group-dialog"), $("topic-dialog"), $("topic-group-dialog"), $("timeline-dialog"), $("timeline-event-dialog"), $("topic-confirm-dialog")]) {
+    for (const dialog of [ui["name-dialog"], $("copilot-note-dialog"), ui["import-dialog"], ui["discard-dialog"], ui["trash-dialog"], $("format-link-dialog"), $("home-group-dialog"), $("delete-home-group-dialog"), $("topic-dialog"), $("topic-group-dialog"), $("timeline-dialog"), $("timeline-event-dialog"), $("topic-confirm-dialog")]) {
       dialog.addEventListener("keydown", event => {
         if (event.key === "Escape") {
           event.preventDefault();
@@ -1813,6 +1881,11 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       const selected = current !== null;
       const editable = selected && editingNote;
       for (const id of ["refresh", "new-section", "start-note", "search", "section", "tag-filter", "sort-notes"]) ui[id].disabled = !root || busy;
+      ui["start-note"].hidden = !root;
+      ui["save-copilot-note"].hidden = !root;
+      $("add-home-group").hidden = !root;
+      $("add-topic-view").hidden = !root;
+      ui["save-copilot-note"].disabled = !root || busy;
       $("add-home-group").disabled = !root || busy || Boolean(homeGroupProblem);
       $("add-topic-view").disabled = !root || busy || Boolean(topicProblem);
       for (const button of document.querySelectorAll("[data-topic-action]")) button.disabled = !root || busy || Boolean(topicProblem);
@@ -1836,8 +1909,6 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       $("return-to-topic").disabled = busy;
       ui.content.disabled = !editable || busy;
       for (const button of document.querySelectorAll(".format-toolbar button")) button.disabled = !editable || busy;
-      $("source").disabled = !editable || busy;
-      $("source-details").disabled = !editable || busy;
       for (const button of document.querySelectorAll("[data-source-type]")) button.disabled = !editable || busy;
       ui.tags.disabled = !editable || busy;
       ui.favorite.disabled = !editable || busy;
@@ -2035,7 +2106,6 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       metadataFooter = "";
       ui.tags.value = "";
       loadSource("");
-      $("source-details").value = "";
       ui.favorite.setAttribute("aria-pressed", "false");
       ui.favorite.textContent = "☆ Favorite";
       ui["follow-up-date"].value = "";
@@ -2234,6 +2304,91 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         item.append(image, remove);
         ui.pictures.append(item);
       }
+    }
+
+    function copilotNoteBody() {
+      const body = $("copilot-note-content").value;
+      return /^<!-- workplace-notes-metadata:v1\r?$/m.test(body)
+        ? body.replace(/(\r?\n-->)\s*$/, "$1") : body;
+    }
+
+    function copilotNoteError() {
+      const body = copilotNoteBody();
+      const input = $("copilot-note-filename").value.trim();
+      const name = /\.md$/i.test(input) ? input : input + ".md";
+      if (!body.trim()) return "Paste the Markdown note body.";
+      if (/^<!-- workplace-notes-metadata:v1\r?$/m.test(body) && !readMetadata(body).footer) {
+        return "The Workplace Notes metadata is not valid. Check the final metadata comment before saving.";
+      }
+      if (!input || input === "." || input === ".." || !validName(name)) return "Enter a valid Windows file name.";
+      if (!folders.has($("copilot-note-section").value)) return "Choose an available section.";
+      return "";
+    }
+
+    const copilotNoteForm = $("copilot-note-dialog").querySelector("form");
+    copilotNoteForm.addEventListener("submit", event => {
+      if (!event.submitter || event.submitter.value !== "save") return;
+      const error = copilotNoteError();
+      if (!error) return;
+      event.preventDefault();
+      $("copilot-note-validation").textContent = error;
+      $("copilot-note-validation").hidden = false;
+    });
+    for (const input of [$("copilot-note-content"), $("copilot-note-filename"), $("copilot-note-section")]) {
+      input.addEventListener("input", () => { $("copilot-note-validation").hidden = true; });
+      input.addEventListener("change", () => { $("copilot-note-validation").hidden = true; });
+    }
+    $("copilot-note-filename").addEventListener("input", () => {
+      $("copilot-note-filename").dataset.edited = "true";
+    });
+    $("copilot-note-content").addEventListener("input", () => {
+      const filename = $("copilot-note-filename");
+      if (filename.dataset.edited === "true") return;
+      const heading = $("copilot-note-content").value.match(/^\s*#\s+(.+?)\s*$/m);
+      filename.value = heading ? heading[1].trim() : "";
+    });
+
+    async function saveCopilotNote() {
+      if (!root) throw new Error("Choose a notes folder before saving a Copilot note.");
+      if (!await canDiscard()) return;
+      const paths = [...folders.keys()].sort((a, b) => a.localeCompare(b));
+      $("copilot-note-section").replaceChildren(...paths.map(path => option(path, sectionName(path))));
+      const selectedPath = folders.has(ui.section.value) ? ui.section.value : "";
+      $("copilot-note-section").value = selectedPath;
+      $("copilot-note-content").value = "";
+      $("copilot-note-filename").value = "";
+      $("copilot-note-filename").dataset.edited = "false";
+      $("copilot-note-validation").hidden = true;
+      const previousView = currentNavigationView();
+      const dialogResult = showDialog($("copilot-note-dialog"));
+      $("copilot-note-content").focus();
+      if (await dialogResult !== "save") return;
+      const validation = copilotNoteError();
+      if (validation) throw new Error(validation);
+      const input = $("copilot-note-filename").value.trim();
+      const name = /\.md$/i.test(input) ? input : input + ".md";
+      const path = $("copilot-note-section").value;
+      const folder = folders.get(path);
+      const body = copilotNoteBody();
+      await ensureAbsent(folder, name, "file");
+      const created = await folder.getFileHandle(name, { create: true });
+      try {
+        await writeFile(created, body);
+        if (await (await created.getFile()).text() !== body) throw new Error("The note could not be verified after writing.");
+      } catch (error) {
+        throw new Error("The Markdown file may have been created but could not be verified: " + errorText(error) + ". Check the selected section before retrying.");
+      }
+      let note;
+      try {
+        await refresh();
+        note = notes.find(item => item.path === path && item.name === name);
+        if (!note) throw new Error("The saved note was not found.");
+      } catch (error) {
+        throw new Error("The Markdown file was saved, but the notes list could not be refreshed: " + errorText(error) + ". Refresh and check the selected section.");
+      }
+      await openNote(note);
+      beginNavigation(previousView, navigationView("browser"));
+      message("Summary saved as " + name + ".");
     }
 
     async function addPictures(files) {
@@ -3717,7 +3872,6 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       ui.favorite.textContent = parsed.favorite ? "★ Favorite" : "☆ Favorite";
       ui["follow-up-date"].value = parsed.followUp ? parsed.followUp.date : "";
       loadSource(parsed.source ? parsed.source.name : "");
-      $("source-details").value = parsed.source ? parsed.source.details : "";
       setFollowUpComplete(Boolean(parsed.followUp && parsed.followUp.completed));
       renderPictures();
       renderTagFilter();
@@ -4571,6 +4725,15 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       else message("Notes refreshed.");
     }));
 
+    ui["copy-prompt"].addEventListener("click", async () => {
+      try {
+        await copyTextToClipboard(copilotNotePrompt);
+        message("Copilot note prompt copied to the clipboard.");
+      } catch (error) {
+        message("Could not copy the Copilot note prompt: " + errorText(error), true);
+      }
+    });
+
     ui.search.addEventListener("input", () => { renderList(); queuePreview(); });
     ui.section.addEventListener("change", renderList);
     ui["tag-filter"].addEventListener("change", renderList);
@@ -4673,20 +4836,19 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
         }
       }
     });
+    ui.browser.querySelector(".note-tools").addEventListener("focusin", event => {
+      if (event.target !== event.currentTarget) event.target.scrollIntoView({ block: "nearest", inline: "nearest" });
+    });
     ui.tags.addEventListener("input", updateControls);
     for (const button of document.querySelectorAll("[data-source-type]")) {
       button.addEventListener("click", () => {
-        if (sourceChoice === "Other") otherSourceDraft = $("source").value;
         const choice = button.dataset.sourceType;
         sourceChoice = sourceChoice === choice ? "" : choice;
-        $("source").value = sourceChoice === "Other" ? otherSourceDraft : sourceChoice;
+        sourceName = sourceChoice;
         updateSourceChoices();
-        if (sourceChoice === "Other") $("source").focus();
         updateControls();
       });
     }
-    $("source").addEventListener("input", updateControls);
-    $("source-details").addEventListener("input", updateControls);
     ui["follow-up-date"].addEventListener("input", () => {
       setFollowUpComplete(false);
       updateControls();
@@ -4961,6 +5123,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     }
 
     ui["start-note"].addEventListener("click", () => run(() => createNote("")));
+    ui["save-copilot-note"].addEventListener("click", () => run(() => saveCopilotNote()));
 
     document.addEventListener("keydown", event => {
       if (!event.ctrlKey || event.metaKey || document.querySelector("dialog[open]")) return;

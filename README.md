@@ -9,10 +9,23 @@ A private, local, single-user place to find and organize Markdown notes. No serv
 3. On the home page, select **Choose folder** and choose an organization-approved folder for your notes. Windows may ask you to allow access. To change folders later, open **Settings**, select **...** beside the current folder, choose a folder, and select **Save and close**.
 4. On the home page, choose **Add Note** or select a recent note to read it. You can also add existing `.md` files to the chosen folder using File Explorer or your approved Copilot workflow. Select the **Refresh** icon beside Home to update the list without closing your current note or losing edits. Reopen a note to see changes made to it outside the app.
 
+The note, summary, group, and view actions appear after a notes folder is connected.
+If a saved folder needs permission again, Home shows **Reconnect** and **Choose folder**.
+
 To add a Copilot summary, save it as a Markdown (`.md`) file in your notes
-folder or one of its section subfolders, then select **Refresh**. If Copilot
-cannot save there directly, save the file elsewhere and copy it into the folder
-using File Explorer.
+folder or one of its section subfolders, then select **Refresh**.
+Select the copy icon beside **Refresh** to copy a ready-to-use Copilot prompt
+for summarizing the current Copilot conversation. Paste it into that session.
+Copy the entire Markdown note Copilot returns, including its metadata comment.
+Select **Add Summary** on Home, paste the note, choose a section, and select
+**Save Markdown**. The app saves a `.md` file and opens it in preview. Valid
+metadata fills the note's tags, follow-up, and source fields. If the metadata
+is invalid, correct it before saving. Select **Edit note** to review or change
+the fields. The file name defaults to the first Markdown heading.
+The prompt puts known source references in the note itself and asks for dated
+timeline entries only when the source explicitly gives a date; Workplace Notes
+detects those dates in the saved note body. Only share notes with an
+organization-approved Copilot service.
 
 To import an existing Markdown note, open a note, select **Edit note**, and drag
 one `.md` file onto its editor. Choose a destination section and select **Import note**. The app
@@ -51,9 +64,11 @@ Use the formatting toolbar above Note text for H1, H2, and H3 headings, bold, it
 and links. Select text first to format it; list and heading buttons apply
 to the selected lines. Web links are displayed but are not clickable in the
 preview. Underline uses `<u>` tags, which may display differently in other Markdown viewers.
-In Note details, choose Email, Chat, or Meeting under **Source**, or
-choose Other and type a source. Select a chosen icon again to clear it. Add
-optional details such as the sender, date, or subject. Save the note to keep them.
+In Note details, choose Email, Chat, Meeting, AI, or Other under **Source**.
+Select a chosen icon again to clear it. Put any source references, such as
+the sender, date, or subject, in the note itself. Existing source details remain
+in the note's metadata, appear in preview, and are searchable. Existing custom
+source names are preserved unless you change the source selection.
 On a narrow screen, scroll Note details sideways to see all its fields.
 Source fields are stored in the note's metadata.
 Use **Insert link** in the toolbar, then choose **Website link** or **Existing
@@ -67,7 +82,8 @@ Follow-ups, Recent notes, and your groups. Drop a section into a column to move
 it there, including an empty column. To use the keyboard, focus a grip and
 press the left or right arrow to change columns, or Enter or Space to move it
 later within its column. In Settings under **Appearance**, choose 1, 2, 3, 4, or 5
-under **Home layout columns**. Narrow windows stack the columns. Drag
+under **Home layout columns**. The Home actions span the columns at the top.
+Narrow windows stack the columns. Drag
 the handle at the bottom of a section to change its height; on wider screens,
 drag the divider between the columns in the two-column layout to change their widths. The resize handles
 also support arrow keys; Home resets the selected size. A group cannot be
