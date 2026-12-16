@@ -2369,13 +2369,14 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       filename.value = heading ? heading[1].trim() : "";
     });
 
-    async function saveCopilotNote() {
+    async function saveCopilotNote(defaultPath = null) {
       if (!root) throw new Error("Choose a notes folder before saving a Copilot note.");
       if (!await canDiscard()) return;
       const paths = [...folders.keys()].sort((a, b) => a.localeCompare(b));
       $("copilot-note-section").replaceChildren(...paths.map(path => option(path, sectionName(path))));
-      const selectedPath = folders.has(ui.section.value) ? ui.section.value : "";
-      $("copilot-note-section").value = selectedPath;
+      const selectedPath = defaultPath === null ? ui.section.value : defaultPath;
+      if (defaultPath !== null && !folders.has(defaultPath)) throw new Error("The sections for this view are unavailable. Edit the view to choose a section.");
+      $("copilot-note-section").value = folders.has(selectedPath) ? selectedPath : "";
       $("copilot-note-content").value = "";
       $("copilot-note-filename").value = "";
       $("copilot-note-filename").dataset.edited = "false";
@@ -3087,15 +3088,20 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       const host = $("topic-view");
       topicFollowUpObserver.disconnect();
       host.replaceChildren();
+      const defaultSection = () => {
+        const path = view.sections.find(section => folders.has(section));
+        if (path === undefined) throw new Error("The sections for this view are unavailable. Edit the view to choose a section.");
+        return path;
+      };
       const addNote = topicButton("Add Note", async () => {
-          const path = view.sections.find(section => folders.has(section));
-          if (path === undefined) throw new Error("The sections for this view are unavailable. Edit the view to choose a section.");
+          const path = defaultSection();
           noteReturnView = "topic";
           await createNote(path);
         });
       addNote.classList.add("primary");
       const header = topicWelcome(view.name, [
         addNote,
+        topicButton("Add Summary", () => saveCopilotNote(defaultSection())),
         topicButton("Add Group", () => editTopicGroup(view.id, ""))
       ], "Sections: " + view.sections.map(sectionName).join(", ") + " (including subsections)");
       const title = document.createElement("section");

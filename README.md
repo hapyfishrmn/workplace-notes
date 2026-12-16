@@ -138,8 +138,11 @@ timeline. Timeline lists show the section name without parent names; hover over
 it to see the full path. Custom timeline names remain unchanged. These timelines
 are created when the view is added; adding folders later does not create more
 timelines automatically.
-Existing timelines and their names do not change. Add notes or groups from the
-view. View groups do not change Home groups or move notes. Deleting a view leaves its notes
+Existing timelines and their names do not change. Add notes, summaries, or
+groups from the view. **Add Summary** starts in the view's first available
+section; you can choose a different section before saving. To keep the note in
+the view, choose one of its sections or subsections. View groups do not change
+Home groups or move notes. Deleting a view leaves its notes
 untouched and keeps its timelines as standalone timelines.
 To change a view or timeline, hover over its name and select the pencil; the
 pencil is also available by keyboard and on touch screens. Press Enter in the
