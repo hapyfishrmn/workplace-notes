@@ -515,6 +515,10 @@
     #home-group-dialog .group-note-description { margin: 12px 0; }
     #home-group-dialog .dialog-actions { flex-wrap: wrap; }
     .dialog-section { margin-top: 16px; }
+    .section-picker { display: flex; gap: 8px; align-items: center; }
+    .section-picker select { flex: 1 1 0; min-width: 0; }
+    .section-picker button { flex: none; }
+    #create-section-error { margin: 8px 0 0; color: var(--error-text); }
     .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
     .folder-setting { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
     .folder-setting p { flex: 1 1 auto; min-width: 0; margin: 0; overflow-wrap: anywhere; }
@@ -936,7 +940,7 @@
       <input id="name-input" type="text" autocomplete="off">
       <div id="name-section-field" class="dialog-section" hidden>
         <label id="name-section-label" for="name-section">Section</label>
-        <select id="name-section"></select>
+        <div class="section-picker"><select id="name-section"></select><button id="name-new-section" type="button" hidden>New section</button></div>
       </div>
       <div id="template-field" class="dialog-section" hidden>
         <label for="template">Template</label>
@@ -957,11 +961,27 @@
       <label for="copilot-note-filename">File name</label>
       <input id="copilot-note-filename" type="text" autocomplete="off" placeholder="Uses the first heading when available">
       <label for="copilot-note-section">Save in section</label>
-      <select id="copilot-note-section"></select>
+      <div class="section-picker"><select id="copilot-note-section"></select><button id="copilot-new-section" type="button">New section</button></div>
       <p id="copilot-note-validation" role="alert" hidden></p>
       <div class="dialog-actions">
         <button type="submit" value="cancel" autofocus>Cancel</button>
         <button class="primary" type="submit" value="save">Save Markdown</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="create-section-dialog" aria-labelledby="create-section-title">
+    <form>
+      <h2 id="create-section-title">New section</h2>
+      <label for="create-section-name">Section name</label>
+      <input id="create-section-name" type="text" autocomplete="off" aria-describedby="create-section-error">
+      <div class="dialog-section">
+        <label for="create-section-parent">Create in</label>
+        <select id="create-section-parent"></select>
+      </div>
+      <p id="create-section-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="create-section-cancel" type="button">Cancel</button>
+        <button id="create-section-submit" class="primary" type="submit">Create section</button>
       </div>
     </form>
   </dialog>
@@ -1854,6 +1874,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       ui["name-description"].textContent = description;
       ui["name-input"].value = "";
       ui["template-field"].hidden = !showTemplate;
+      $("name-new-section").hidden = !showTemplate;
       ui.template.value = "blank";
       ui["name-section-field"].hidden = sectionPath === null;
       if (sectionPath !== null) {
@@ -5019,20 +5040,81 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       if (isDirty()) { event.preventDefault(); event.returnValue = ""; }
     });
 
-    ui["new-section"].addEventListener("click", () => run(async () => {
-      const name = await askName("New section", "Section name", "Choose where to create the section.", "", "Create in");
-      if (name === null) return;
+    async function createSection(name, parentPath) {
       if (!validName(name) || name === "." || name === ".." || name === "*") throw new Error("Enter a valid Windows folder name.");
-      const parentPath = ui["name-section"].value;
       const parent = folders.get(parentPath);
       if (!parent) throw new Error("The selected section is no longer available. Refresh and try again.");
       if (!parentPath && name.toLowerCase() === trashFolderName) throw new Error("That folder name is reserved for Trash.");
       if (!parentPath && name.toLowerCase() === settingsFolderName) throw new Error("That folder name is reserved for app settings.");
       await ensureAbsent(parent, name, "directory");
       await parent.getDirectoryHandle(name, { create: true });
-      await refresh();
-      message("Section created: " + (parentPath ? parentPath + "/" : "") + name);
+      const path = (parentPath ? parentPath + "/" : "") + name;
+      try {
+        await refresh();
+        if (!folders.has(path)) throw new Error("The new section was not found.");
+      } catch (error) {
+        throw new Error("The section was created, but the list could not be refreshed: " + errorText(error) + ". Cancel and refresh before retrying.");
+      }
+      return path;
+    }
+
+    ui["new-section"].addEventListener("click", () => run(async () => {
+      const name = await askName("New section", "Section name", "Choose where to create the section.", "", "Create in");
+      if (name === null) return;
+      const path = await createSection(name, ui["name-section"].value);
+      message("Section created: " + path);
     }));
+
+    const createSectionDialog = $("create-section-dialog");
+    let creatingSection = false;
+    createSectionDialog.addEventListener("cancel", event => {
+      if (creatingSection) event.preventDefault();
+    });
+    createSectionDialog.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!creatingSection) createSectionDialog.close("cancel");
+    });
+    $("create-section-cancel").addEventListener("click", () => {
+      if (!creatingSection) createSectionDialog.close("cancel");
+    });
+    createSectionDialog.querySelector("form").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (creatingSection) return;
+      creatingSection = true;
+      for (const id of ["create-section-name", "create-section-parent", "create-section-cancel", "create-section-submit"]) $(id).disabled = true;
+      $("create-section-error").hidden = true;
+      try {
+        const path = await createSection($("create-section-name").value, $("create-section-parent").value);
+        createSectionDialog.close("created:" + path);
+      } catch (error) {
+        $("create-section-error").textContent = errorText(error);
+        $("create-section-error").hidden = false;
+      } finally {
+        creatingSection = false;
+        for (const id of ["create-section-name", "create-section-parent", "create-section-cancel", "create-section-submit"]) $(id).disabled = false;
+      }
+    });
+
+    async function chooseNewSection(select) {
+      $("create-section-name").value = "";
+      $("create-section-error").hidden = true;
+      const paths = [...folders.keys()].sort((a, b) => a.localeCompare(b));
+      $("create-section-parent").replaceChildren(...paths.map(path => option(path, sectionName(path))));
+      $("create-section-parent").value = folders.has(select.value) ? select.value : "";
+      const result = showDialog(createSectionDialog);
+      $("create-section-name").focus();
+      const resultValue = await result;
+      if (resultValue === "cancel") return;
+      const path = resultValue.slice("created:".length);
+      const updatedPaths = [...folders.keys()].sort((a, b) => a.localeCompare(b));
+      select.replaceChildren(...updatedPaths.map(item => option(item, sectionName(item))));
+      select.value = path;
+    }
+
+    $("name-new-section").addEventListener("click", () => chooseNewSection(ui["name-section"]));
+    $("copilot-new-section").addEventListener("click", () => chooseNewSection($("copilot-note-section")));
 
     async function createNote(defaultPath) {
       if (!await canDiscard()) return;

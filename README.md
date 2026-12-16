@@ -18,8 +18,13 @@ Select the copy icon beside **Refresh** to copy a ready-to-use Copilot prompt
 for summarizing the current Copilot conversation. Paste it into that session.
 Copy the entire Markdown note Copilot returns, including its metadata comment.
 Select **Add Summary** on Home, paste the note, choose a section, and select
-**Save Markdown**. The app saves a `.md` file and opens it in preview. Valid
-metadata fills the note's tags, follow-up, and source fields. If the metadata
+**Save Markdown**. The app saves a `.md` file and opens it in preview.
+To create a section while adding a note or summary, select **New section** beside
+the section selector, enter its name, choose where to create it, and select
+**Create section**. The selected section is the default parent; choose Home
+to create a top-level section. The new section is selected automatically. It remains if
+you later cancel the note or summary.
+Valid metadata fills the note's tags, follow-up, and source fields. If the metadata
 is invalid, correct it before saving. Select **Edit note** to review or change
 the fields. The file name defaults to the first Markdown heading.
 The prompt puts known source references in the note itself and asks for dated
