@@ -14,12 +14,13 @@ If a saved folder needs permission again, Home shows **Reconnect** and **Choose 
 
 To add a Copilot summary, save it as a Markdown (`.md`) file in your notes
 folder or one of its section subfolders, then select **Refresh**.
-Select the copy icon beside **Refresh** to copy a ready-to-use Copilot prompt
+Select **Add Summary** on Home or in a view, then the **Copy Copilot Prompt**
+icon beside the description to copy a ready-to-use prompt
 for summarizing the current Copilot conversation in detail. Paste it into that session.
 For long conversations, provide earlier summaries if Copilot no longer has the
 full conversation available; the prompt asks it to identify missing context.
 Copy the entire Markdown note Copilot returns, including its metadata comment.
-Select **Add Summary** on Home, paste the note, choose a section, and select
+Return to **Add Summary**, paste the note, choose a section, and select
 **Save Markdown**. The app saves a `.md` file and opens it in preview.
 To create a section while adding a note or summary, select **New section** beside
 the section selector, enter its name, choose where to create it, and select
