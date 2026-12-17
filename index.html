@@ -1219,11 +1219,13 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       return error && error.message ? error.message : String(error);
     }
 
-    const copilotNotePrompt = `Summarize the relevant conversation in this Copilot session as one concise Workplace Notes Markdown note.
+    const copilotNotePrompt = `Summarize the relevant conversation in this Copilot session as one detailed Workplace Notes Markdown note.
 
 Use only the conversation and materials available in this session. They may include summaries rather than original messages. Do not invent facts, dates, decisions, owners, deadlines, or quotations. Keep confirmed facts separate from proposals and unresolved questions. If something important is unclear, label it "Not specified" or put it under Open questions. Preserve names and wording accurately; do not add legal or business conclusions.
 
-Create a Markdown note with a short, searchable title. Use this structure where relevant; omit empty sections:
+Create a detailed record, not just a brief overview. Cover all relevant topics available in the session, including important context, decisions and their reasons, alternatives considered, changes over time, unresolved questions, and action owners and dates. Preserve specific names, examples, and technical details when useful. Organize related information under clear headings. Before finishing, check for important details omitted from earlier parts of the available conversation. If earlier context is unavailable or incomplete, say so rather than guessing.
+
+Create a Markdown note with a short, searchable title. Use this structure where relevant; add topic-specific headings as needed and omit empty sections:
 # [Clear title]
 ## Summary
 [Brief summary in plain language]
@@ -1232,7 +1234,7 @@ Create a Markdown note with a short, searchable title. Use this structure where 
 ## Key details
 - [Important facts, with attribution if needed]
 ## Decisions
-- [Only decisions clearly stated in the material]
+- [Only decisions clearly stated in the material, with reasons and alternatives when known]
 ## Actions
 - [Action - owner - due date; mark unspecified details as such]
 ## Timeline
