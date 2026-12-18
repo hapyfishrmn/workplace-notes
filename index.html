@@ -1197,6 +1197,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     let metadataFooter = "";
     let previewTimer;
     let busy = false;
+    let loadingBusy = false;
     let messageTimer;
     let settingsMessageTimer;
     let copilotCopyTimer;
@@ -1951,8 +1952,8 @@ Provide the complete note, including the metadata comment, in a single Markdown 
     function updateControls() {
       const selected = current !== null;
       const editable = selected && editingNote;
-      ui.home.setAttribute("aria-busy", String(busy));
-      ui.home.querySelector(":scope > .welcome").classList.toggle("loading", busy);
+      ui.home.setAttribute("aria-busy", String(loadingBusy));
+      ui.home.querySelector(":scope > .welcome").classList.toggle("loading", loadingBusy);
       for (const id of ["refresh", "new-section", "start-note", "search", "section", "tag-filter", "sort-notes"]) ui[id].disabled = !root || busy;
       ui["start-note"].hidden = !root;
       ui["save-copilot-note"].hidden = !root;
@@ -1995,9 +1996,10 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       ui.dirty.textContent = isDirty() ? "Unsaved changes" : "";
     }
 
-    async function run(action) {
+    async function run(action, showLoading = false) {
       if (busy) return;
       busy = true;
+      loadingBusy = showLoading;
       updateControls();
       try {
         await action();
@@ -2005,6 +2007,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         if (error.name !== "AbortError") message(errorText(error), true);
       } finally {
         busy = false;
+        loadingBusy = false;
         updateControls();
       }
     }
@@ -4635,7 +4638,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       } catch (error) {
         message("The folder is open for this session but could not be remembered. A previously saved folder may reopen next time: " + errorText(error), true);
       }
-    }));
+    }, true));
 
     function offerReconnect() {
       ui.reconnect.hidden = false;
@@ -4707,7 +4710,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       ui.retention.value = settingsDays;
       $("current-folder-label").textContent = "Selected folder";
       ui["current-folder"].textContent = chosen.name + " (not saved)";
-    }));
+    }, true));
 
     ui["settings-dialog"].querySelector("form").addEventListener("submit", event => {
       event.preventDefault();
@@ -4772,7 +4775,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       }
       await connectFolder(rememberedFolder);
       message("");
-    }));
+    }, true));
 
     async function navigateHome() {
       if (!await canDiscard()) return;
@@ -4797,7 +4800,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       const url = new URL(location.href);
       url.searchParams.set("app-update", String(Date.now()));
       location.assign(url.href);
-    }));
+    }, true));
     ui["filter-toggle"].addEventListener("click", () => {
       const expanded = ui["filter-toggle"].getAttribute("aria-expanded") !== "true";
       ui["filter-toggle"].setAttribute("aria-expanded", String(expanded));
@@ -4816,7 +4819,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       await refresh();
       if (trashProblem) message("Notes refreshed, but Trash is unavailable: " + trashProblem, true);
       else message("Notes refreshed.");
-    }));
+    }, true));
 
     ui["copy-prompt"].addEventListener("click", async () => {
       const status = $("copilot-copy-status");
@@ -5620,7 +5623,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
           if (rememberedFolder) offerReconnect();
           message("Could not reconnect the saved notes folder: " + errorText(error) + ". Open Settings to choose a folder if needed.", true);
         }
-      });
+      }, true);
     }
   </script>
 </body>

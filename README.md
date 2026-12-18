@@ -11,9 +11,10 @@ A private, local, single-user place to find and organize Markdown notes. No serv
 
 The note, summary, group, and view actions appear after a notes folder is connected.
 If a saved folder needs permission again, Home shows **Reconnect** and **Choose folder**.
-While the app is loading a folder or updating its notes, a small animated strip
-appears across the Home action bar. Reduced-motion browser settings show a
-static strip instead.
+While the app is connecting to a folder, refreshing its notes, or checking for
+updates, a small animated strip appears across the Home action bar. It does
+not appear for normal note or summary dialog actions. Reduced-motion browser
+settings show a static strip instead.
 
 To add a Copilot summary, save it as a Markdown (`.md`) file in your notes
 folder or one of its section subfolders, then select **Refresh**.
