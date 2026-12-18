@@ -27,6 +27,8 @@ Return to **Add Summary**, paste the note, choose a section, and select
 **Save Markdown**. The Add Summary window opens below the main header over the
 action bar, with a compact Markdown field. The app saves the `.md` file and
 opens it in preview.
+All app dialogs, including Settings, start at the same position below the main
+header and stay within the available screen height.
 To create a section while adding a note or summary, select **New section** beside
 the section selector, enter its name, choose where to create it, and select
 **Create section**. The selected section is the default parent; choose Home

@@ -337,7 +337,7 @@
     html:has(#timeline-view:not([hidden])) main { display: flex; flex-direction: column; min-height: 0; }
     html:has(#timeline-view:not([hidden])) .content-column { flex: 1; min-height: 0; }
     #timeline-view { height: 100%; min-height: 0; }
-    .topic-dialog form { display: flex; flex-direction: column; max-height: calc(100vh - 34px); padding: 20px; }
+    .topic-dialog form { display: flex; flex-direction: column; max-height: calc(100vh - var(--dialog-top, 70px) - 18px); padding: 20px; }
     .topic-dialog-content { overflow-y: auto; min-height: 0; padding: 4px; }
     .topic-dialog-content .field { margin-bottom: 12px; }
     .topic-dialog-content textarea { height: 6rem; min-height: 4rem; }
@@ -485,13 +485,13 @@
     .message-toast button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
     #message-toast { position: fixed; z-index: 15; top: 76px; left: 50%; transform: translateX(-50%); width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 100px); overflow-y: auto; }
     #settings-toast { position: absolute; z-index: 2; top: 60px; left: 50%; transform: translateX(-50%); width: min(440px, calc(100% - 32px)); max-height: calc(100% - 96px); overflow-y: auto; }
-    dialog { width: min(440px, calc(100% - 32px)); border: 1px solid var(--border); border-radius: 14px; padding: 0; color: var(--text); background: var(--surface); box-shadow: 0 18px 55px #17243b40; }
-    #format-link-dialog { height: min(560px, calc(100vh - 32px)); overflow: hidden; }
+    dialog { --dialog-top: 70px; position: fixed; inset: var(--dialog-top) 0 auto; width: min(440px, calc(100% - 32px)); max-height: calc(100vh - var(--dialog-top) - 16px); margin: 0 auto; border: 1px solid var(--border); border-radius: 14px; padding: 0; overflow-y: auto; color: var(--text); background: var(--surface); box-shadow: 0 18px 55px #17243b40; }
+    #format-link-dialog { height: min(560px, calc(100vh - var(--dialog-top) - 16px)); overflow: hidden; }
     #format-link-dialog form { display: flex; flex-direction: column; height: 100%; }
     #format-link-description { margin-bottom: 12px; }
     .format-link-body { flex: 1; min-height: 0; overflow-y: auto; padding: 6px; scroll-padding: 6px; }
-    #settings-dialog { width: min(560px, calc(100% - 32px)); max-height: calc(100vh - 32px); }
-    #settings-dialog form { display: flex; flex-direction: column; max-height: calc(100vh - 34px); padding: 16px; }
+    #settings-dialog { width: min(560px, calc(100% - 32px)); }
+    #settings-dialog form { display: flex; flex-direction: column; max-height: calc(100vh - var(--dialog-top) - 18px); padding: 16px; }
     .settings-content { min-height: 0; overflow-y: auto; padding: 6px; scroll-padding: 6px; }
     .settings-section { border-top: 1px solid var(--divider); margin-top: 8px; padding-top: 8px; }
     .settings-section h3 { margin: 0 0 6px; font-size: .95rem; }
@@ -504,10 +504,8 @@
     .theme-options button { flex: none; }
     #color-mode[aria-pressed="false"] .mode-sun, #color-mode[aria-pressed="true"] .mode-moon { display: none; }
     #settings-dialog .dialog-actions { margin-top: 12px; }
-    #copilot-note-dialog { --copilot-dialog-top: 70px; position: fixed; inset: var(--copilot-dialog-top) 0 auto; width: min(680px, calc(100% - 32px)); max-height: calc(100vh - var(--copilot-dialog-top) - 16px); margin: 0 auto; overflow-y: auto; }
-    #copilot-note-dialog form { display: flex; flex-direction: column; max-height: calc(100vh - var(--copilot-dialog-top) - 18px); }
-    :is(#name-dialog, #home-group-dialog, #topic-dialog, #topic-group-dialog) { --creation-dialog-top: 70px; position: fixed; inset: var(--creation-dialog-top) 0 auto; margin: 0 auto; max-height: calc(100vh - var(--creation-dialog-top) - 16px); overflow-y: auto; }
-    :is(#name-dialog, #home-group-dialog, #topic-dialog, #topic-group-dialog) form { max-height: calc(100vh - var(--creation-dialog-top) - 18px); overflow-y: auto; }
+    #copilot-note-dialog { width: min(680px, calc(100% - 32px)); }
+    #copilot-note-dialog form { display: flex; flex-direction: column; max-height: calc(100vh - var(--dialog-top) - 18px); }
     #copilot-note-dialog textarea { width: 100%; height: min(18vh, 12rem); min-height: 5rem; resize: vertical; font-family: Consolas, monospace; }
     #copilot-note-dialog label[for="copilot-note-filename"], #copilot-note-dialog label[for="copilot-note-section"] { margin-top: 8px; }
     #copilot-note-dialog .dialog-actions { margin-top: 14px; }
@@ -972,7 +970,7 @@
     <form method="dialog">
       <h2 id="copilot-note-title">Save Copilot note</h2>
       <div class="copy-prompt-row">
-        <p id="copilot-note-description">Select the copy icon (right), then paste the content into an existing Copilot chat.<br>Copy the Copilot Markdown and paste it into the body, then choose a section and save.</p>
+        <p id="copilot-note-description">Select the copy icon and paste the prompt into a Copilot chat. Paste Copilot's Markdown reply below, choose a section, and save.</p>
         <span class="copy-prompt-anchor"><button id="copy-prompt" class="icon-button" type="button" aria-label="Copy Copilot Prompt" title="Copy Copilot Prompt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button><span id="copilot-copy-success" role="status" aria-live="polite"></span></span>
       </div>
       <p id="copilot-copy-status" role="status" aria-live="polite"></p>
@@ -1884,7 +1882,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       return new Promise(resolve => {
         dialog.returnValue = "";
         dialog.addEventListener("close", () => resolve(dialog.returnValue), { once: true });
-        positionCreationDialog(dialog);
+        positionDialog(dialog);
         dialog.showModal();
       });
     }
@@ -2422,16 +2420,15 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       filename.value = heading ? heading[1].trim() : "";
     });
 
-    function positionCreationDialog(dialog) {
-      if (!dialog || !dialog.matches(":is(#copilot-note-dialog, #name-dialog, #home-group-dialog, #topic-dialog, #topic-group-dialog)")) return;
-      const top = Math.ceil(document.querySelector("header").getBoundingClientRect().bottom + 8) + "px";
-      dialog.style.setProperty(dialog.id === "copilot-note-dialog" ? "--copilot-dialog-top" : "--creation-dialog-top", top);
+    function positionDialog(dialog) {
+      if (!dialog) return;
+      dialog.style.setProperty("--dialog-top", Math.ceil(document.querySelector("header").getBoundingClientRect().bottom + 8) + "px");
     }
-    function positionOpenCreationDialogs() {
-      for (const dialog of document.querySelectorAll("dialog[open]:is(#copilot-note-dialog, #name-dialog, #home-group-dialog, #topic-dialog, #topic-group-dialog)")) positionCreationDialog(dialog);
+    function positionOpenDialogs() {
+      for (const dialog of document.querySelectorAll("dialog[open]")) positionDialog(dialog);
     }
-    window.addEventListener("resize", positionOpenCreationDialogs);
-    if (window.visualViewport) window.visualViewport.addEventListener("resize", positionOpenCreationDialogs);
+    window.addEventListener("resize", positionOpenDialogs);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", positionOpenDialogs);
 
     async function saveCopilotNote(defaultPath = null) {
       if (!root) throw new Error("Choose a notes folder before saving a Copilot note.");
@@ -4659,6 +4656,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         rememberedFolder ? rememberedFolder.name + " (not connected)" : "None selected";
       ui.retention.value = retentionDays;
       updateControls();
+      positionDialog(ui["settings-dialog"]);
       ui["settings-dialog"].showModal();
       if (!("showDirectoryPicker" in window)) message("This browser cannot open a notes folder. Use a current version of Microsoft Edge or Google Chrome, or ask IT if folder access is blocked.", true);
     });
