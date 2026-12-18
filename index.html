@@ -379,17 +379,19 @@
     @media (hover: none) { #list .note-row .trash-note, .topic-welcome .topic-edit, .topic-title .topic-edit { opacity: 1; } }
     .hint { color: var(--muted); font-size: .87rem; }
     #browser { container-type: inline-size; }
-    .editor-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px 16px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--divider); }
+    .editor-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--divider); }
     .editor-heading .actions { margin: 0; }
-    #save { display: inline-flex; align-items: center; gap: 6px; }
-    #save svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    #save, #edit-note { display: inline-flex; align-items: center; gap: 6px; }
+    #save svg, #edit-note svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .editor-identity { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; min-width: 0; }
     .editor-title-row { display: flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
     #editor-title { min-width: 0; margin: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
     #rename-note { flex: none; width: 28px; min-height: 28px; border-color: transparent; background: transparent; color: var(--muted); }
+    #rename-note svg { opacity: .7; }
     #rename-note:hover:enabled, #rename-note:focus-visible { color: var(--text); }
+    #rename-note:hover:enabled svg, #rename-note:focus-visible svg { opacity: 1; }
     #path { color: var(--muted); font-size: .88rem; margin: 0; overflow-wrap: anywhere; }
-    #file-dates { margin: 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); }
+    #file-dates { flex: none; width: max-content; max-width: 100%; margin: 0 0 0 auto; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); text-align: right; }
     #modified-date { display: inline; margin-left: 4px; color: var(--text); font-weight: 600; }
     textarea { width: 100%; min-height: 12rem; height: min(40vh, 32rem); resize: vertical; font-family: Consolas, monospace; line-height: 1.45; }
     .actions { margin-top: 10px; }
@@ -397,9 +399,11 @@
     #pictures:empty { display: none; }
     .picture { position: relative; display: inline-flex; align-items: flex-start; min-width: 32px; min-height: 32px; }
     .picture img { display: block; max-width: 180px; max-height: 120px; object-fit: contain; }
-    #attachments { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px; margin: 10px 0; }
+    #attachments { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px; margin: 10px 0 0; }
     #attachments:empty { display: none; }
     #attachments::before { content: "Attachments"; grid-column: 1 / -1; font-size: .88rem; font-weight: 600; color: var(--muted); }
+    .note-attachments-footer { display: flex; align-items: end; gap: 12px; }
+    .note-attachments-footer #attachments { flex: 1; min-width: 0; }
     .attachment { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); }
     .attachment a { flex: 1; min-width: 0; color: var(--accent-text, var(--accent)); overflow-wrap: anywhere; }
     .attachment button { flex: none; width: 28px; min-height: 28px; padding: 4px; }
@@ -575,7 +579,6 @@
     @container (max-width: 520px) {
       .editor-heading { grid-template-columns: minmax(0, 1fr) auto; }
       .editor-heading .actions { grid-column: 2; grid-row: 1; }
-      #file-dates { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
     }
     @media (min-width: 701px) {
       body { height: 100vh; display: flex; flex-direction: column; }
@@ -645,12 +648,12 @@
       <div class="sidebar-actions">
         <button id="filter-toggle" class="icon-button" type="button" aria-label="Search and filter" title="Search and filter (Ctrl+Shift+F or Ctrl+F)" aria-keyshortcuts="Control+Shift+F Control+F" aria-expanded="false" aria-controls="filter-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
         <button id="sort-notes" class="icon-button" type="button" value="name" aria-label="Sort: Name A–Z; select for Name Z–A" title="Sort: Name A–Z; select for Name Z–A" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h14M3 12h10M3 17h6"/></svg><span id="sort-label" aria-hidden="true">A–Z</span></button>
-        <button id="new-section" class="icon-button" type="button" aria-label="Add section" title="Add section" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v3M3 19h8M17 14v7M13.5 17.5h7"/></svg></button>
+        <button id="new-section" class="icon-button" type="button" aria-label="Add folder" title="Add folder" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v3M3 19h8M17 14v7M13.5 17.5h7"/></svg></button>
       </div>
       <div id="filter-panel" class="filter-panel" inert>
         <div>
           <div class="field"><label for="search">Search notes</label><input id="search" type="search" placeholder="Search text or file name" disabled></div>
-          <div class="field"><label for="section">Section</label><select id="section" disabled><option value="*">All sections</option></select></div>
+          <div class="field"><label for="section">Folder</label><select id="section" disabled><option value="*">All folders</option></select></div>
           <div class="field"><label for="tag-filter">Tag</label><select id="tag-filter" disabled><option value="">All tags</option></select></div>
         </div>
       </div>
@@ -734,11 +737,10 @@
               </div>
               <p id="path">Choose a note to read or edit its Markdown.</p>
             </div>
-            <p id="file-dates" class="hint" hidden>Last modified <time id="modified-date"></time></p>
             <div class="actions">
               <button id="favorite" type="button" aria-pressed="false" disabled>☆ Favorite</button>
               <button id="return-to-topic" type="button" hidden>Back to view</button>
-              <button id="edit-note" type="button">Edit note</button>
+              <button id="edit-note" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4M15 5l2-2 4 4-2 2"/></svg>Edit</button>
               <button id="print-note" class="icon-button" type="button" aria-label="Print note" title="Print note, including unsaved edits" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6zM18 11h1"/></svg></button>
               <button id="save" class="primary" title="Save (Ctrl+S)" aria-keyshortcuts="Control+S" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3zM7 3v6h9V3M7 21v-8h10v8"/></svg>Save</button>
             </div>
@@ -756,6 +758,7 @@
                 <button type="button" data-format="underline" title="Underline" aria-label="Underline" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v7a6 6 0 0 0 12 0V4M4 20h16"/></svg></button>
                 <button type="button" data-format="bullets" title="Bulleted list" aria-label="Bulleted list" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="4" cy="6" r="1.5"/><circle cx="4" cy="12" r="1.5"/><circle cx="4" cy="18" r="1.5"/><path d="M9 6h11M9 12h11M9 18h11"/></svg></button>
                 <button type="button" data-format="numbered" title="Numbered list" aria-label="Numbered list" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2v5M3 10h4M3 15c0-2 4-2 4 0 0 1-1 2-4 4h4M10 7h11M10 17h11"/></svg></button>
+                <button type="button" data-format="table" title="Insert table" aria-label="Insert table" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M9 4v16M15 4v16"/></svg></button>
                 <button type="button" data-format="link" title="Insert link" aria-label="Insert link" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></button>
                 <span class="picture-action">
                   <button id="add-picture" type="button" aria-label="Add picture" aria-describedby="picture-help" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 3-4 5 6"/></svg></button>
@@ -789,7 +792,10 @@
             <input id="attachment-files" type="file" multiple hidden>
           </div>
           <div class="move"><div><label for="destination">Move to</label><select id="destination" disabled></select></div><button id="move" disabled>Move</button></div>
-          <div id="attachments" aria-label="Attachments"></div>
+          <div class="note-attachments-footer">
+            <div id="attachments" aria-label="Attachments"></div>
+            <p id="file-dates" class="hint" hidden>Last modified <time id="modified-date"></time></p>
+          </div>
         </section>
       </div>
     </main>
@@ -801,7 +807,7 @@
       <h2 id="topic-dialog-title">View</h2>
       <div class="topic-dialog-content">
         <div class="field"><label for="topic-name">View name</label><input id="topic-name" maxlength="120" required></div>
-        <p>Choose sections for this topic. Subsections are included; choosing Home includes all sections.</p>
+        <p>Choose folders for this view. Subfolders are included; choosing Home includes all folders.</p>
         <div id="topic-sections" class="group-note-options"></div>
         <p id="topic-validation" role="alert" hidden></p>
       </div>
@@ -813,7 +819,7 @@
       <h2 id="topic-group-title">Group</h2>
       <div class="topic-dialog-content">
         <div class="field"><label for="topic-group-name">Group name</label><input id="topic-group-name" maxlength="120" required></div>
-        <p>Choose notes for this group. Notes stay in their sections.</p>
+        <p>Choose notes for this group. Notes stay in their folders.</p>
         <div id="topic-group-options" class="group-note-options"></div>
         <p id="topic-group-validation" role="alert" hidden></p>
       </div>
@@ -865,7 +871,7 @@
           <div id="format-web-fields" class="field"><label for="format-link-url">Web address</label><input id="format-link-url" type="url" placeholder="https://example.com"></div>
           <div id="format-note-fields" hidden>
             <label for="link-note-search">Search notes</label>
-            <input id="link-note-search" type="search" placeholder="Search name or section" autocomplete="off">
+            <input id="link-note-search" type="search" placeholder="Search name or folder" autocomplete="off">
             <p id="link-note-empty" class="hint" hidden>No matching notes.</p>
             <ul id="link-note-results"></ul>
             <p id="link-note-selected" class="visually-hidden" role="status">No note selected.</p>
@@ -976,7 +982,7 @@
     <form method="dialog">
       <h2 id="import-title">Import note</h2>
       <p id="import-description"></p>
-      <label for="import-section">Save in section</label>
+      <label for="import-section">Save in folder</label>
       <select id="import-section"></select>
       <div class="dialog-actions">
         <button type="submit" value="cancel" autofocus>Cancel</button>
@@ -991,8 +997,8 @@
       <label id="name-label" for="name-input"></label>
       <input id="name-input" type="text" autocomplete="off">
       <div id="name-section-field" class="dialog-section" hidden>
-        <label id="name-section-label" for="name-section">Section</label>
-        <div class="section-picker"><select id="name-section"></select><button id="name-new-section" class="icon-button" type="button" aria-label="New section" title="New section" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v3M3 19h8M17 14v7M13.5 17.5h7"/></svg></button></div>
+        <label id="name-section-label" for="name-section">Folder</label>
+        <div class="section-picker"><select id="name-section"></select><button id="name-new-section" class="icon-button" type="button" aria-label="New folder" title="New folder" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v3M3 19h8M17 14v7M13.5 17.5h7"/></svg></button></div>
       </div>
       <div id="template-field" class="dialog-section" hidden>
         <label for="template">Template</label>
@@ -1008,7 +1014,7 @@
     <form method="dialog">
       <h2 id="copilot-note-title">Save Summary</h2>
       <div class="copy-prompt-row">
-        <p id="copilot-note-description">Select the copy icon and paste the prompt into a Copilot chat. Paste Copilot's Markdown reply below, choose a section, and save.</p>
+        <p id="copilot-note-description">Select the copy icon and paste the prompt into a Copilot chat. Paste Copilot's Markdown reply below, choose a folder, and save.</p>
         <span class="copy-prompt-anchor"><button id="copy-prompt" class="icon-button" type="button" aria-label="Copy Copilot Prompt" title="Copy Copilot Prompt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button><span id="copilot-copy-success" role="status" aria-live="polite"></span></span>
       </div>
       <p id="copilot-copy-status" role="status" aria-live="polite"></p>
@@ -1016,8 +1022,8 @@
       <textarea id="copilot-note-content" spellcheck="false" placeholder="Paste the Copilot summary here."></textarea>
       <label for="copilot-note-filename">File name</label>
       <input id="copilot-note-filename" type="text" autocomplete="off" placeholder="Uses the first heading when available">
-      <label for="copilot-note-section">Save in section</label>
-      <div class="section-picker"><select id="copilot-note-section"></select><button id="copilot-new-section" class="icon-button" type="button" aria-label="New section" title="New section"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v3M3 19h8M17 14v7M13.5 17.5h7"/></svg></button></div>
+      <label for="copilot-note-section">Save in folder</label>
+      <div class="section-picker"><select id="copilot-note-section"></select><button id="copilot-new-section" class="icon-button" type="button" aria-label="New folder" title="New folder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v3M3 19h8M17 14v7M13.5 17.5h7"/></svg></button></div>
       <p id="copilot-note-validation" role="alert" hidden></p>
       <div class="dialog-actions">
         <button type="submit" value="cancel" autofocus>Cancel</button>
@@ -1027,8 +1033,8 @@
   </dialog>
   <dialog id="create-section-dialog" aria-labelledby="create-section-title">
     <form>
-      <h2 id="create-section-title">New section</h2>
-      <label for="create-section-name">Section name</label>
+      <h2 id="create-section-title">New folder</h2>
+      <label for="create-section-name">Folder name</label>
       <input id="create-section-name" type="text" autocomplete="off" aria-describedby="create-section-error">
       <div class="dialog-section">
         <label for="create-section-parent">Create in</label>
@@ -1037,7 +1043,7 @@
       <p id="create-section-error" role="alert" hidden></p>
       <div class="dialog-actions">
         <button id="create-section-cancel" type="button">Cancel</button>
-        <button id="create-section-submit" class="primary" type="submit">Create section</button>
+        <button id="create-section-submit" class="primary" type="submit">Create folder</button>
       </div>
     </form>
   </dialog>
@@ -1057,7 +1063,7 @@
       <label for="home-group-name">Group name</label>
       <input id="home-group-name" type="text" maxlength="120" autocomplete="off" aria-describedby="home-group-name-error">
       <p id="home-group-name-error" role="alert" hidden></p>
-      <p class="group-note-description">Choose notes. They stay in their sections.</p>
+      <p class="group-note-description">Choose notes. They stay in their folders.</p>
       <div id="home-group-options" class="group-note-options"></div>
       <div class="dialog-actions">
         <button type="button" value="delete">Delete group</button>
@@ -1520,7 +1526,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
               const items = columns.flat();
               return new Set(items).size !== items.length;
             })) {
-          message("The saved view positions are not recognized. Move the sections to choose them again.", true);
+          message("The saved view positions are not recognized. Move the panels to choose them again.", true);
         } else viewPanelLayouts = layouts;
       }
     } catch (error) {
@@ -1536,7 +1542,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
               !Array.isArray(positions[layout]) && Object.entries(positions[layout]).every(([key, column]) =>
                 (homePanels.has(key) || /^(?:group-[a-f0-9-]+|topic-(?:views|timelines))$/.test(key)) &&
                 Number.isInteger(column) && column >= 0 && column < homeLayoutCounts[layout]))) {
-          message("The saved Home column positions are not recognized. Move the sections to choose them again.", true);
+          message("The saved Home column positions are not recognized. Move the panels to choose them again.", true);
         } else homeColumnPositions = positions;
       }
     } catch (error) {
@@ -1580,7 +1586,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         localStorage.setItem("workplace-notes-home-order", JSON.stringify(homeOrder));
         localStorage.setItem("workplace-notes-home-columns", JSON.stringify(homeColumnPositions));
       } catch (error) {
-        message("The Home section position changed for this session but could not be saved: " + errorText(error), true);
+        message("The Home panel position changed for this session but could not be saved: " + errorText(error), true);
         return;
       }
       const title = homePanels.get(key).querySelector("h2").textContent;
@@ -1601,11 +1607,11 @@ Provide the complete note, including the metadata comment, in a single Markdown 
           preferredHomeOrder = order;
           homeOrder = order.filter(key => homePanels.has(key));
         } else {
-          message("The saved Home section order is not recognized. Reorder the sections to choose it again.", true);
+          message("The saved Home panel order is not recognized. Reorder the panels to choose it again.", true);
         }
       }
     } catch (error) {
-      message("The saved Home section order could not be loaded: " + errorText(error), true);
+      message("The saved Home panel order could not be loaded: " + errorText(error), true);
     }
     applyHomeOrder();
     function setupHomePanelOrder(key, panel) {
@@ -1739,7 +1745,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         const heights = JSON.parse(saved);
         if (!heights || typeof heights !== "object" || Array.isArray(heights) ||
             Object.entries(heights).some(([key, height]) => (!homePanels.has(key) && !/^group-[a-f0-9-]+$/.test(key)) || !Number.isInteger(height) || height < homeHeightMin || height > (key.startsWith("group-") ? 10000 : homeHeightMax))) {
-          message("The saved Home section sizes are not recognized. Resize the sections to choose them again.", true);
+          message("The saved Home panel sizes are not recognized. Resize the panels to choose them again.", true);
         } else {
           homeHeights = heights;
           for (const [key, height] of Object.entries(homeHeights)) {
@@ -1748,7 +1754,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         }
       }
     } catch (error) {
-      message("The saved Home section sizes could not be loaded: " + errorText(error), true);
+      message("The saved Home panel sizes could not be loaded: " + errorText(error), true);
     }
     try {
       const savedWidth = localStorage.getItem("workplace-notes-home-column-width");
@@ -1768,11 +1774,11 @@ Provide the complete note, including the metadata comment, in a single Markdown 
             Object.entries(heights).some(([key, height]) =>
               !/^view-[a-f0-9-]+:(?:favorites|followups|recent|timelines|group-[a-f0-9-]+)$/.test(key) ||
               !Number.isInteger(height) || height < homeHeightMin || height > 10000)) {
-          message("The saved view section sizes are not recognized. Resize the sections to choose them again.", true);
+          message("The saved view panel sizes are not recognized. Resize the panels to choose them again.", true);
         } else viewHeights = heights;
       }
     } catch (error) {
-      message("The saved view section sizes could not be loaded: " + errorText(error), true);
+      message("The saved view panel sizes could not be loaded: " + errorText(error), true);
     }
     applyHomeColumnWidth();
 
@@ -1956,7 +1962,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       return !isDirty() || await showDialog(ui["discard-dialog"]) === "confirm";
     }
 
-    async function askName(title, label, description, sectionPath = null, sectionLabel = "Section", showTemplate = false) {
+    async function askName(title, label, description, sectionPath = null, sectionLabel = "Folder", showTemplate = false) {
       ui["name-title"].textContent = title;
       ui["name-label"].textContent = label;
       ui["name-description"].textContent = description;
@@ -2202,7 +2208,10 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       editingNote = editing;
       ui.browser.classList.toggle("reading", !editing);
       ui.browser.setAttribute("aria-label", editing ? "Note editor" : "Note");
-      $("edit-note").textContent = editing ? "Preview" : "Edit note";
+      $("edit-note").innerHTML = editing
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Preview'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4M15 5l2-2 4 4-2 2"/></svg>Edit';
+      $("edit-note").title = editing ? "Return to preview" : "Edit note";
       $("preview-label").textContent = editing ? "Preview" : "Note";
       const summary = $("note-summary");
       summary.replaceChildren();
@@ -2571,7 +2580,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         return "The Workplace Notes metadata is not valid. Check the final metadata comment before saving.";
       }
       if (!input || input === "." || input === ".." || !validName(name)) return "Enter a valid Windows file name.";
-      if (!folders.has($("copilot-note-section").value)) return "Choose an available section.";
+      if (!folders.has($("copilot-note-section").value)) return "Choose an available folder.";
       return "";
     }
 
@@ -2614,7 +2623,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       const paths = [...folders.keys()].sort((a, b) => a.localeCompare(b));
       $("copilot-note-section").replaceChildren(...paths.map(path => option(path, sectionName(path))));
       const selectedPath = defaultPath === null ? ui.section.value : defaultPath;
-      if (defaultPath !== null && !folders.has(defaultPath)) throw new Error("The sections for this view are unavailable. Edit the view to choose a section.");
+      if (defaultPath !== null && !folders.has(defaultPath)) throw new Error("The folders for this view are unavailable. Edit the view to choose a folder.");
       $("copilot-note-section").value = folders.has(selectedPath) ? selectedPath : "";
       $("copilot-note-content").value = "";
       $("copilot-note-filename").value = "";
@@ -2640,7 +2649,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         await writeFile(created, body);
         if (await (await created.getFile()).text() !== body) throw new Error("The note could not be verified after writing.");
       } catch (error) {
-        throw new Error("The Markdown file may have been created but could not be verified: " + errorText(error) + ". Check the selected section before retrying.");
+        throw new Error("The Markdown file may have been created but could not be verified: " + errorText(error) + ". Check the selected folder before retrying.");
       }
       let note;
       try {
@@ -2648,7 +2657,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         note = notes.find(item => item.path === path && item.name === name);
         if (!note) throw new Error("The saved note was not found.");
       } catch (error) {
-        throw new Error("The Markdown file was saved, but the notes list could not be refreshed: " + errorText(error) + ". Refresh and check the selected section.");
+        throw new Error("The Markdown file was saved, but the notes list could not be refreshed: " + errorText(error) + ". Refresh and check the selected folder.");
       }
       await openNote(note);
       beginNavigation(previousView, navigationView("browser"));
@@ -3332,7 +3341,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       host.replaceChildren();
       const defaultSection = () => {
         const path = view.sections.find(section => folders.has(section));
-        if (path === undefined) throw new Error("The sections for this view are unavailable. Edit the view to choose a section.");
+        if (path === undefined) throw new Error("The folders for this view are unavailable. Edit the view to choose a folder.");
         return path;
       };
       const addNote = topicButton("Add Note", async () => {
@@ -3345,7 +3354,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         addNote,
         topicButton("Add Summary", () => saveCopilotNote(defaultSection())),
         topicButton("Add Group", () => editTopicGroup(view.id, ""))
-      ], "Sections: " + view.sections.map(sectionName).join(", ") + " (including subsections)");
+      ], "Folders: " + view.sections.map(sectionName).join(", ") + " (including subfolders)");
       const title = document.createElement("section");
       title.className = "topic-title";
       title.append(header.querySelector("h2"), header.querySelector(".hint"));
@@ -3400,7 +3409,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       }
       builtins.set("followups", makeViewPanel("followups", "Follow-ups", followList));
       const recent = [...scoped].sort((a, b) => b.modified - a.modified || a.name.localeCompare(b.name)).slice(0, 8);
-      builtins.set("recent", makeViewPanel("recent", "Recent notes", topicNoteList(recent, "No notes in these sections.", "topic")));
+      builtins.set("recent", makeViewPanel("recent", "Recent notes", topicNoteList(recent, "No notes in these folders.", "topic")));
       const timelineList = document.createElement("ul");
       timelineList.className = "topic-list timeline-list";
       timelineList.tabIndex = 0;
@@ -3477,7 +3486,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         try {
           localStorage.setItem("workplace-notes-view-layouts", JSON.stringify(viewPanelLayouts));
         } catch (error) {
-          message("The view section position changed for this session but could not be saved: " + errorText(error), true);
+          message("The view panel position changed for this session but could not be saved: " + errorText(error), true);
         }
         const column = columns.indexOf(panel.parentElement);
         const peers = [...columns[column].children];
@@ -3584,7 +3593,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       host.replaceChildren();
       const view = topicViews.find(item => item.id === timeline.viewId);
       const scope = timeline.sectionPath ? sectionName(timeline.sectionPath) :
-        view && !view.sections.includes("") ? view.sections.map(sectionName).join(", ") : "All sections";
+        view && !view.sections.includes("") ? view.sections.map(sectionName).join(", ") : "All folders";
       const back = timeline.viewId
         ? topicButton("Back to view", () => openTopicView(timeline.viewId))
         : topicButton("Home", navigateHome);
@@ -3658,7 +3667,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       if (!available) {
         const warning = document.createElement("p");
         warning.className = "hint";
-        warning.textContent = "This timeline's section is unavailable or outside its view. Check the section and view settings.";
+        warning.textContent = "This timeline's folder is unavailable or outside its view. Check the folder and view settings.";
         panel.append(warning);
       }
       const events = datedNoteEvents(available ? notes.filter(note => timelineContainsPath(timeline, note.path)) : [])
@@ -3789,11 +3798,11 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         const previousView = currentNavigationView();
         const name = $("topic-name").value.trim();
         const sections = [...options.querySelectorAll("input:checked")].map(input => input.value);
-        if (!name || name.length > 120 || !sections.length) throw new Error("Enter a view name and choose at least one section.");
+        if (!name || name.length > 120 || !sections.length) throw new Error("Enter a view name and choose at least one folder.");
         if (topicViews.some(item => item.id !== id && item.name.toLocaleLowerCase() === name.toLocaleLowerCase())) throw new Error("A view with that name already exists.");
         const next = view ? { ...view, name, sections } : { id: "view-" + crypto.randomUUID(), name, sections, groups: [] };
         const views = view ? topicViews.map(item => item.id === id ? next : item) : [...topicViews, next];
-        const scopeName = sections.includes("") ? "All sections" : sections.map(sectionName).join(", ");
+        const scopeName = sections.includes("") ? "All folders" : sections.map(sectionName).join(", ");
         const timelineName = timelineDefaultName(scopeName);
         const subfolders = view ? [] : [...folders.keys()].filter(path => path &&
           (sections.some(section => section !== path && sectionContains(section, path)) ||
@@ -3826,7 +3835,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       const error = !name ? "Enter a view name." :
         topicViews.some(item => item.id !== $("topic-dialog").dataset.editing && item.name.toLocaleLowerCase() === name.toLocaleLowerCase())
           ? "A view with that name already exists." :
-          !$("topic-sections").querySelector("input:checked") ? "Choose at least one section." : "";
+          !$("topic-sections").querySelector("input:checked") ? "Choose at least one folder." : "";
       if (!error) return;
       event.preventDefault();
       $("topic-validation").textContent = error;
@@ -3923,7 +3932,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         if (!name || name.length > 120) throw new Error("Enter a timeline name of up to 120 characters.");
         const target = topicViews.find(item => item.id === viewId);
         if (timeline.sectionPath && target && !target.sections.some(section => sectionContains(section, timeline.sectionPath))) {
-          throw new Error("The timeline's section is outside the selected view. Choose a view that includes it.");
+          throw new Error("The timeline's folder is outside the selected view. Choose a view that includes it.");
         }
         const next = { ...timeline, name, viewId };
         await saveTopicData(topicViews, topicTimelines.map(item => item.id === id ? next : item));
@@ -3954,7 +3963,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       if (!timeline) throw new Error("This timeline is no longer available. Refresh and try again.");
       const paths = timelineSections(timeline);
       if (!paths.length || (timeline.sectionPath && !paths.includes(timeline.sectionPath))) {
-        throw new Error("The timeline's section is unavailable or outside its view. Check the section and view settings.");
+        throw new Error("The timeline's folder is unavailable or outside its view. Check the folder and view settings.");
       }
       $("timeline-event-title").textContent = "Add timeline note";
       $("event-validation").hidden = true;
@@ -3972,7 +3981,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         if (!validFollowUpDate(date) || !title || title.length > 120 || description.length > 4000) throw new Error("Enter a valid date and note title.");
         const path = $("event-section").value;
         const folder = folders.get(path);
-        if (!folder || !paths.includes(path)) throw new Error("The selected section is no longer available. Refresh and try again.");
+        if (!folder || !paths.includes(path)) throw new Error("The selected folder is no longer available. Refresh and try again.");
         const safeTitle = title.replace(/[<>:"/\\|?*\x00-\x1f]/g, "-").replace(/[. ]+$/, "").trim();
         const name = date + (safeTitle ? " - " + safeTitle : "") + ".md";
         const latest = await readTopicData();
@@ -3990,7 +3999,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
           await writeFile(handle, text);
           if (await (await handle.getFile()).text() !== text) throw new Error("The note could not be verified.");
         } catch (error) {
-          throw new Error("The note could not be saved: " + errorText(error) + ". A file may have been created in the selected section; check it before retrying.");
+          throw new Error("The note could not be saved: " + errorText(error) + ". A file may have been created in the selected folder; check it before retrying.");
         }
         try {
           await refresh();
@@ -3999,7 +4008,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
           }
           renderTimelineView();
         } catch (error) {
-          throw new Error("The note was created, but the timeline could not be refreshed: " + errorText(error) + ". Check the selected section before retrying.");
+          throw new Error("The note was created, but the timeline could not be refreshed: " + errorText(error) + ". Check the selected folder before retrying.");
         }
         message("Note created.");
         return;
@@ -4102,7 +4111,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         else { noteReturnView = ""; showView("home"); message(topicProblem ? "This timeline is unavailable. See Home for details." : "This timeline is no longer available.", true); }
       }
       const paths = [...folders.keys()].sort((a, b) => a.localeCompare(b));
-      ui.section.replaceChildren(option("*", "All sections"), ...paths.map(path => option(path, sectionName(path))));
+      ui.section.replaceChildren(option("*", "All folders"), ...paths.map(path => option(path, sectionName(path))));
       ui.destination.replaceChildren(...paths.map(path => option(path, sectionName(path))),
         document.createElement("hr"), option(trashDestination, "Trash (deleted notes)"));
       ui.section.value = oldSection === "*" || folders.has(oldSection) ? oldSection : "*";
@@ -4184,7 +4193,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       renderAttachments();
       renderTagFilter();
       ui["editor-title"].textContent = note.name;
-      ui.path.textContent = "Section: " + sectionName(note.path);
+      ui.path.textContent = "Folder: " + sectionName(note.path);
       showModifiedDate(file.lastModified);
       ui.destination.value = note.path;
       if (ui.section.value !== "*" && ui.section.value !== note.path) ui.section.value = "*";
@@ -4579,7 +4588,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         if (error.name === "NotFoundError") return;
         throw error;
       }
-      throw new Error("An item named \"" + name + "\" already exists in that section.");
+      throw new Error("An item named \"" + name + "\" already exists in that folder.");
     }
 
     async function writeFile(handle, data) {
@@ -4727,7 +4736,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       ui["trash-description"].textContent = "Move " + note.name + " to Trash? It will be permanently deleted after " + retentionDays + " days.";
       if (await showDialog(ui["trash-dialog"]) !== "confirm") return;
       const source = folders.get(note.path);
-      if (!source) throw new Error("The original section is unavailable. Refresh and try again.");
+      if (!source) throw new Error("The original folder is unavailable. Refresh and try again.");
       const original = await note.handle.getFile();
       const text = await original.text();
       if (text !== note.text || original.lastModified !== note.modified) {
@@ -4753,7 +4762,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         await source.removeEntry(note.name);
       } catch (error) {
         throw new Error(errorText(error) + (removingOriginal
-          ? " Check both the original section and Trash before retrying."
+          ? " Check both the original folder and Trash before retrying."
           : " The original was not intentionally removed; check the Trash folder for an incomplete copy."));
       }
       if (current === note) {
@@ -4767,7 +4776,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
 
     async function restoreNote(entry) {
       const destination = folders.get(entry.path);
-      if (!destination) throw new Error("The original section no longer exists. Recreate it before restoring this note.");
+      if (!destination) throw new Error("The original folder no longer exists. Recreate it before restoring this note.");
       await ensureAbsent(destination, entry.name, "file");
       const source = await entry.directory.getFileHandle("note.md");
       const original = await source.getFile();
@@ -4781,7 +4790,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         if (!directory) throw new Error("The Trash folder is unavailable.");
         await removeTrashEntry(directory, entry);
       } catch (error) {
-        throw new Error(errorText(error) + " Check the original section and Trash before retrying; a copy may exist in both.");
+        throw new Error(errorText(error) + " Check the original folder and Trash before retrying; a copy may exist in both.");
       }
       await refresh();
       if (trashProblem) throw new Error("The note was restored, but Trash could not be refreshed: " + trashProblem);
@@ -5144,6 +5153,13 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         const escaped = label.replace(/\\/g, "\\\\").replace(/[[\]]/g, "\\$&");
         const text = "[" + escaped + "](" + target + ")";
         replaceEditorSelection(start, end, text, start + text.length, start + text.length);
+      } else if (format === "table") {
+        const prefix = start && value[start - 1] !== "\n" ? "\n" : "";
+        const suffix = end < value.length && value[end] !== "\n" ? "\n" : "";
+        const table = "| Column 1 | Column 2 |\n| --- | --- |\n|  |  |";
+        const text = prefix + table + suffix;
+        const firstCellStart = start + prefix.length + 2;
+        replaceEditorSelection(start, end, text, firstCellStart, firstCellStart + "Column 1".length);
       } else if (format === "bold" || format === "italic" || format === "underline") {
         const opening = format === "bold" ? "**" : format === "italic" ? "*" : "<u>";
         const closing = format === "underline" ? "</u>" : opening;
@@ -5349,7 +5365,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         return;
       }
       if (!editingNote) {
-        message("Select Edit note before dropping a file onto the editor.", true);
+        message("Select Edit before dropping a file onto the editor.", true);
         return;
       }
       if (files.some(file => /\.md$/i.test(file.name))) {
@@ -5371,7 +5387,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
     async function createSection(name, parentPath) {
       if (!validName(name) || name === "." || name === ".." || name === "*") throw new Error("Enter a valid Windows folder name.");
       const parent = folders.get(parentPath);
-      if (!parent) throw new Error("The selected section is no longer available. Refresh and try again.");
+      if (!parent) throw new Error("The selected folder is no longer available. Refresh and try again.");
       if (!parentPath && name.toLowerCase() === trashFolderName) throw new Error("That folder name is reserved for Trash.");
       if (!parentPath && name.toLowerCase() === settingsFolderName) throw new Error("That folder name is reserved for app settings.");
       await ensureAbsent(parent, name, "directory");
@@ -5379,18 +5395,18 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       const path = (parentPath ? parentPath + "/" : "") + name;
       try {
         await refresh();
-        if (!folders.has(path)) throw new Error("The new section was not found.");
+        if (!folders.has(path)) throw new Error("The new folder was not found.");
       } catch (error) {
-        throw new Error("The section was created, but the list could not be refreshed: " + errorText(error) + ". Cancel and refresh before retrying.");
+        throw new Error("The folder was created, but the list could not be refreshed: " + errorText(error) + ". Cancel and refresh before retrying.");
       }
       return path;
     }
 
     ui["new-section"].addEventListener("click", () => run(async () => {
-      const name = await askName("New section", "Section name", "Choose where to create the section.", "", "Create in");
+      const name = await askName("New folder", "Folder name", "Choose where to create the folder.", "", "Create in");
       if (name === null) return;
       const path = await createSection(name, ui["name-section"].value);
-      message("Section created: " + path);
+      message("Folder created: " + path);
     }));
 
     const createSectionDialog = $("create-section-dialog");
@@ -5447,13 +5463,13 @@ Provide the complete note, including the metadata comment, in a single Markdown 
     async function createNote(defaultPath) {
       if (!await canDiscard()) return;
       const previousView = currentNavigationView();
-      const input = await askName("New note", "Note name", "Enter a name (extension optional).", defaultPath, "Section", true);
+      const input = await askName("New note", "Note name", "Enter a name (extension optional).", defaultPath, "Folder", true);
       if (input === null) return;
       const name = /\.md$/i.test(input) ? input : input + ".md";
       if (!validName(name) || !input || input === "." || input === "..") throw new Error("Enter a valid Windows file name.");
       const path = ui["name-section"].value;
       const folder = folders.get(path);
-      if (!folder) throw new Error("The selected section is no longer available. Refresh and try again.");
+      if (!folder) throw new Error("The selected folder is no longer available. Refresh and try again.");
       await ensureAbsent(folder, name, "file");
       const created = await folder.getFileHandle(name, { create: true });
       const templates = {
@@ -5492,14 +5508,14 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       if (await showDialog(ui["import-dialog"]) !== "confirm") return;
       const path = ui["import-section"].value;
       const folder = folders.get(path);
-      if (!folder) throw new Error("The selected section is no longer available. Refresh and try again.");
+      if (!folder) throw new Error("The selected folder is no longer available. Refresh and try again.");
       await ensureAbsent(folder, file.name, "file");
       const copy = await folder.getFileHandle(file.name, { create: true });
       try {
         await writeFile(copy, file);
         if (!await sameFileContents(await copy.getFile(), file)) throw new Error("The imported copy could not be verified.");
       } catch (error) {
-        throw new Error("The note could not be imported: " + errorText(error) + ". A file may have been created in the selected section; check it before retrying.");
+        throw new Error("The note could not be imported: " + errorText(error) + ". A file may have been created in the selected folder; check it before retrying.");
       }
       let note;
       try {
@@ -5507,7 +5523,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         note = notes.find(item => item.path === path && item.name === file.name);
         if (!note) throw new Error("The imported note was not found.");
       } catch (error) {
-        throw new Error("The note was imported, but the notes list could not be refreshed: " + errorText(error) + ". Your current edits are unchanged. Refresh and check the selected section.");
+        throw new Error("The note was imported, but the notes list could not be refreshed: " + errorText(error) + ". Your current edits are unchanged. Refresh and check the selected folder.");
       }
       if (isDirty()) {
         const description = $("discard-description");
@@ -5527,7 +5543,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       try {
         await openNote(note);
       } catch (error) {
-        throw new Error("The note was imported, but could not be opened: " + errorText(error) + ". Refresh and check the selected section.");
+        throw new Error("The note was imported, but could not be opened: " + errorText(error) + ". Refresh and check the selected folder.");
       }
       message("Note imported.");
     }
@@ -5722,7 +5738,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         throw new Error("The file changed outside the app. Reopen and review it before renaming it.");
       }
       const folder = folders.get(source.path);
-      if (!folder) throw new Error("The note's section is unavailable. Refresh and try again.");
+      if (!folder) throw new Error("The note's folder is unavailable. Refresh and try again.");
       const caseOnly = source.name.toLocaleLowerCase() === name.toLocaleLowerCase();
       const copyName = caseOnly ? ".workplace-notes-rename-" + crypto.randomUUID() + ".tmp" : name;
       await ensureAbsent(folder, copyName, "file");
@@ -5746,7 +5762,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
           clearEditor();
           showView("home");
           throw new Error("The original name was removed, but the rename could not be completed: " + errorText(error) +
-            ". Check " + name + " and the recovery copy " + copyName + " in the same section.");
+            ". Check " + name + " and the recovery copy " + copyName + " in the same folder.");
         }
       }
       const destination = { path: source.path, name };
@@ -5773,7 +5789,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       }
       if (isDirty()) throw new Error("Save or discard your changes before moving this note.");
       const destinationPath = ui.destination.value;
-      if (destinationPath === current.path) throw new Error("Choose a different destination section.");
+      if (destinationPath === current.path) throw new Error("Choose a different destination folder.");
       if (!await unchanged(current)) throw new Error("The file changed outside the app. Reopen and review it before moving it.");
       const original = await current.handle.getFile();
       if (await original.text() !== savedText || original.lastModified !== current.modified) {
@@ -5790,14 +5806,14 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         if (!await sameFileContents(await current.handle.getFile(), original)) throw new Error("The original changed during the move.");
         await folders.get(current.path).removeEntry(current.name);
       } catch (error) {
-        throw new Error(errorText(error) + " The original was not intentionally removed; a copy may exist in the destination. Check both sections before retrying.");
+        throw new Error(errorText(error) + " The original was not intentionally removed; a copy may exist in the destination. Check both folders before retrying.");
       }
       const warnings = await updateNoteReferences({ path: sourcePath, name }, { path: destinationPath, name }, "moved");
       clearEditor();
       try {
         await refresh();
         const moved = notes.find(note => note.path === destinationPath && note.name === name);
-        if (!moved) throw new Error("The moved note was not found. Refresh and check the destination section.");
+        if (!moved) throw new Error("The moved note was not found. Refresh and check the destination folder.");
         await openNote(moved, true);
       } catch (error) {
         throw new Error("The note was moved, but could not be reopened: " + errorText(error));
