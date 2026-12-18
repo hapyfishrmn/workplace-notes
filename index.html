@@ -521,6 +521,9 @@
     .theme-options button { flex: none; }
     #color-mode[aria-pressed="false"] .mode-sun, #color-mode[aria-pressed="true"] .mode-moon { display: none; }
     #settings-dialog .dialog-actions { margin-top: 12px; }
+    #settings-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    #check-updates { flex: none; width: 34px; min-height: 34px; padding: 0; border-color: #ffffff55; background: transparent; color: white; }
+    #check-updates:hover:enabled, #check-updates:focus-visible { background: #ffffff24; }
     #copilot-note-dialog { width: min(680px, calc(100% - 32px)); }
     #copilot-note-dialog form { display: flex; flex-direction: column; max-height: calc(100vh - var(--dialog-top) - 18px); }
     #copilot-note-dialog textarea { width: 100%; height: min(18vh, 12rem); min-height: 5rem; resize: vertical; font-family: Consolas, monospace; }
@@ -887,7 +890,7 @@
   </dialog>
   <dialog id="settings-dialog" aria-labelledby="settings-title">
     <form method="dialog">
-      <h2 id="settings-title">Settings</h2>
+      <h2 id="settings-title"><span>Settings</span><button id="check-updates" class="icon-button" type="button" aria-label="Check for app updates" title="Check for app updates" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M9 21h6"/></svg></button></h2>
       <div id="settings-toast" class="message-toast" hidden><p id="settings-message" role="status" aria-live="polite"></p><button id="dismiss-settings-message" type="button" aria-label="Dismiss message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
       <div class="settings-content">
         <section class="settings-section">
@@ -973,10 +976,6 @@
             </div>
             <input id="retention" type="number" min="1" max="36500" step="1" value="30">
           </div>
-        </section>
-        <section id="app-settings" class="settings-section" hidden>
-          <h3>App</h3>
-          <button id="check-updates" type="button">Check for app updates</button>
         </section>
       </div>
       <div class="dialog-actions"><button id="settings-close" type="button">Save and close</button></div>
@@ -1181,7 +1180,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     "use strict";
     const $ = id => document.getElementById(id);
     const ui = Object.fromEntries(["choose", "choose-home-folder", "home-nav", "refresh", "copy-prompt", "settings", "settings-dialog", "settings-message", "settings-close", "current-folder", "theme", "font", "retention", "new-section", "location", "message", "home", "browser", "start-note", "save-copilot-note", "reconnect", "recent-empty", "recent-list", "filter-toggle", "filter-panel", "search", "section", "list", "editor-title", "path", "file-dates", "modified-date", "content", "pictures", "picture-files", "add-picture", "attachments", "attachment-files", "add-attachment", "save", "dirty", "destination", "move", "name-dialog", "name-title", "name-description", "name-label", "name-input", "name-section-field", "name-section-label", "name-section", "name-cancel", "discard-dialog", "trash-dialog", "trash-description"].map(id => [id, $(id)]));
-    Object.assign(ui, Object.fromEntries(["sidebar-toggle", "notes-sidebar", "sidebar-resizer", "note-tooltip", "drop-hint", "import-dialog", "import-description", "import-section", "message-toast", "dismiss-message", "settings-toast", "dismiss-settings-message", "tag-filter", "sort-notes", "favorites-empty", "favorites-list", "follow-up-heading", "follow-up-empty", "follow-up-list", "follow-up-date", "follow-up-complete", "tags", "favorite", "insert-link", "preview", "template-field", "template", "color-mode", "app-settings", "check-updates"].map(id => [id, $(id)])));
+    Object.assign(ui, Object.fromEntries(["sidebar-toggle", "notes-sidebar", "sidebar-resizer", "note-tooltip", "drop-hint", "import-dialog", "import-description", "import-section", "message-toast", "dismiss-message", "settings-toast", "dismiss-settings-message", "tag-filter", "sort-notes", "favorites-empty", "favorites-list", "follow-up-heading", "follow-up-empty", "follow-up-list", "follow-up-date", "follow-up-complete", "tags", "favorite", "insert-link", "preview", "template-field", "template", "color-mode", "check-updates"].map(id => [id, $(id)])));
     const sortOptions = [
       { value: "name", label: "Name A–Z", shortLabel: "A–Z" },
       { value: "name-desc", label: "Name Z–A", shortLabel: "Z–A" },
@@ -5039,7 +5038,16 @@ Provide the complete note, including the metadata comment, in a single Markdown 
     }
 
     ui["home-nav"].addEventListener("click", () => run(navigateHome));
-    ui["app-settings"].hidden = location.protocol !== "https:";
+    ui["check-updates"].hidden = location.protocol !== "https:";
+    function updateCheckStatus() {
+      const saved = Number(localStorage.getItem("workplace-notes-last-update-check"));
+      const status = Number.isFinite(saved) && saved > 0
+        ? ". Last checked " + new Date(saved).toLocaleString() + "."
+        : "";
+      ui["check-updates"].title = "Check for app updates" + status;
+      ui["check-updates"].setAttribute("aria-label", ui["check-updates"].title);
+    }
+    updateCheckStatus();
     ui["check-updates"].addEventListener("click", () => run(async () => {
       if (settingsFolder || ui.theme.value !== settingsTheme || ui["color-mode"].value !== settingsMode ||
           ui.font.value !== settingsFont || homeLayoutSelect.value !== settingsHomeLayout ||
@@ -5047,8 +5055,16 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         throw new Error("Save or discard your Settings changes before checking for app updates.");
       }
       if (!await canDiscard()) return;
+      const checkedAt = Date.now();
+      try {
+        localStorage.setItem("workplace-notes-last-update-check", String(checkedAt));
+        updateCheckStatus();
+      } catch (error) {
+        message("The update check time could not be saved: " + errorText(error), true);
+        await new Promise(resolve => setTimeout(resolve, 600));
+      }
       const url = new URL(location.href);
-      url.searchParams.set("app-update", String(Date.now()));
+      url.searchParams.set("app-update", String(checkedAt));
       location.assign(url.href);
     }, true));
     ui["filter-toggle"].addEventListener("click", () => {

@@ -292,7 +292,7 @@ monospaced while editing.
 Changes in Settings are saved with **Save and close**. Press **Escape** to
 discard changes, including a newly selected folder.
 
-On the hosted HTTPS app, **Settings > App > Check for app updates** requests
+On the hosted HTTPS app, the update icon in the upper-right of Settings requests
 a fresh copy without clearing browser settings. A temporary timestamp is
 included in the request and removed from the address bar after the app loads.
 
