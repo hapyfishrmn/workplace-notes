@@ -77,8 +77,8 @@ Select the printer icon on an open note to print it or save it as a PDF. The
 printout includes the note title and formatted text, including unsaved edits,
 but not the app controls or note details.
 
-Use the formatting toolbar above Note text for H1, H2, and H3 headings, bold, italic, underline, lists,
-and links. Select text first to format it; list and heading buttons apply
+Use the formatting toolbar above Note text for H1, H2, and H3 headings, bold, italic, underline, checklists,
+block quotes, code, horizontal rules, lists, tables, and links. Select text first to format it; list and heading buttons apply
 to the selected lines. Web links are displayed but are not clickable in the
 preview. Underline uses `<u>` tags, which may display differently in other Markdown viewers.
 In Note details, choose Email, Chat, Meeting, AI, or Other under **Source**.

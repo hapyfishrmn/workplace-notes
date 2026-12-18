@@ -756,6 +756,10 @@
                 <button type="button" data-format="bold" title="Bold" aria-label="Bold" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h5a4 4 0 0 1 0 8H7zM7 12h6a4 4 0 0 1 0 8H7z"/></svg></button>
                 <button type="button" data-format="italic" title="Italic" aria-label="Italic" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4h9M5 20h9M15 4 9 20"/></svg></button>
                 <button type="button" data-format="underline" title="Underline" aria-label="Underline" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v7a6 6 0 0 0 12 0V4M4 20h16"/></svg></button>
+                <button type="button" data-format="checklist" title="Checklist" aria-label="Checklist" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="6" height="6" rx="1"/><path d="m4.5 7 1.2 1.2L8 5.5M12 7h9M3 14h6M3 19h6M12 14h9M12 19h9"/></svg></button>
+                <button type="button" data-format="blockquote" title="Block quote" aria-label="Block quote" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h6v7H6l5 7H6L3 14V5h2zM15 5h6v7h-5l5 7h-5l-3-5V5h2z"/></svg></button>
+                <button type="button" data-format="code" title="Code" aria-label="Code" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 3l-4 18"/></svg></button>
+                <button type="button" data-format="rule" title="Horizontal rule" aria-label="Horizontal rule" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/></svg></button>
                 <button type="button" data-format="bullets" title="Bulleted list" aria-label="Bulleted list" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="4" cy="6" r="1.5"/><circle cx="4" cy="12" r="1.5"/><circle cx="4" cy="18" r="1.5"/><path d="M9 6h11M9 12h11M9 18h11"/></svg></button>
                 <button type="button" data-format="numbered" title="Numbered list" aria-label="Numbered list" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2v5M3 10h4M3 15c0-2 4-2 4 0 0 1-1 2-4 4h4M10 7h11M10 17h11"/></svg></button>
                 <button type="button" data-format="table" title="Insert table" aria-label="Insert table" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M9 4v16M15 4v16"/></svg></button>
@@ -1284,7 +1288,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
       }
     }
 
-    function message(text, error = false, duration = error ? 0 : 2000) {
+    function message(text, error = false, duration = error ? 0 : 1200) {
       const settings = ui["settings-dialog"].open;
       const target = settings ? ui["settings-message"] : ui.message;
       const toast = settings ? ui["settings-toast"] : ui["message-toast"];
@@ -2209,9 +2213,9 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       ui.browser.classList.toggle("reading", !editing);
       ui.browser.setAttribute("aria-label", editing ? "Note editor" : "Note");
       $("edit-note").innerHTML = editing
-        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Preview'
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>View'
         : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4M15 5l2-2 4 4-2 2"/></svg>Edit';
-      $("edit-note").title = editing ? "Return to preview" : "Edit note";
+      $("edit-note").title = editing ? "Return to note view" : "Edit note";
       $("preview-label").textContent = editing ? "Preview" : "Note";
       const summary = $("note-summary");
       summary.replaceChildren();
@@ -5160,6 +5164,21 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         const text = prefix + table + suffix;
         const firstCellStart = start + prefix.length + 2;
         replaceEditorSelection(start, end, text, firstCellStart, firstCellStart + "Column 1".length);
+      } else if (format === "code") {
+        if (/[\r\n]/.test(selected)) {
+          const prefix = start && value[start - 1] !== "\n" ? "\n" : "";
+          const suffix = end < value.length && value[end] !== "\n" ? "\n" : "";
+          const text = prefix + "```\n" + selected + "\n```" + suffix;
+          replaceEditorSelection(start, end, text, start + prefix.length + 4, start + prefix.length + 4 + selected.length);
+        } else {
+          const text = "`" + selected + "`";
+          replaceEditorSelection(start, end, text, start + 1, start + 1 + selected.length);
+        }
+      } else if (format === "rule") {
+        const prefix = start && value[start - 1] !== "\n" ? "\n" : "";
+        const suffix = end < value.length && value[end] !== "\n" ? "\n" : "";
+        const text = prefix + "---" + suffix;
+        replaceEditorSelection(start, end, text, start + text.length, start + text.length);
       } else if (format === "bold" || format === "italic" || format === "underline") {
         const opening = format === "bold" ? "**" : format === "italic" ? "*" : "<u>";
         const closing = format === "underline" ? "</u>" : opening;
@@ -5180,11 +5199,15 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         const formatted = lines.map(line => {
           if (!line && lines.length > 1) return line;
           if (format === "heading") return headingPrefix + line.replace(/^ {0,3}#{1,6}(?:[ \t]+|$)/, "");
-          const prefix = format === "bullets" ? "- " : (++number) + ". ";
+          const prefix = format === "bullets" ? "- " :
+            format === "checklist" ? "- [ ] " :
+            format === "blockquote" ? "> " : (++number) + ". ";
           return prefix + line;
         }).join("\n");
         if (start === end) {
-          const prefixLength = format === "heading" ? headingPrefix.length : format === "bullets" ? 2 : 3;
+          const prefixLength = format === "heading" ? headingPrefix.length :
+            format === "bullets" || format === "blockquote" ? 2 :
+            format === "checklist" ? 6 : 3;
           const previousHeading = format === "heading" ? (lines[0].match(/^ {0,3}#{1,6}(?:[ \t]+|$)/) || [""])[0].length : 0;
           const cursor = lineStart + prefixLength + Math.max(0, start - lineStart - previousHeading);
           replaceEditorSelection(lineStart, lineEnd, formatted, cursor, cursor);
