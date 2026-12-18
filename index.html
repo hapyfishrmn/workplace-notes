@@ -954,7 +954,7 @@
       <input id="name-input" type="text" autocomplete="off">
       <div id="name-section-field" class="dialog-section" hidden>
         <label id="name-section-label" for="name-section">Section</label>
-        <div class="section-picker"><select id="name-section"></select><button id="name-new-section" type="button" hidden>New section</button></div>
+        <div class="section-picker"><select id="name-section"></select><button id="name-new-section" class="icon-button" type="button" aria-label="New section" title="New section" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v3M3 19h8M17 14v7M13.5 17.5h7"/></svg></button></div>
       </div>
       <div id="template-field" class="dialog-section" hidden>
         <label for="template">Template</label>
@@ -968,18 +968,18 @@
   </dialog>
   <dialog id="copilot-note-dialog" aria-labelledby="copilot-note-title" aria-describedby="copilot-note-description">
     <form method="dialog">
-      <h2 id="copilot-note-title">Save Copilot note</h2>
+      <h2 id="copilot-note-title">Save Summary</h2>
       <div class="copy-prompt-row">
         <p id="copilot-note-description">Select the copy icon and paste the prompt into a Copilot chat. Paste Copilot's Markdown reply below, choose a section, and save.</p>
         <span class="copy-prompt-anchor"><button id="copy-prompt" class="icon-button" type="button" aria-label="Copy Copilot Prompt" title="Copy Copilot Prompt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button><span id="copilot-copy-success" role="status" aria-live="polite"></span></span>
       </div>
       <p id="copilot-copy-status" role="status" aria-live="polite"></p>
       <label for="copilot-note-content">Markdown note body</label>
-      <textarea id="copilot-note-content" spellcheck="false" placeholder="# Note title&#10;&#10;Paste the Markdown note body here."></textarea>
+      <textarea id="copilot-note-content" spellcheck="false" placeholder="Paste the Copilot summary here."></textarea>
       <label for="copilot-note-filename">File name</label>
       <input id="copilot-note-filename" type="text" autocomplete="off" placeholder="Uses the first heading when available">
       <label for="copilot-note-section">Save in section</label>
-      <div class="section-picker"><select id="copilot-note-section"></select><button id="copilot-new-section" type="button">New section</button></div>
+      <div class="section-picker"><select id="copilot-note-section"></select><button id="copilot-new-section" class="icon-button" type="button" aria-label="New section" title="New section"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v3M3 19h8M17 14v7M13.5 17.5h7"/></svg></button></div>
       <p id="copilot-note-validation" role="alert" hidden></p>
       <div class="dialog-actions">
         <button type="submit" value="cancel" autofocus>Cancel</button>
@@ -1936,9 +1936,10 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         event.currentTarget.close("cancel");
       }
     });
-    for (const dialog of [$("home-group-dialog"), $("topic-dialog"), $("topic-group-dialog")]) {
+    for (const dialog of [$("home-group-dialog"), $("topic-dialog"), $("topic-group-dialog"), $("create-section-dialog")]) {
       dialog.addEventListener("click", event => {
-        if (event.target !== event.currentTarget) return;
+        if (event.target !== event.currentTarget || event.currentTarget.id === "create-section-dialog" &&
+            $("create-section-submit").disabled) return;
         const bounds = event.currentTarget.getBoundingClientRect();
         if (event.clientX < bounds.left || event.clientX > bounds.right ||
             event.clientY < bounds.top || event.clientY > bounds.bottom) {
