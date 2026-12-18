@@ -501,7 +501,7 @@
     #settings-dialog .dialog-actions { margin-top: 12px; }
     #copilot-note-dialog { width: min(680px, calc(100% - 32px)); max-height: calc(100vh - 32px); }
     #copilot-note-dialog form { display: flex; flex-direction: column; max-height: calc(100vh - 34px); }
-    #copilot-note-dialog textarea { width: 100%; height: min(42vh, 28rem); min-height: 10rem; resize: vertical; font-family: Consolas, monospace; }
+    #copilot-note-dialog textarea { width: 100%; height: min(24vh, 16rem); min-height: 7rem; resize: vertical; font-family: Consolas, monospace; }
     #copilot-note-dialog label[for="copilot-note-filename"], #copilot-note-dialog label[for="copilot-note-section"] { margin-top: 8px; }
     #copilot-note-dialog .dialog-actions { margin-top: 14px; }
     .copy-prompt-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
@@ -965,7 +965,7 @@
     <form method="dialog">
       <h2 id="copilot-note-title">Save Copilot note</h2>
       <div class="copy-prompt-row">
-        <p id="copilot-note-description">Select the copy icon (right), then paste the content into an existing Copilot chat.<br>Copy the Copilot Markdown note and past it into the body.<br>Choose a section and save; the note opens in preview.</p>
+        <p id="copilot-note-description">Select the copy icon (right), then paste the content into an existing Copilot chat.<br>Copy the Copilot Markdown and paste it into the body, then choose a section and save.</p>
         <span class="copy-prompt-anchor"><button id="copy-prompt" class="icon-button" type="button" aria-label="Copy Copilot Prompt" title="Copy Copilot Prompt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button><span id="copilot-copy-success" role="status" aria-live="polite"></span></span>
       </div>
       <p id="copilot-copy-status" role="status" aria-live="polite"></p>
@@ -1914,6 +1914,32 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         }
       });
     }
+    $("copilot-note-dialog").addEventListener("click", event => {
+      if (event.target !== event.currentTarget) return;
+      const bounds = event.currentTarget.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right ||
+          event.clientY < bounds.top || event.clientY > bounds.bottom) {
+        event.currentTarget.close("cancel");
+      }
+    });
+    ui["name-dialog"].addEventListener("click", event => {
+      if (!["New note", "New Home group"].includes(ui["name-title"].textContent) || event.target !== event.currentTarget) return;
+      const bounds = event.currentTarget.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right ||
+          event.clientY < bounds.top || event.clientY > bounds.bottom) {
+        event.currentTarget.close("cancel");
+      }
+    });
+    for (const dialog of [$("home-group-dialog"), $("topic-dialog"), $("topic-group-dialog")]) {
+      dialog.addEventListener("click", event => {
+        if (event.target !== event.currentTarget) return;
+        const bounds = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right ||
+            event.clientY < bounds.top || event.clientY > bounds.bottom) {
+          event.currentTarget.close("cancel");
+        }
+      });
+    }
 
     function updateControls() {
       const selected = current !== null;
@@ -2404,7 +2430,6 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       $("copilot-copy-status").classList.remove("error");
       const previousView = currentNavigationView();
       const dialogResult = showDialog($("copilot-note-dialog"));
-      $("copilot-note-content").focus();
       if (await dialogResult !== "save") return;
       const validation = copilotNoteError();
       if (validation) throw new Error(validation);
