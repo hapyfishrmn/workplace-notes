@@ -231,7 +231,12 @@
     .location { margin: 0 0 16px; overflow-wrap: anywhere; }
     [hidden] { display: none !important; }
     .home-layout { --home-left-width: 41%; display: grid; grid-template-columns: minmax(240px, min(var(--home-left-width), calc(100% - 326px))) 10px minmax(300px, 1fr); grid-template-rows: max-content minmax(0, 1fr); gap: 8px; }
-    .home-layout > .welcome { grid-column: 1 / -1; }
+    .home-layout > .welcome { grid-column: 1 / -1; position: relative; overflow: hidden; }
+    #home > .welcome.loading::after { content: ""; position: absolute; top: 0; left: -40%; width: 40%; height: 3px; background: linear-gradient(90deg, transparent, var(--accent), transparent); animation: home-loading 1.1s ease-in-out infinite; }
+    @keyframes home-loading { from { transform: translateX(0); } to { transform: translateX(350%); } }
+    @media (prefers-reduced-motion: reduce) {
+      #home > .welcome.loading::after { left: 0; width: 100%; transform: none; animation: none; }
+    }
     .home-layout.single-column { grid-template-columns: minmax(0, 1fr); grid-template-rows: max-content max-content; align-content: start; gap: 16px; }
     .home-layout.single-column .home-column-resizer { display: none; }
     .home-layout.many-columns { grid-template-columns: repeat(var(--home-column-count), minmax(0, 1fr)); grid-template-rows: max-content minmax(0, 1fr); gap: 16px; align-content: start; }
@@ -499,9 +504,11 @@
     .theme-options button { flex: none; }
     #color-mode[aria-pressed="false"] .mode-sun, #color-mode[aria-pressed="true"] .mode-moon { display: none; }
     #settings-dialog .dialog-actions { margin-top: 12px; }
-    #copilot-note-dialog { width: min(680px, calc(100% - 32px)); max-height: calc(100vh - 32px); }
-    #copilot-note-dialog form { display: flex; flex-direction: column; max-height: calc(100vh - 34px); }
-    #copilot-note-dialog textarea { width: 100%; height: min(24vh, 16rem); min-height: 7rem; resize: vertical; font-family: Consolas, monospace; }
+    #copilot-note-dialog { --copilot-dialog-top: 70px; position: fixed; inset: var(--copilot-dialog-top) 0 auto; width: min(680px, calc(100% - 32px)); max-height: calc(100vh - var(--copilot-dialog-top) - 16px); margin: 0 auto; overflow-y: auto; }
+    #copilot-note-dialog form { display: flex; flex-direction: column; max-height: calc(100vh - var(--copilot-dialog-top) - 18px); }
+    :is(#name-dialog, #home-group-dialog, #topic-dialog, #topic-group-dialog) { --creation-dialog-top: 70px; position: fixed; inset: var(--creation-dialog-top) 0 auto; margin: 0 auto; max-height: calc(100vh - var(--creation-dialog-top) - 16px); overflow-y: auto; }
+    :is(#name-dialog, #home-group-dialog, #topic-dialog, #topic-group-dialog) form { max-height: calc(100vh - var(--creation-dialog-top) - 18px); overflow-y: auto; }
+    #copilot-note-dialog textarea { width: 100%; height: min(18vh, 12rem); min-height: 5rem; resize: vertical; font-family: Consolas, monospace; }
     #copilot-note-dialog label[for="copilot-note-filename"], #copilot-note-dialog label[for="copilot-note-section"] { margin-top: 8px; }
     #copilot-note-dialog .dialog-actions { margin-top: 14px; }
     .copy-prompt-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
@@ -1877,6 +1884,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       return new Promise(resolve => {
         dialog.returnValue = "";
         dialog.addEventListener("close", () => resolve(dialog.returnValue), { once: true });
+        positionCreationDialog(dialog);
         dialog.showModal();
       });
     }
@@ -1944,6 +1952,8 @@ Provide the complete note, including the metadata comment, in a single Markdown 
     function updateControls() {
       const selected = current !== null;
       const editable = selected && editingNote;
+      ui.home.setAttribute("aria-busy", String(busy));
+      ui.home.querySelector(":scope > .welcome").classList.toggle("loading", busy);
       for (const id of ["refresh", "new-section", "start-note", "search", "section", "tag-filter", "sort-notes"]) ui[id].disabled = !root || busy;
       ui["start-note"].hidden = !root;
       ui["save-copilot-note"].hidden = !root;
@@ -2411,6 +2421,17 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       const heading = $("copilot-note-content").value.match(/^\s*#\s+(.+?)\s*$/m);
       filename.value = heading ? heading[1].trim() : "";
     });
+
+    function positionCreationDialog(dialog) {
+      if (!dialog || !dialog.matches(":is(#copilot-note-dialog, #name-dialog, #home-group-dialog, #topic-dialog, #topic-group-dialog)")) return;
+      const top = Math.ceil(document.querySelector("header").getBoundingClientRect().bottom + 8) + "px";
+      dialog.style.setProperty(dialog.id === "copilot-note-dialog" ? "--copilot-dialog-top" : "--creation-dialog-top", top);
+    }
+    function positionOpenCreationDialogs() {
+      for (const dialog of document.querySelectorAll("dialog[open]:is(#copilot-note-dialog, #name-dialog, #home-group-dialog, #topic-dialog, #topic-group-dialog)")) positionCreationDialog(dialog);
+    }
+    window.addEventListener("resize", positionOpenCreationDialogs);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", positionOpenCreationDialogs);
 
     async function saveCopilotNote(defaultPath = null) {
       if (!root) throw new Error("Choose a notes folder before saving a Copilot note.");

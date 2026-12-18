@@ -11,6 +11,9 @@ A private, local, single-user place to find and organize Markdown notes. No serv
 
 The note, summary, group, and view actions appear after a notes folder is connected.
 If a saved folder needs permission again, Home shows **Reconnect** and **Choose folder**.
+While the app is loading a folder or updating its notes, a small animated strip
+appears across the Home action bar. Reduced-motion browser settings show a
+static strip instead.
 
 To add a Copilot summary, save it as a Markdown (`.md`) file in your notes
 folder or one of its section subfolders, then select **Refresh**.
@@ -21,7 +24,9 @@ For long conversations, provide earlier summaries if Copilot no longer has the
 full conversation available; the prompt asks it to identify missing context.
 Copy the entire Markdown note Copilot returns, including its metadata comment.
 Return to **Add Summary**, paste the note, choose a section, and select
-**Save Markdown**. The app saves a `.md` file and opens it in preview.
+**Save Markdown**. The Add Summary window opens below the main header over the
+action bar, with a compact Markdown field. The app saves the `.md` file and
+opens it in preview.
 To create a section while adding a note or summary, select **New section** beside
 the section selector, enter its name, choose where to create it, and select
 **Create section**. The selected section is the default parent; choose Home
