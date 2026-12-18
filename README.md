@@ -49,8 +49,9 @@ copies it as a separate note, leaves the original unchanged, and does not
 overwrite an existing note. If the open note has unsaved changes, choose
 whether to discard them and open the imported note or keep editing. If you
 keep editing, the imported note remains in the selected section.
-Separately linked pictures or other files are not imported. To add pictures to
-an open note, continue to drop them onto the editor or use **Add picture**.
+Separately linked pictures or other files are not imported. To add pictures or
+attachments to an open note, continue to drop them onto the editor or use the
+corresponding toolbar button.
 
 The home page shows up to eight notes, ordered by when their files were last changed. The sidebar groups notes by section and shows nested sections beneath their parent. Subsections start collapsed; select a heading to expand or collapse it and its subsections. Select the folder-plus icon to add a section, and select a note to open it. The sidebar hides the `.md` extension, but the file name on disk is unchanged. Select the **Home** icon to return to the home page. Sections are folders, including existing nested folders. When creating a note, choose its section; **Home** is the notes folder itself and the default when starting from the home page. Select the search icon to open or close search and section filters. Closing clears the search text, but section and tag filters remain active; the icon is highlighted while open or filtering. Search checks file names, section names, note contents, tags, and source fields. Existing notes open in a read-only view. Select **Edit note** to change the Markdown text, metadata, or pictures, then save changes and select **Preview** to return to reading. Preview does not save changes; it asks before discarding unsaved changes. New notes open in the editor. To move a note, select **Edit note**, choose a destination under **Move to**, and select **Move**. The note stays open in its new section.
 
@@ -245,6 +246,14 @@ note text; select the **X** on a picture and save to remove it. PNG, JPEG, GIF, 
 BMP, and AVIF are supported, up to 10 MB per picture and 20 MB per note.
 To change a picture's description, edit `Picture` in `![Picture][picture-1]`
 in the note text, leaving the picture reference unchanged.
+To attach any file type, open the note, select **Edit note**, and drop the file
+onto the editor or use the paperclip icon. Attachments are stored inside the
+Markdown note and can be opened from the attachment list in edit or preview
+mode. The browser opens files it can display, such as PDF, text, or images, in a
+new tab. Unsupported types, including Word documents, are downloaded with the
+original filename because the browser has no built-in viewer. Each attachment can be
+10 MB and attachments can total 20 MB per note. Attachment file names must be
+unique in that note.
 Pictures added this way are embedded in the Markdown file, so they move with
 the note and are deleted with it when Trash is cleaned. Embedded pictures make
 the file larger; some other Markdown viewers may not display them. Pictures

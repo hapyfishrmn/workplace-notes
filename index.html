@@ -397,6 +397,13 @@
     #pictures:empty { display: none; }
     .picture { position: relative; display: inline-flex; align-items: flex-start; min-width: 32px; min-height: 32px; }
     .picture img { display: block; max-width: 180px; max-height: 120px; object-fit: contain; }
+    #attachments { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px; margin: 10px 0; }
+    #attachments:empty { display: none; }
+    #attachments::before { content: "Attachments"; grid-column: 1 / -1; font-size: .88rem; font-weight: 600; color: var(--muted); }
+    .attachment { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); }
+    .attachment a { flex: 1; min-width: 0; color: var(--accent-text, var(--accent)); overflow-wrap: anywhere; }
+    .attachment button { flex: none; width: 28px; min-height: 28px; padding: 4px; }
+    .attachment button svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
     .picture-remove { position: absolute; top: 4px; right: 4px; display: inline-flex; align-items: center; justify-content: center; width: 26px; min-height: 26px; padding: 0; background: var(--surface); }
     .picture-remove svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
     .note-tools { display: grid; grid-template-columns: minmax(190px, 1fr) 340px max-content; align-items: end; gap: 8px 12px; flex-shrink: 0; overflow-x: auto; scroll-padding-inline: 6px; margin-top: 10px; padding: 10px 6px 6px; border-top: 1px solid var(--divider); }
@@ -609,7 +616,7 @@
         --text: #111; --muted: #444; --background: white; --surface: white;
         --border: #777; --hover: white; --accent-text: #111;
       }
-      :root:has(#browser:not([hidden])) :is(header, #notes-sidebar, #sidebar-resizer, #location, #message-toast, #home-move-status, #note-tooltip, #drop-hint, dialog, .editor-heading .actions, #rename-note, #path, #file-dates, #note-summary, .editor-pane, .preview-label, .note-tools, #pictures, .editor-actions, .move) { display: none !important; }
+      :root:has(#browser:not([hidden])) :is(header, #notes-sidebar, #sidebar-resizer, #location, #message-toast, #home-move-status, #note-tooltip, #drop-hint, dialog, .editor-heading .actions, #rename-note, #path, #file-dates, #note-summary, .editor-pane, .preview-label, .note-tools, #pictures, #attachments button, .editor-actions, .move) { display: none !important; }
       :root:has(#browser:not([hidden])) :is(body, .workspace, main, .content-column, #browser, .editor-layout, .preview-pane) { display: block; width: auto; height: auto; min-height: 0; max-height: none; overflow: visible; margin: 0; padding: 0; border: 0; box-shadow: none; }
       :root:has(#browser:not([hidden])) #browser { container-type: normal; }
       :root:has(#browser:not([hidden])) .editor-heading { display: block; margin: 0 0 16px; padding: 0; border: 0; }
@@ -754,6 +761,7 @@
                   <button id="add-picture" type="button" aria-label="Add picture" aria-describedby="picture-help" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 3-4 5 6"/></svg></button>
                   <span id="picture-help" class="tooltip" role="tooltip">Choose pictures to add to this note. Save to keep them.</span>
                 </span>
+                <button id="add-attachment" type="button" aria-label="Add attachment" title="Add attachment" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 12 5.5-5.5a3 3 0 0 1 4.2 4.2l-7.8 7.8a5 5 0 0 1-7.1-7.1l7.1-7.1M8 15l6.5-6.5"/></svg></button>
               </div>
               <textarea id="content" disabled spellcheck="true"></textarea>
             </div>
@@ -778,14 +786,16 @@
             </div>
             <div id="pictures" aria-label="Pictures in this note"></div>
             <input id="picture-files" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp,image/avif" multiple hidden>
+            <input id="attachment-files" type="file" multiple hidden>
           </div>
           <div class="move"><div><label for="destination">Move to</label><select id="destination" disabled></select></div><button id="move" disabled>Move</button></div>
+          <div id="attachments" aria-label="Attachments"></div>
         </section>
       </div>
     </main>
   </div>
   <div id="note-tooltip" role="tooltip" hidden></div>
-  <div id="drop-hint" hidden>Drop a Markdown note or picture onto an open note's editor.</div>
+  <div id="drop-hint" hidden>Drop a Markdown note, picture, or attachment onto an open note's editor.</div>
   <dialog id="topic-dialog" class="topic-dialog" aria-labelledby="topic-dialog-title">
     <form method="dialog">
       <h2 id="topic-dialog-title">View</h2>
@@ -1138,7 +1148,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
   <script>
     "use strict";
     const $ = id => document.getElementById(id);
-    const ui = Object.fromEntries(["choose", "choose-home-folder", "home-nav", "refresh", "copy-prompt", "settings", "settings-dialog", "settings-message", "settings-close", "current-folder", "theme", "retention", "new-section", "location", "message", "home", "browser", "start-note", "save-copilot-note", "reconnect", "recent-empty", "recent-list", "filter-toggle", "filter-panel", "search", "section", "list", "editor-title", "path", "file-dates", "modified-date", "content", "pictures", "picture-files", "add-picture", "save", "dirty", "destination", "move", "name-dialog", "name-title", "name-description", "name-label", "name-input", "name-section-field", "name-section-label", "name-section", "name-cancel", "discard-dialog", "trash-dialog", "trash-description"].map(id => [id, $(id)]));
+    const ui = Object.fromEntries(["choose", "choose-home-folder", "home-nav", "refresh", "copy-prompt", "settings", "settings-dialog", "settings-message", "settings-close", "current-folder", "theme", "retention", "new-section", "location", "message", "home", "browser", "start-note", "save-copilot-note", "reconnect", "recent-empty", "recent-list", "filter-toggle", "filter-panel", "search", "section", "list", "editor-title", "path", "file-dates", "modified-date", "content", "pictures", "picture-files", "add-picture", "attachments", "attachment-files", "add-attachment", "save", "dirty", "destination", "move", "name-dialog", "name-title", "name-description", "name-label", "name-input", "name-section-field", "name-section-label", "name-section", "name-cancel", "discard-dialog", "trash-dialog", "trash-description"].map(id => [id, $(id)]));
     Object.assign(ui, Object.fromEntries(["sidebar-toggle", "notes-sidebar", "sidebar-resizer", "note-tooltip", "drop-hint", "import-dialog", "import-description", "import-section", "message-toast", "dismiss-message", "settings-toast", "dismiss-settings-message", "tag-filter", "sort-notes", "favorites-empty", "favorites-list", "follow-up-heading", "follow-up-empty", "follow-up-list", "follow-up-date", "follow-up-complete", "tags", "favorite", "insert-link", "preview", "template-field", "template", "color-mode", "app-settings", "check-updates"].map(id => [id, $(id)])));
     const sortOptions = [
       { value: "name", label: "Name A–Z", shortLabel: "A–Z" },
@@ -1154,9 +1164,13 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     const dayMilliseconds = 24 * 60 * 60 * 1000;
     const pictureStart = "<!-- workplace-notes-images:v1 -->";
     const pictureEnd = "<!-- /workplace-notes-images -->";
+    const attachmentStart = "<!-- workplace-notes-attachments:v1 -->";
+    const attachmentEnd = "<!-- /workplace-notes-attachments -->";
     const pictureTypes = new Set(["image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp", "image/avif"]);
     const pictureSizeLimit = 10 * 1024 * 1024;
     const totalPictureSizeLimit = 20 * 1024 * 1024;
+    const attachmentSizeLimit = 10 * 1024 * 1024;
+    const totalAttachmentSizeLimit = 20 * 1024 * 1024;
     let root = null;
     let rememberedFolder = null;
     let folders = new Map();
@@ -1194,6 +1208,8 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     let savedEditorText = "";
     let pictures = new Map();
     let picturesChanged = false;
+    let attachments = new Map();
+    let attachmentsChanged = false;
     let savedTags = [];
     let savedFavorite = false;
     let savedFollowUp = null;
@@ -1882,7 +1898,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
     }
 
     function isDirty() {
-      return current !== null && (ui.content.value !== savedEditorText || picturesChanged || metadataChanged() || ui["follow-up-date"].validity.badInput);
+      return current !== null && (ui.content.value !== savedEditorText || picturesChanged || attachmentsChanged || metadataChanged() || ui["follow-up-date"].validity.badInput);
     }
 
     function showDialog(dialog) {
@@ -1995,7 +2011,9 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       ui["follow-up-date"].disabled = !editable || busy;
       ui["follow-up-complete"].disabled = !editable || busy || !ui["follow-up-date"].value;
       ui["add-picture"].disabled = !editable || busy;
+      ui["add-attachment"].disabled = !editable || busy;
       for (const button of ui.pictures.querySelectorAll("button")) button.disabled = !editable || busy;
+      for (const button of ui.attachments.querySelectorAll("button")) button.disabled = !editable || busy;
       ui.save.disabled = !editable || !isDirty() || busy;
       ui.destination.disabled = !editable || busy;
       ui.move.disabled = !editable || busy;
@@ -2157,6 +2175,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         summary.append(item);
       }
       summary.hidden = editing || !details.length;
+      renderAttachments();
       updateControls();
     }
 
@@ -2181,6 +2200,8 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       savedEditorText = "";
       pictures.clear();
       picturesChanged = false;
+      attachments.clear();
+      attachmentsChanged = false;
       savedTags = [];
       savedFavorite = false;
       savedFollowUp = null;
@@ -2194,6 +2215,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       setFollowUpComplete(false);
       ui.content.value = "";
       renderPictures();
+      renderAttachments();
       renderPreview();
       ui["editor-title"].textContent = "Select a note";
       ui.path.textContent = "Choose a note to read or edit its Markdown.";
@@ -2224,6 +2246,36 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         found.set(match[1].toLowerCase(), match[2]);
       }
       return { text: text.slice(0, start), pictures: found };
+    }
+
+    function readAttachments(text) {
+      const marker = text.lastIndexOf(attachmentStart);
+      const prefix = text.slice(0, marker).endsWith("\r\n\r\n") ? "\r\n\r\n" : "\n\n";
+      const start = marker - prefix.length;
+      if (marker < 0) return { text, attachments: new Map() };
+      const footer = text.slice(marker);
+      const match = new RegExp("^" + attachmentStart + "\\r?\\n([\\s\\S]*?)\\r?\\n" + attachmentEnd + "\\r?\\n?$").exec(footer);
+      if (!match || text.slice(start, marker) !== prefix) return { text, attachments: new Map() };
+      const found = new Map();
+      for (const line of match[1].split(/\r?\n/)) {
+        let item;
+        try {
+          item = JSON.parse(line);
+        } catch (error) {
+          if (!(error instanceof SyntaxError)) throw error;
+          return { text, attachments: new Map() };
+        }
+        if (!item || Array.isArray(item) || Object.keys(item).some(key => !["name", "type", "size", "data"].includes(key)) ||
+            typeof item.name !== "string" || !validName(item.name) || typeof item.type !== "string" ||
+            !Number.isInteger(item.size) || item.size < 1 || item.size > attachmentSizeLimit ||
+            typeof item.data !== "string" || !/^data:[^,]*;base64,[A-Za-z0-9+/]+={0,2}$/.test(item.data) ||
+            found.has(item.name.toLocaleLowerCase())) return { text, attachments: new Map() };
+        found.set(item.name.toLocaleLowerCase(), { name: item.name, type: item.type, size: item.size, data: item.data });
+      }
+      if ([...found.values()].reduce((total, item) => total + item.size, 0) > totalAttachmentSizeLimit) {
+        return { text, attachments: new Map() };
+      }
+      return { text: text.slice(0, start), attachments: found };
     }
 
     function readMetadata(text) {
@@ -2259,8 +2311,9 @@ Provide the complete note, including the metadata comment, in a single Markdown 
     }
 
     function parseNote(text) {
-      const parsed = readPictures(text);
-      return { ...readMetadata(parsed.text), pictures: parsed.pictures };
+      const parsedPictures = readPictures(text);
+      const parsedAttachments = readAttachments(parsedPictures.text);
+      return { ...readMetadata(parsedAttachments.text), pictures: parsedPictures.pictures, attachments: parsedAttachments.attachments };
     }
 
     function noteWithPictures() {
@@ -2274,10 +2327,16 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       const footer = metadataChanged()
         ? (tags.length || favorite || followUp || source ? "\n\n<!-- workplace-notes-metadata:v1\n" + JSON.stringify(metadata) + "\n-->" : "")
         : metadataFooter;
-      const text = ui.content.value + footer;
-      if (!pictures.size) return text;
-      const definitions = [...pictures].map(([id, data]) => "[" + id + "]: " + data);
-      return text + "\n\n" + pictureStart + "\n" + definitions.join("\n") + "\n" + pictureEnd;
+      let text = ui.content.value + footer;
+      if (attachments.size) {
+        const definitions = [...attachments.values()].map(item => JSON.stringify(item));
+        text += "\n\n" + attachmentStart + "\n" + definitions.join("\n") + "\n" + attachmentEnd;
+      }
+      if (pictures.size) {
+        const definitions = [...pictures].map(([id, data]) => "[" + id + "]: " + data);
+        text += "\n\n" + pictureStart + "\n" + definitions.join("\n") + "\n" + pictureEnd;
+      }
+      return text;
     }
 
     function appendHighlighted(parent, text, term) {
@@ -2385,6 +2444,41 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         });
         item.append(image, remove);
         ui.pictures.append(item);
+      }
+    }
+
+    function renderAttachments() {
+      ui.attachments.replaceChildren();
+      for (const [key, attachment] of attachments) {
+        const item = document.createElement("div");
+        item.className = "attachment";
+        const link = document.createElement("a");
+        link.href = attachment.data;
+        const previewable = /^(?:image\/|audio\/|video\/|text\/|application\/pdf$|application\/json$)/i.test(attachment.type);
+        if (previewable) {
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        } else {
+          link.download = attachment.name;
+        }
+        link.textContent = attachment.name;
+        link.title = (previewable ? "Open " : "Download ") + attachment.name;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>';
+        remove.setAttribute("aria-label", "Remove attachment " + attachment.name);
+        remove.title = "Remove attachment";
+        remove.hidden = !editingNote;
+        remove.disabled = busy;
+        remove.addEventListener("click", () => {
+          if (busy) return;
+          attachments.delete(key);
+          attachmentsChanged = true;
+          renderAttachments();
+          updateControls();
+        });
+        item.append(link, remove);
+        ui.attachments.append(item);
       }
     }
 
@@ -3946,6 +4040,41 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       updateControls();
     }
 
+    async function addAttachments(files) {
+      if (!files.length) throw new Error("Choose one or more files to attach.");
+      const existingSize = [...attachments.values()].reduce((total, item) => total + item.size, 0);
+      let newSize = 0;
+      const known = new Set([...attachments.keys()]);
+      for (const file of files) {
+        if (!validName(file.name)) throw new Error("Choose a file with a valid Windows file name: " + file.name);
+        if (!file.size) throw new Error(file.name + " is empty.");
+        if (file.size > attachmentSizeLimit) throw new Error("Each attachment must be 10 MB or smaller.");
+        if (known.has(file.name.toLocaleLowerCase())) throw new Error("An attachment named \"" + file.name + "\" already exists.");
+        known.add(file.name.toLocaleLowerCase());
+        newSize += file.size;
+      }
+      if (existingSize + newSize > totalAttachmentSizeLimit) throw new Error("Attachments in one note must total 20 MB or less.");
+      const data = await Promise.all(files.map(file => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read " + file.name + ": " + errorText(reader.error)));
+        reader.onabort = () => reject(new Error("Reading " + file.name + " was cancelled."));
+        reader.onload = () => resolve(String(reader.result));
+        reader.readAsDataURL(file);
+      })));
+      for (let index = 0; index < files.length; index++) {
+        const file = files[index];
+        attachments.set(file.name.toLocaleLowerCase(), {
+          name: file.name,
+          type: file.type || "application/octet-stream",
+          size: file.size,
+          data: data[index]
+        });
+      }
+      attachmentsChanged = true;
+      renderAttachments();
+      updateControls();
+    }
+
     async function openNote(note, editing = false) {
       const file = await note.handle.getFile();
       const text = await file.text();
@@ -3963,6 +4092,8 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       savedEditorText = ui.content.value;
       pictures = parsed.pictures;
       picturesChanged = false;
+      attachments = parsed.attachments;
+      attachmentsChanged = false;
       savedTags = parsed.tags;
       savedFavorite = parsed.favorite;
       savedFollowUp = parsed.followUp;
@@ -3975,6 +4106,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       loadSource(parsed.source ? parsed.source.name : "");
       setFollowUpComplete(Boolean(parsed.followUp && parsed.followUp.completed));
       renderPictures();
+      renderAttachments();
       renderTagFilter();
       ui["editor-title"].textContent = note.name;
       ui.path.textContent = "Section: " + sectionName(note.path);
@@ -5065,10 +5197,16 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       });
     });
     ui["add-picture"].addEventListener("click", () => ui["picture-files"].click());
+    ui["add-attachment"].addEventListener("click", () => ui["attachment-files"].click());
     ui["picture-files"].addEventListener("change", () => {
       const files = [...ui["picture-files"].files];
       ui["picture-files"].value = "";
       if (files.length) run(() => addPictures(files));
+    });
+    ui["attachment-files"].addEventListener("change", () => {
+      const files = [...ui["attachment-files"].files];
+      ui["attachment-files"].value = "";
+      if (files.length) run(() => addAttachments(files));
     });
     let fileDragDepth = 0;
     document.addEventListener("dragenter", event => {
@@ -5121,8 +5259,10 @@ Provide the complete note, including the metadata comment, in a single Markdown 
           return;
         }
         run(() => importNote(files[0]));
-      } else {
+      } else if (files.every(file => pictureTypes.has(file.type.toLowerCase()))) {
         run(() => addPictures(files));
+      } else {
+        run(() => addAttachments(files));
       }
     });
     window.addEventListener("beforeunload", event => {
@@ -5325,11 +5465,14 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       savedText = text;
       savedEditorText = ui.content.value;
       picturesChanged = false;
+      attachmentsChanged = false;
       const parsed = parseNote(text);
       savedTags = parsed.tags;
       savedFavorite = parsed.favorite;
       savedFollowUp = parsed.followUp;
       savedSource = parsed.source;
+      attachments = parsed.attachments;
+      attachmentsChanged = false;
       metadataFooter = parsed.footer;
       current.text = savedText;
       current.searchText = savedEditorText;
@@ -5355,6 +5498,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       renderList();
       renderRecent();
       message("Changes saved.");
+      renderAttachments();
     }));
 
     async function updateNoteReferences(source, destination, action) {
