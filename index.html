@@ -1019,6 +1019,19 @@
       </div>
     </form>
   </dialog>
+  <dialog id="attachment-source-dialog" aria-labelledby="attachment-source-title" aria-describedby="attachment-source-description">
+    <form method="dialog">
+      <h2 id="attachment-source-title">Attachment location</h2>
+      <p id="attachment-source-description">The browser cannot read the original folder path. Enter it below if you want it shown in the attachment tooltip.</p>
+      <p id="attachment-source-files" class="hint"></p>
+      <label for="attachment-source-path">Original folder location (optional)</label>
+      <input id="attachment-source-path" type="text" autocomplete="off" placeholder="C:\Folder\Subfolder">
+      <div class="dialog-actions">
+        <button type="submit" value="cancel">Cancel</button>
+        <button class="primary" type="submit" value="confirm">Add attachments</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="discard-dialog" aria-labelledby="discard-title" aria-describedby="discard-description">
     <form method="dialog">
       <h2 id="discard-title">Discard unsaved changes?</h2>
@@ -1935,7 +1948,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
     }
 
     ui["name-cancel"].addEventListener("click", () => ui["name-dialog"].close("cancel"));
-    for (const dialog of [ui["name-dialog"], $("copilot-note-dialog"), ui["import-dialog"], ui["discard-dialog"], ui["trash-dialog"], $("format-link-dialog"), $("home-group-dialog"), $("delete-home-group-dialog"), $("topic-dialog"), $("topic-group-dialog"), $("timeline-dialog"), $("timeline-event-dialog"), $("topic-confirm-dialog")]) {
+    for (const dialog of [ui["name-dialog"], $("copilot-note-dialog"), ui["import-dialog"], ui["discard-dialog"], ui["trash-dialog"], $("format-link-dialog"), $("home-group-dialog"), $("delete-home-group-dialog"), $("topic-dialog"), $("topic-group-dialog"), $("timeline-dialog"), $("timeline-event-dialog"), $("topic-confirm-dialog"), $("attachment-source-dialog")]) {
       dialog.addEventListener("keydown", event => {
         if (event.key === "Escape") {
           event.preventDefault();
@@ -1959,7 +1972,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         event.currentTarget.close("cancel");
       }
     });
-    for (const dialog of [$("home-group-dialog"), $("topic-dialog"), $("topic-group-dialog"), $("create-section-dialog")]) {
+    for (const dialog of [$("home-group-dialog"), $("topic-dialog"), $("topic-group-dialog"), $("create-section-dialog"), $("attachment-source-dialog")]) {
       dialog.addEventListener("click", event => {
         if (event.target !== event.currentTarget || event.currentTarget.id === "create-section-dialog" &&
             $("create-section-submit").disabled) return;
@@ -2013,7 +2026,8 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       ui["add-picture"].disabled = !editable || busy;
       ui["add-attachment"].disabled = !editable || busy;
       for (const button of ui.pictures.querySelectorAll("button")) button.disabled = !editable || busy;
-      for (const button of ui.attachments.querySelectorAll("button")) button.disabled = !editable || busy;
+      for (const button of ui.attachments.querySelectorAll(".attachment-share")) button.disabled = busy;
+      for (const button of ui.attachments.querySelectorAll(".attachment-remove")) button.disabled = !editable || busy;
       ui.save.disabled = !editable || !isDirty() || busy;
       ui.destination.disabled = !editable || busy;
       ui.move.disabled = !editable || busy;
@@ -2265,12 +2279,13 @@ Provide the complete note, including the metadata comment, in a single Markdown 
           if (!(error instanceof SyntaxError)) throw error;
           return { text, attachments: new Map() };
         }
-        if (!item || Array.isArray(item) || Object.keys(item).some(key => !["name", "type", "size", "data"].includes(key)) ||
+        if (!item || Array.isArray(item) || Object.keys(item).some(key => !["name", "source", "type", "size", "data"].includes(key)) ||
             typeof item.name !== "string" || !validName(item.name) || typeof item.type !== "string" ||
+            ("source" in item && (typeof item.source !== "string" || /[\r\n]/.test(item.source))) ||
             !Number.isInteger(item.size) || item.size < 1 || item.size > attachmentSizeLimit ||
             typeof item.data !== "string" || !/^data:[^,]*;base64,[A-Za-z0-9+/]+={0,2}$/.test(item.data) ||
             found.has(item.name.toLocaleLowerCase())) return { text, attachments: new Map() };
-        found.set(item.name.toLocaleLowerCase(), { name: item.name, type: item.type, size: item.size, data: item.data });
+        found.set(item.name.toLocaleLowerCase(), { name: item.name, source: item.source || item.name, type: item.type, size: item.size, data: item.data });
       }
       if ([...found.values()].reduce((total, item) => total + item.size, 0) > totalAttachmentSizeLimit) {
         return { text, attachments: new Map() };
@@ -2462,9 +2477,17 @@ Provide the complete note, including the metadata comment, in a single Markdown 
           link.download = attachment.name;
         }
         link.textContent = attachment.name;
-        link.title = (previewable ? "Open " : "Download ") + attachment.name;
+        link.title = (previewable ? "Open " : "Download ") + attachment.name + " — imported from " + (attachment.source || attachment.name);
+        const share = document.createElement("button");
+        share.type = "button";
+        share.className = "attachment-share";
+        share.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v8h16v-8M12 15V3M7 8l5-5 5 5"/></svg>';
+        share.setAttribute("aria-label", "Share attachment " + attachment.name);
+        share.title = "Share attachment";
+        share.addEventListener("click", () => run(() => shareAttachment(attachment)));
         const remove = document.createElement("button");
         remove.type = "button";
+        remove.className = "attachment-remove";
         remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>';
         remove.setAttribute("aria-label", "Remove attachment " + attachment.name);
         remove.title = "Remove attachment";
@@ -2477,9 +2500,25 @@ Provide the complete note, including the metadata comment, in a single Markdown 
           renderAttachments();
           updateControls();
         });
-        item.append(link, remove);
+        item.append(link, share, remove);
         ui.attachments.append(item);
       }
+    }
+
+    async function shareAttachment(attachment) {
+      if (!navigator.share || !window.File) {
+        throw new Error("This browser cannot share files. Open the attachment and attach it to an email manually.");
+      }
+      const comma = attachment.data.indexOf(",");
+      const binary = atob(attachment.data.slice(comma + 1));
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+      const file = new File([bytes], attachment.name, { type: attachment.type || "application/octet-stream" });
+      const shareData = { files: [file], title: attachment.name };
+      if (navigator.canShare && !navigator.canShare(shareData)) {
+        throw new Error("This browser cannot share this file type. Open the attachment and attach it to an email manually.");
+      }
+      await navigator.share(shareData);
     }
 
     function copilotNoteBody() {
@@ -4040,7 +4079,14 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       updateControls();
     }
 
-    async function addAttachments(files) {
+    async function attachmentSourceFolder(files) {
+      $("attachment-source-path").value = "";
+      $("attachment-source-files").textContent = files.map(file => file.name).join(", ");
+      const result = await showDialog($("attachment-source-dialog"));
+      return result === "confirm" ? $("attachment-source-path").value.trim() : null;
+    }
+
+    async function addAttachments(files, sourceFolder) {
       if (!files.length) throw new Error("Choose one or more files to attach.");
       const existingSize = [...attachments.values()].reduce((total, item) => total + item.size, 0);
       let newSize = 0;
@@ -4054,6 +4100,10 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         newSize += file.size;
       }
       if (existingSize + newSize > totalAttachmentSizeLimit) throw new Error("Attachments in one note must total 20 MB or less.");
+      if (sourceFolder === undefined) {
+        sourceFolder = await attachmentSourceFolder(files);
+        if (sourceFolder === null) return;
+      }
       const data = await Promise.all(files.map(file => new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error("Could not read " + file.name + ": " + errorText(reader.error)));
@@ -4065,6 +4115,8 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         const file = files[index];
         attachments.set(file.name.toLocaleLowerCase(), {
           name: file.name,
+          source: sourceFolder ? sourceFolder.replace(/[\\/]+$/, "") + (sourceFolder.includes("/") && !sourceFolder.includes("\\") ? "/" : "\\") + file.name :
+            file.webkitRelativePath || file.name,
           type: file.type || "application/octet-stream",
           size: file.size,
           data: data[index]
@@ -4818,6 +4870,14 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       if (event.key === "Escape") {
         event.preventDefault();
         if (!busy) cancelSettings();
+      }
+    });
+    ui["settings-dialog"].addEventListener("click", event => {
+      if (busy || event.target !== event.currentTarget) return;
+      const bounds = event.currentTarget.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right ||
+          event.clientY < bounds.top || event.clientY > bounds.bottom) {
+        cancelSettings();
       }
     });
     ui.theme.addEventListener("change", () => {
