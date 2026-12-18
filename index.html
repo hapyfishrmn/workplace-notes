@@ -22,7 +22,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='17'%20fill='%2325496c'/%3E%3Cpath%20d='M15%2015l34%2034M49%2015L15%2049'%20fill='none'%20stroke='%23a2d4e4'%20stroke-width='3'%20stroke-linecap='round'/%3E%3Cg%20fill='%23a2d4e4'%3E%3Crect%20x='11'%20y='11'%20width='8'%20height='8'%20rx='1.5'/%3E%3Crect%20x='45'%20y='11'%20width='8'%20height='8'%20rx='1.5'/%3E%3Crect%20x='11'%20y='45'%20width='8'%20height='8'%20rx='1.5'/%3E%3Crect%20x='45'%20y='45'%20width='8'%20height='8'%20rx='1.5'/%3E%3C/g%3E%3Ccircle%20cx='32'%20cy='32'%20r='9'%20fill='white'/%3E%3C/svg%3E">
   <style>
     :root {
-      font-family: "Segoe UI", sans-serif;
+      font-family: var(--app-font, "Segoe UI", sans-serif);
       color: var(--text); background: var(--background);
       --text: #17243b; --background: #f3f5f9; --surface: #fff; --header: #203657;
       --border: #d9e0eb; --input-border: #aeb9ca; --button-border: #8a9ab2;
@@ -919,6 +919,28 @@
             </div>
           </div>
           <div class="settings-row">
+            <label for="font">App and note font</label>
+            <select id="font">
+              <option value="default">Default (Segoe UI)</option>
+              <option value="arial">Arial</option>
+              <option value="aptos">Aptos</option>
+              <option value="calibri">Calibri</option>
+              <option value="cambria">Cambria</option>
+              <option value="candara">Candara</option>
+              <option value="century-gothic">Century Gothic</option>
+              <option value="comic-sans">Comic Sans MS</option>
+              <option value="courier-new">Courier New</option>
+              <option value="garamond">Garamond</option>
+              <option value="georgia">Georgia</option>
+              <option value="lucida-console">Lucida Console</option>
+              <option value="palatino">Palatino Linotype</option>
+              <option value="tahoma">Tahoma</option>
+              <option value="times">Times New Roman</option>
+              <option value="trebuchet">Trebuchet MS</option>
+              <option value="verdana">Verdana</option>
+            </select>
+          </div>
+          <div class="settings-row">
             <label for="home-single-column">Home layout columns</label>
             <select id="home-single-column">
               <option value="single">1</option>
@@ -1148,7 +1170,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
   <script>
     "use strict";
     const $ = id => document.getElementById(id);
-    const ui = Object.fromEntries(["choose", "choose-home-folder", "home-nav", "refresh", "copy-prompt", "settings", "settings-dialog", "settings-message", "settings-close", "current-folder", "theme", "retention", "new-section", "location", "message", "home", "browser", "start-note", "save-copilot-note", "reconnect", "recent-empty", "recent-list", "filter-toggle", "filter-panel", "search", "section", "list", "editor-title", "path", "file-dates", "modified-date", "content", "pictures", "picture-files", "add-picture", "attachments", "attachment-files", "add-attachment", "save", "dirty", "destination", "move", "name-dialog", "name-title", "name-description", "name-label", "name-input", "name-section-field", "name-section-label", "name-section", "name-cancel", "discard-dialog", "trash-dialog", "trash-description"].map(id => [id, $(id)]));
+    const ui = Object.fromEntries(["choose", "choose-home-folder", "home-nav", "refresh", "copy-prompt", "settings", "settings-dialog", "settings-message", "settings-close", "current-folder", "theme", "font", "retention", "new-section", "location", "message", "home", "browser", "start-note", "save-copilot-note", "reconnect", "recent-empty", "recent-list", "filter-toggle", "filter-panel", "search", "section", "list", "editor-title", "path", "file-dates", "modified-date", "content", "pictures", "picture-files", "add-picture", "attachments", "attachment-files", "add-attachment", "save", "dirty", "destination", "move", "name-dialog", "name-title", "name-description", "name-label", "name-input", "name-section-field", "name-section-label", "name-section", "name-cancel", "discard-dialog", "trash-dialog", "trash-description"].map(id => [id, $(id)]));
     Object.assign(ui, Object.fromEntries(["sidebar-toggle", "notes-sidebar", "sidebar-resizer", "note-tooltip", "drop-hint", "import-dialog", "import-description", "import-section", "message-toast", "dismiss-message", "settings-toast", "dismiss-settings-message", "tag-filter", "sort-notes", "favorites-empty", "favorites-list", "follow-up-heading", "follow-up-empty", "follow-up-list", "follow-up-date", "follow-up-complete", "tags", "favorite", "insert-link", "preview", "template-field", "template", "color-mode", "app-settings", "check-updates"].map(id => [id, $(id)])));
     const sortOptions = [
       { value: "name", label: "Name A–Z", shortLabel: "A–Z" },
@@ -1162,6 +1184,25 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     const trashFormat = "workplace-notes-trash-v1";
     const trashEntryFormat = "workplace-notes-trash-entry-v1";
     const dayMilliseconds = 24 * 60 * 60 * 1000;
+    const fontFamilies = {
+      default: '"Segoe UI", Arial, sans-serif',
+      arial: 'Arial, sans-serif',
+      aptos: 'Aptos, Arial, sans-serif',
+      calibri: 'Calibri, Arial, sans-serif',
+      cambria: 'Cambria, Georgia, serif',
+      candara: 'Candara, Arial, sans-serif',
+      "century-gothic": '"Century Gothic", Arial, sans-serif',
+      "comic-sans": '"Comic Sans MS", cursive',
+      "courier-new": '"Courier New", monospace',
+      garamond: 'Garamond, Georgia, serif',
+      georgia: 'Georgia, serif',
+      "lucida-console": '"Lucida Console", monospace',
+      palatino: '"Palatino Linotype", Palatino, serif',
+      tahoma: 'Tahoma, Arial, sans-serif',
+      times: '"Times New Roman", Times, serif',
+      trebuchet: '"Trebuchet MS", Arial, sans-serif',
+      verdana: 'Verdana, Arial, sans-serif'
+    };
     const pictureStart = "<!-- workplace-notes-images:v1 -->";
     const pictureEnd = "<!-- /workplace-notes-images -->";
     const attachmentStart = "<!-- workplace-notes-attachments:v1 -->";
@@ -1182,6 +1223,7 @@ function i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`s
     let settingsFolder = null;
     let settingsTheme = "light";
     let settingsMode = "light";
+    let settingsFont = "default";
     let settingsHomeLayout = "two";
     let settingsDays = 30;
     let settingsTrashProblem = "";
@@ -4822,6 +4864,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       settingsFolder = null;
       settingsTheme = ui.theme.value;
       settingsMode = ui["color-mode"].value;
+      settingsFont = ui.font.value;
       settingsHomeLayout = activeHomeLayout;
       homeLayoutSelect.value = settingsHomeLayout;
       settingsDays = retentionDays;
@@ -4839,6 +4882,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       ui.theme.value = settingsTheme;
       document.documentElement.dataset.theme = settingsTheme;
       setColorMode(settingsMode);
+      setFont(settingsFont);
       homeLayoutSelect.value = settingsHomeLayout;
       settingsFolder = null;
       ui["settings-dialog"].close();
@@ -4864,6 +4908,12 @@ Provide the complete note, including the metadata comment, in a single Markdown 
     ui.theme.addEventListener("change", () => {
       document.documentElement.dataset.theme = ui.theme.value;
     });
+    function setFont(value) {
+      const font = Object.hasOwn(fontFamilies, value) ? value : "default";
+      ui.font.value = font;
+      document.documentElement.style.setProperty("--app-font", fontFamilies[font]);
+    }
+    ui.font.addEventListener("change", () => setFont(ui.font.value));
     function setColorMode(mode) {
       ui["color-mode"].value = mode;
       ui["color-mode"].setAttribute("aria-pressed", String(mode === "dark"));
@@ -4935,6 +4985,13 @@ Provide the complete note, including the metadata comment, in a single Markdown 
           warnings.push("The appearance changed for this session but could not be saved: " + errorText(error));
         }
       }
+      if (ui.font.value !== settingsFont) {
+        try {
+          localStorage.setItem("workplace-notes-font", ui.font.value);
+        } catch (error) {
+          warnings.push("The font changed for this session but could not be saved: " + errorText(error));
+        }
+      }
       const homeLayout = homeLayoutSelect.value;
       if (homeLayout !== settingsHomeLayout) {
         setHomeLayout(homeLayout);
@@ -4971,7 +5028,8 @@ Provide the complete note, including the metadata comment, in a single Markdown 
     ui["home-nav"].addEventListener("click", () => run(navigateHome));
     ui["app-settings"].hidden = location.protocol !== "https:";
     ui["check-updates"].addEventListener("click", () => run(async () => {
-      if (settingsFolder || ui.theme.value !== settingsTheme || ui["color-mode"].value !== settingsMode || homeLayoutSelect.value !== settingsHomeLayout ||
+      if (settingsFolder || ui.theme.value !== settingsTheme || ui["color-mode"].value !== settingsMode ||
+          ui.font.value !== settingsFont || homeLayoutSelect.value !== settingsHomeLayout ||
           ((settingsFolder || root) && !settingsTrashProblem && Number(ui.retention.value) !== settingsDays)) {
         throw new Error("Save or discard your Settings changes before checking for app updates.");
       }
@@ -5762,6 +5820,13 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       }
       document.documentElement.dataset.theme = ui.theme.value;
       setColorMode(ui["color-mode"].value);
+      const savedFont = localStorage.getItem("workplace-notes-font");
+      if (savedFont && Object.hasOwn(fontFamilies, savedFont)) {
+        setFont(savedFont);
+      } else {
+        if (savedFont) message("The saved font is not recognized. Choose a font in Settings.", true);
+        setFont("default");
+      }
     } catch (error) {
       message("The saved theme could not be loaded in this browser: " + errorText(error), true);
     }

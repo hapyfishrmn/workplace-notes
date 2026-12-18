@@ -286,6 +286,9 @@ Blush, Sage, Plum, Coral, Champagne, Ocean, and Periwinkle. Select the moon or
 sun icon beside the color to switch between Light and Dark modes. Both settings
 are stored in this browser on this computer; clearing browser site data may
 reset them.
+The **App and note font** setting offers 17 common system font choices. It
+changes the interface and formatted note preview; Markdown text remains
+monospaced while editing.
 Changes in Settings are saved with **Save and close**. Press **Escape** to
 discard changes, including a newly selected folder.
 
