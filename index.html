@@ -2013,7 +2013,6 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       ui["add-picture"].disabled = !editable || busy;
       ui["add-attachment"].disabled = !editable || busy;
       for (const button of ui.pictures.querySelectorAll("button")) button.disabled = !editable || busy;
-      for (const button of ui.attachments.querySelectorAll(".attachment-share")) button.disabled = busy;
       for (const button of ui.attachments.querySelectorAll(".attachment-remove")) button.disabled = !editable || busy;
       ui.save.disabled = !editable || !isDirty() || busy;
       ui.destination.disabled = !editable || busy;
@@ -2268,6 +2267,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         }
         if (!item || Array.isArray(item) || Object.keys(item).some(key => !["name", "source", "type", "size", "data"].includes(key)) ||
             typeof item.name !== "string" || !validName(item.name) || typeof item.type !== "string" ||
+            !/^[A-Za-z0-9.+-]+\/[A-Za-z0-9.+-]+$/.test(item.type) ||
             ("source" in item && (typeof item.source !== "string" || /[\r\n]/.test(item.source))) ||
             !Number.isInteger(item.size) || item.size < 1 || item.size > attachmentSizeLimit ||
             typeof item.data !== "string" || !/^data:[^,]*;base64,[A-Za-z0-9+/]+={0,2}$/.test(item.data) ||
@@ -2464,18 +2464,11 @@ Provide the complete note, including the metadata comment, in a single Markdown 
           link.download = attachment.name;
         }
         link.textContent = attachment.name;
-        link.title = (previewable ? "Open " : "Download ") + attachment.name + " — imported from " + (attachment.source || attachment.name);
+        link.title = (previewable ? "Open " : "Download ") + attachment.name;
         link.addEventListener("click", event => {
           event.preventDefault();
           openAttachment(attachment);
         });
-        const share = document.createElement("button");
-        share.type = "button";
-        share.className = "attachment-share";
-        share.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v8h16v-8M12 15V3M7 8l5-5 5 5"/></svg>';
-        share.setAttribute("aria-label", "Share attachment " + attachment.name);
-        share.title = "Share attachment";
-        share.addEventListener("click", () => run(() => shareAttachment(attachment)));
         const remove = document.createElement("button");
         remove.type = "button";
         remove.className = "attachment-remove";
@@ -2491,7 +2484,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
           renderAttachments();
           updateControls();
         });
-        item.append(link, share, remove);
+        item.append(link, remove);
         ui.attachments.append(item);
       }
     }
@@ -2519,26 +2512,6 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    async function shareAttachment(attachment) {
-      if (!navigator.share || !window.File) {
-        openAttachment(attachment);
-        throw new Error("This browser cannot share files. The attachment was downloaded with its original name; attach it to your email manually.");
-      }
-      const file = attachmentFile(attachment);
-      const shareData = { files: [file], title: attachment.name };
-      if (navigator.canShare && !navigator.canShare(shareData)) {
-        openAttachment(attachment);
-        throw new Error("This browser cannot share this file type. The attachment was downloaded with its original name; attach it to your email manually.");
-      }
-      try {
-        await navigator.share(shareData);
-      } catch (error) {
-        if (error && error.name === "AbortError") throw error;
-        openAttachment(attachment);
-        throw new Error("The browser blocked file sharing. The attachment was downloaded with its original name; attach it to your email manually.");
-      }
     }
 
     function copilotNoteBody() {
