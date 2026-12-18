@@ -257,8 +257,7 @@ unique in that note. The share icon opens the browser or device share menu for
 the attachment; choose an email app if one is available. Browsers without file
 sharing show a message instead. The attachment tooltip shows its imported
 relative path when the browser provides one. Normal file drops expose only the
-file name, so the attachment dialog lets you enter the original folder location
-to save it in the tooltip.
+file name, not its original Windows folder path.
 Pictures added this way are embedded in the Markdown file, so they move with
 the note and are deleted with it when Trash is cleaned. Embedded pictures make
 the file larger; some other Markdown viewers may not display them. Pictures
