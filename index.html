@@ -2439,7 +2439,21 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       }
       for (const link of fragment.querySelectorAll("a")) {
         const href = link.getAttribute("href") || "";
-        if (!href.startsWith("#workplace-note=")) link.removeAttribute("href");
+        if (href.startsWith("#workplace-note=")) continue;
+        let address;
+        try {
+          address = new URL(href);
+        } catch (error) {
+          if (!(error instanceof TypeError)) throw error;
+          link.removeAttribute("href");
+          continue;
+        }
+        if (!["http:", "https:", "mailto:"].includes(address.protocol)) {
+          link.removeAttribute("href");
+          continue;
+        }
+        link.setAttribute("target", address.protocol === "mailto:" ? "_self" : "_blank");
+        link.setAttribute("rel", "noopener noreferrer");
       }
       const term = ui.search.value.trim();
       if (term) {
@@ -5338,16 +5352,22 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       if (!link || !ui.preview.contains(link)) return;
       event.preventDefault();
       run(async () => {
-        let key;
-        try {
-          key = decodeURIComponent(link.getAttribute("href").slice("#workplace-note=".length));
-        } catch (error) {
-          if (!(error instanceof URIError)) throw error;
-          throw new Error("This note link is invalid.");
+        const href = link.getAttribute("href");
+        if (href.startsWith("#workplace-note=")) {
+          let key;
+          try {
+            key = decodeURIComponent(href.slice("#workplace-note=".length));
+          } catch (error) {
+            if (!(error instanceof URIError)) throw error;
+            throw new Error("This note link is invalid.");
+          }
+          const note = notes.find(item => noteKey(item) === key);
+          if (!note) throw new Error("The linked note could not be found. It may have been moved or deleted.");
+          await openNavigatedNote(note);
+        } else {
+          if (href.startsWith("mailto:")) location.href = href;
+          else window.open(href, "_blank", "noopener");
         }
-        const note = notes.find(item => noteKey(item) === key);
-        if (!note) throw new Error("The linked note could not be found. It may have been moved or deleted.");
-        await openNavigatedNote(note);
       });
     });
     ui["add-picture"].addEventListener("click", () => ui["picture-files"].click());

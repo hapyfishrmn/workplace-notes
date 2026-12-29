@@ -79,8 +79,10 @@ but not the app controls or note details.
 
 Use the formatting toolbar above Note text for H1, H2, and H3 headings, bold, italic, underline, checklists,
 block quotes, code, horizontal rules, lists, tables, and links. Select text first to format it; list and heading buttons apply
-to the selected lines. Web links are displayed but are not clickable in the
-preview. Underline uses `<u>` tags, which may display differently in other Markdown viewers.
+to the selected lines. Web and email links are clickable in the preview. Web links open in a new tab,
+email links open the default email app, and links to notes open inside Workplace
+Notes. Unsafe protocols are displayed as text. Underline uses `<u>` tags, which
+may display differently in other Markdown viewers.
 In Note details, choose Email, Chat, Meeting, AI, or Other under **Source**.
 Select a chosen icon again to clear it. Put any source references, such as
 the sender, date, or subject, in the note itself. Existing source details remain
