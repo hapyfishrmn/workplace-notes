@@ -2441,8 +2441,12 @@ Provide the complete note, including the metadata comment, in a single Markdown 
         const href = link.getAttribute("href") || "";
         if (href.startsWith("#workplace-note=")) continue;
         let address;
+        let normalizedHref = href;
+        if (/^(?:www\.)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+(?:[/?#].*)?$/i.test(href)) {
+          normalizedHref = "https://" + href;
+        }
         try {
-          address = new URL(href);
+          address = new URL(normalizedHref);
         } catch (error) {
           if (!(error instanceof TypeError)) throw error;
           link.removeAttribute("href");
@@ -2452,6 +2456,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
           link.removeAttribute("href");
           continue;
         }
+        link.setAttribute("href", address.href);
         link.setAttribute("target", address.protocol === "mailto:" ? "_self" : "_blank");
         link.setAttribute("rel", "noopener noreferrer");
       }
