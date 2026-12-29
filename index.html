@@ -436,6 +436,8 @@
     .format-toolbar button { display: inline-flex; align-items: center; justify-content: center; width: 32px; min-height: 30px; padding: 4px; }
     .format-toolbar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .format-toolbar svg circle { fill: currentColor; stroke: none; }
+    #word-paste-content { min-height: 11rem; max-height: min(42vh, 24rem); overflow-y: auto; padding: 10px; border: 1px solid var(--input-border); border-radius: 8px; background: var(--surface); color: var(--text); white-space: normal; }
+    #word-paste-content:empty::before { content: "Paste copied content from Word here."; color: var(--muted); pointer-events: none; }
     .source-types { display: flex; flex-wrap: wrap; gap: 4px; }
     .source-types button { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; }
     .source-types button[aria-pressed="true"] { background: var(--selected); border-color: var(--accent); }
@@ -772,6 +774,7 @@
                   <span id="picture-help" class="tooltip" role="tooltip">Choose pictures to add to this note. Save to keep them.</span>
                 </span>
                 <button id="add-attachment" type="button" aria-label="Add attachment" title="Add attachment" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 12 5.5-5.5a3 3 0 0 1 4.2 4.2l-7.8 7.8a5 5 0 0 1-7.1-7.1l7.1-7.1M8 15l6.5-6.5"/></svg></button>
+                <button id="paste-word" type="button" title="Paste from Word" aria-label="Paste from Word" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 11h1l1 6 2-6 2 6 1-6h1"/></svg></button>
               </div>
               <textarea id="content" disabled spellcheck="true"></textarea>
             </div>
@@ -875,7 +878,7 @@
       <div class="format-link-body">
         <div id="format-link-fields" hidden>
           <div class="field"><label for="format-link-text">Link text</label><input id="format-link-text" type="text" placeholder="Enter link text"></div>
-          <div id="format-web-fields" class="field"><label for="format-link-url">Web address</label><input id="format-link-url" type="url" placeholder="https://example.com"></div>
+          <div id="format-web-fields" class="field"><label for="format-link-url">Web address</label><input id="format-link-url" type="text" inputmode="url" placeholder="example.com"></div>
           <div id="format-note-fields" hidden>
             <label for="link-note-search">Search notes</label>
             <input id="link-note-search" type="search" placeholder="Search name or folder" autocomplete="off">
@@ -886,6 +889,15 @@
         </div>
       </div>
       <div class="dialog-actions"><button type="submit" value="cancel" formnovalidate>Cancel</button><button id="insert-link" type="submit" value="confirm" class="primary" hidden disabled>Insert link</button></div>
+    </form>
+  </dialog>
+  <dialog id="word-paste-dialog" aria-labelledby="word-paste-title">
+    <form method="dialog">
+      <h2 id="word-paste-title">Paste from Word</h2>
+      <p>Copy the content in Word, paste it below, then select Convert. Headings, lists, links, tables, bold, and italic formatting will become Markdown.</p>
+      <div id="word-paste-content" contenteditable="true" role="textbox" aria-label="Word content" aria-multiline="true"></div>
+      <p id="word-paste-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="submit" value="cancel">Cancel</button><button class="primary" type="submit" value="convert">Convert and insert</button></div>
     </form>
   </dialog>
   <dialog id="settings-dialog" aria-labelledby="settings-title">
@@ -1986,7 +1998,7 @@ Provide the complete note, including the metadata comment, in a single Markdown 
     }
 
     ui["name-cancel"].addEventListener("click", () => ui["name-dialog"].close("cancel"));
-    for (const dialog of [ui["name-dialog"], $("copilot-note-dialog"), ui["import-dialog"], ui["discard-dialog"], ui["trash-dialog"], $("format-link-dialog"), $("home-group-dialog"), $("delete-home-group-dialog"), $("topic-dialog"), $("topic-group-dialog"), $("timeline-dialog"), $("timeline-event-dialog"), $("topic-confirm-dialog")]) {
+    for (const dialog of [ui["name-dialog"], $("copilot-note-dialog"), ui["import-dialog"], ui["discard-dialog"], ui["trash-dialog"], $("format-link-dialog"), $("word-paste-dialog"), $("home-group-dialog"), $("delete-home-group-dialog"), $("topic-dialog"), $("topic-group-dialog"), $("timeline-dialog"), $("timeline-event-dialog"), $("topic-confirm-dialog")]) {
       dialog.addEventListener("keydown", event => {
         if (event.key === "Escape") {
           event.preventDefault();
@@ -5148,6 +5160,130 @@ Provide the complete note, including the metadata comment, in a single Markdown 
       ui.content.setSelectionRange(selectionStart, selectionEnd);
     }
 
+    function wordHtmlToMarkdown(html) {
+      const clean = DOMPurify.sanitize(html, {
+        ALLOWED_TAGS: ["a", "b", "blockquote", "br", "code", "del", "div", "em", "h1", "h2", "h3", "h4", "h5", "h6", "hr", "i", "li", "ol", "p", "pre", "s", "span", "strike", "strong", "table", "tbody", "td", "th", "thead", "tr", "u", "ul"],
+        ALLOWED_ATTR: ["href", "style"]
+      });
+      const document = new DOMParser().parseFromString(clean, "text/html");
+      const inline = node => {
+        if (node.nodeType === Node.TEXT_NODE) return node.nodeValue.replace(/\u00a0/g, " ").replace(/[ \t\f\v]+/g, " ");
+        if (node.nodeType !== Node.ELEMENT_NODE) return "";
+        const tag = node.tagName.toLowerCase();
+        if (tag === "br") return "\n";
+        const text = [...node.childNodes].map(inline).join("");
+        const style = node.style;
+        if (tag === "a") {
+          const href = node.getAttribute("href") || "";
+          if (!href || /^javascript:/i.test(href)) return text;
+          const escaped = text.replace(/([[\\\]])/g, "\\$1");
+          return "[" + escaped + "](" + href.replace(/\)/g, "%29") + ")";
+        }
+        const normalizedText = text.replace(/\s*\n\s*/g, " ").trim();
+        if (tag === "strong" || tag === "b" || style.fontWeight === "bold" || Number(style.fontWeight) >= 600) return "**" + normalizedText + "**";
+        if (tag === "em" || tag === "i" || style.fontStyle === "italic") return "*" + normalizedText + "*";
+        if (tag === "u") return "<u>" + text + "</u>";
+        if (tag === "s" || tag === "strike" || tag === "del") return "~~" + text + "~~";
+        if (tag === "code") return "`" + text + "`";
+        return text;
+      };
+      const escapeCell = value => value.replace(/\|/g, "\\|").replace(/\n+/g, " ").trim();
+      const block = (node, depth = 0) => {
+        if (node.nodeType === Node.TEXT_NODE) return node.nodeValue.trim();
+        if (node.nodeType !== Node.ELEMENT_NODE) return "";
+        const tag = node.tagName.toLowerCase();
+        if (tag === "table") {
+          const rows = [...node.querySelectorAll(":scope > thead > tr, :scope > tbody > tr, :scope > tr")];
+          if (!rows.length) return "";
+          const cells = row => [...row.children].filter(cell => cell.tagName === "TH" || cell.tagName === "TD").map(cell => escapeCell(inline(cell)));
+          const first = cells(rows[0]);
+          const width = Math.max(first.length, ...rows.map(row => cells(row).length));
+          const lines = [first.concat(Array(Math.max(0, width - first.length)).fill("")), Array(width).fill("---")];
+          for (const row of rows.slice(1)) lines.push(cells(row).concat(Array(Math.max(0, width - cells(row).length)).fill("")));
+          return lines.map(line => "| " + line.join(" | ") + " |").join("\n") + "\n\n";
+        }
+        if (tag === "ul" || tag === "ol") {
+          let index = 0;
+          return [...node.children].filter(child => child.tagName === "LI").map(item => {
+            const nested = [...item.children].filter(child => child.tagName === "UL" || child.tagName === "OL");
+            const clone = item.cloneNode(true);
+            for (const list of [...clone.children].filter(child => child.tagName === "UL" || child.tagName === "OL")) list.remove();
+            const text = [...clone.childNodes].map(inline).join("").trim();
+            const marker = tag === "ol" ? (++index) + ". " : "- ";
+            return "  ".repeat(depth) + marker + text + (nested.length ? "\n" + nested.map(list => block(list, depth + 1)).join("").trimEnd() : "");
+          }).join("\n") + "\n\n";
+        }
+        if (/^h[1-6]$/.test(tag)) return "#".repeat(Number(tag[1])) + " " + [...node.childNodes].map(inline).join("").trim() + "\n\n";
+        if (tag === "p" || tag === "div") {
+          const content = [...node.childNodes].map(child => child.nodeType === Node.ELEMENT_NODE &&
+            ["UL", "OL", "TABLE", "BLOCKQUOTE", "PRE"].includes(child.tagName) ? block(child, depth) : inline(child)).join("").trim();
+          if (!content) return "";
+          const fontSize = Math.max(
+            parseFloat(node.style.fontSize) || 0,
+            ...[...node.querySelectorAll("[style]")].map(element => parseFloat(element.style.fontSize) || 0)
+          );
+          const headingLevel = Number.isFinite(fontSize) ? fontSize >= 24 ? 1 : fontSize >= 18 ? 2 : fontSize >= 15 ? 3 : 0 :
+            0;
+          const normalizedContent = content.replace(/\s*\n\s*/g, " ");
+          if (headingLevel) return "#".repeat(headingLevel) + " " + normalizedContent.replace(/^\*\*([\s\S]*)\*\*$/, "$1") + "\n\n";
+          if (/^\*\*[\s\S]+\*\*$/.test(content)) {
+            return "### " + content.slice(2, -2).replace(/\s*\n\s*/g, " ") + "\n\n";
+          }
+          const listMatch = /^(?:[·•◦]\s+|(\d+)[.)]\s+)([\s\S]+)$/.exec(content);
+          return (listMatch ? (listMatch[1] ? listMatch[1] + ". " : "- ") + listMatch[2] : content) + "\n\n";
+        }
+        if (tag === "blockquote") {
+          const content = [...node.childNodes].map(child => block(child, depth)).join("").trim();
+          return content.split("\n").map(line => line ? "> " + line : ">").join("\n") + "\n\n";
+        }
+        if (tag === "pre") return "```\n" + node.textContent.trimEnd() + "\n```\n\n";
+        if (tag === "hr") return "---\n\n";
+        if (tag === "li") return inline(node).trim();
+        return [...node.childNodes].map(child => block(child, depth)).join("");
+      };
+      return [...document.body.childNodes].map(node => block(node)).join("").replace(/\n{3,}/g, "\n\n").trimEnd();
+    }
+
+    $("paste-word").addEventListener("click", async () => {
+      const start = ui.content.selectionStart;
+      const end = ui.content.selectionEnd;
+      const dialog = $("word-paste-dialog");
+      const content = $("word-paste-content");
+      const error = $("word-paste-error");
+      content.replaceChildren();
+      error.hidden = true;
+      const result = showDialog(dialog);
+      content.focus();
+      if (await result !== "convert") return;
+      const markdown = wordHtmlToMarkdown(content.innerHTML);
+      if (!markdown) {
+        error.textContent = "Paste content from Word before converting.";
+        error.hidden = false;
+        const retry = await showDialog(dialog);
+        if (retry !== "convert") return;
+      }
+      const finalMarkdown = wordHtmlToMarkdown(content.innerHTML);
+      if (!finalMarkdown) return;
+      const prefix = start && ui.content.value[start - 1] !== "\n" ? "\n\n" : "";
+      const text = prefix + finalMarkdown;
+      replaceEditorSelection(start, end, text, start + text.length, start + text.length);
+      queuePreview();
+      updateControls();
+    });
+    $("word-paste-content").addEventListener("paste", event => {
+      const html = event.clipboardData && event.clipboardData.getData("text/html");
+      const text = event.clipboardData && event.clipboardData.getData("text/plain");
+      if (!html && !text) return;
+      event.preventDefault();
+      if (html) {
+        $("word-paste-content").innerHTML = DOMPurify.sanitize(html, {
+          ALLOWED_TAGS: ["a", "b", "blockquote", "br", "code", "del", "div", "em", "h1", "h2", "h3", "h4", "h5", "h6", "hr", "i", "li", "ol", "p", "pre", "s", "span", "strike", "strong", "table", "tbody", "td", "th", "thead", "tr", "u", "ul"],
+          ALLOWED_ATTR: ["href", "style"]
+        });
+      } else $("word-paste-content").textContent = text;
+      $("word-paste-error").hidden = true;
+    });
+
     document.querySelector(".format-toolbar").addEventListener("click", async event => {
       const button = event.target.closest("button[data-format]");
       if (!button || button.disabled) return;
@@ -5182,7 +5318,11 @@ Provide the complete note, including the metadata comment, in a single Markdown 
           if (!label) label = note.name;
           target = "#workplace-note=" + encodeURIComponent(noteKey(note));
         } else {
-          const address = new URL($("format-link-url").value);
+          let addressText = $("format-link-url").value.trim();
+          if (/^(?:www\.)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+(?:[/?#].*)?$/i.test(addressText)) {
+            addressText = "https://" + addressText;
+          }
+          const address = new URL(addressText);
           if (address.protocol !== "http:" && address.protocol !== "https:") {
             message("Enter an HTTP or HTTPS web address.", true);
             return;

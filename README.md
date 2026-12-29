@@ -78,7 +78,9 @@ printout includes the note title and formatted text, including unsaved edits,
 but not the app controls or note details.
 
 Use the formatting toolbar above Note text for H1, H2, and H3 headings, bold, italic, underline, checklists,
-block quotes, code, horizontal rules, lists, tables, and links. Select text first to format it; list and heading buttons apply
+block quotes, code, horizontal rules, lists, tables, links, and **Paste from Word**.
+The Word icon opens a paste area and converts copied headings, emphasis, links,
+lists, and tables to Markdown at the cursor. Select text first to format it; list and heading buttons apply
 to the selected lines. Web and email links are clickable in the preview. Web links open in a new tab,
 email links open the default email app, and links to notes open inside Workplace
 Notes. Unsafe protocols are displayed as text. Underline uses `<u>` tags, which
